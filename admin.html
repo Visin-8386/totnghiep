@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trang chủ nhân — Danh sách đăng ký dự lễ</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:system-ui,"Segoe UI",sans-serif;color:#17130c;background:linear-gradient(160deg,#358a58,#256b45 55%,#1d5636);min-height:100vh;padding:22px 14px 48px}
+  .wrap{max-width:980px;margin:0 auto}
+  .card{background:#f7f1de;border:2px solid #17130c;border-radius:14px;box-shadow:6px 8px 0 rgba(0,0,0,.3);padding:22px 20px}
+  .kicker{font-size:11px;font-weight:900;letter-spacing:.24em;color:#e94f3d;text-transform:uppercase}
+  h1{font-size:28px;margin:8px 0 4px;text-transform:uppercase}
+  .sub{font-size:13.5px;opacity:.75;line-height:1.6;max-width:640px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
+  .stat{background:#17130c;color:#f7f1de;border-radius:12px;padding:14px;text-align:center}
+  .stat .n{font-size:30px;font-weight:900;color:#c9a227;line-height:1}
+  .stat .l{font-size:10.5px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;opacity:.75;margin-top:6px}
+  .bar{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+  button{border:2px solid #17130c;background:#17130c;color:#f7f1de;border-radius:9px;padding:11px 16px;font-weight:900;font-size:13.5px;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.3)}
+  button.alt{background:#fffdf4;color:#17130c}
+  button.danger{background:#e94f3d;color:#fff}
+  button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(0,0,0,.3)}
+  button:focus-visible{outline:3px solid #c9a227;outline-offset:2px}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  th,td{border-bottom:1.5px solid rgba(23,19,12,.18);padding:10px 8px;text-align:left;vertical-align:top}
+  th{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+  tr:last-child td{border-bottom:none}
+  .attend-yes{color:#2e7d4f;font-weight:900}
+  .attend-maybe{color:#b35c33;font-weight:900}
+  .del{background:none;border:none;color:#e94f3d;box-shadow:none;padding:4px 8px;font-size:16px}
+  .empty{border:2px dashed rgba(23,19,12,.4);border-radius:12px;padding:26px 18px;text-align:center;font-weight:700;opacity:.75;line-height:1.7;margin-top:14px}
+  textarea{width:100%;min-height:86px;border:2px solid #17130c;border-radius:10px;background:#fffdf4;padding:12px;font-family:inherit;font-size:13.5px}
+  .hint{font-size:12.5px;opacity:.7;line-height:1.6;margin-top:8px}
+  .row2{display:grid;grid-template-columns:1fr;gap:0}
+  @media(max-width:640px){ th:nth-child(6),td:nth-child(6),th:nth-child(8),td:nth-child(8){display:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="kicker">Chỉ dành cho chủ nhân thiệp</div>
+    <h1>Danh sách đăng ký dự lễ</h1>
+    <p class="sub">Trang này đọc các phiếu khách đã đăng ký và lưu ngay trên trình duyệt này (localStorage). Hãy mở trang này bằng đúng trình duyệt/máy nơi khách đã điền phiếu, hoặc dùng mục <b>Nhập dữ liệu</b> bên dưới để gộp phiếu từ máy khác.</p>
+
+    <div class="stats">
+      <div class="stat"><div class="n" id="stTotal">0</div><div class="l">Tổng phiếu</div></div>
+      <div class="stat"><div class="n" id="stYes">0</div><div class="l">Chắc chắn đến</div></div>
+      <div class="stat"><div class="n" id="stPeople">0</div><div class="l">Tổng người (gồm đi kèm)</div></div>
+      <div class="stat"><div class="n" id="stMaybe">0</div><div class="l">Chưa chắc chắn</div></div>
+    </div>
+
+    <div class="bar">
+      <button id="btnCsv">⤓ Xuất CSV (mở bằng Excel)</button>
+      <button id="btnJson" class="alt">⤓ Xuất JSON</button>
+      <button id="btnClear" class="danger">Xoá toàn bộ</button>
+    </div>
+
+    <div id="listWrap"></div>
+
+    <h2 style="font-size:17px;margin:26px 0 8px">Nhập dữ liệu từ máy khác</h2>
+    <p class="hint">Dán một đoạn JSON (mảng phiếu hoặc một phiếu đơn) rồi bấm Nhập — các phiếu trùng tên + thời điểm sẽ tự bỏ qua.</p>
+    <textarea id="importBox" placeholder='[{"name":"Cô Lan","rel":"Thầy cô","attend":"Chắc chắn sẽ đến","plus":"1","phone":"090...","msg":"...","at":"2026-..."}]'></textarea>
+    <div class="bar"><button id="btnImport" class="alt">Nhập &amp; gộp vào danh sách</button></div>
+    <p class="hint" id="importMsg" role="status"></p>
+  </div>
+</div>
+
+<script>
+const LIST_KEY = "totnghiep_rsvp_list";
+const ONE_KEY = "totnghiep_rsvp";
+function loadAll(){
+  let arr = [];
+  try{ arr = JSON.parse(localStorage.getItem(LIST_KEY) || "[]"); }catch(_){ arr = []; }
+  if (!Array.isArray(arr)) arr = [];
+  if (!arr.length){
+    try{
+      const one = JSON.parse(localStorage.getItem(ONE_KEY) || "null");
+      if (one && one.name) arr = [one];
+    }catch(_){}
+  }
+  return arr.filter(x => x && x.name);
+}
+function saveAll(arr){ try{ localStorage.setItem(LIST_KEY, JSON.stringify(arr)); }catch(_){} }
+function esc(s){ const d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
+function fmtDate(iso){
+  const d = new Date(iso || "");
+  return isNaN(d) ? "—" : d.toLocaleString("vi-VN");
+}
+let data = loadAll();
+function render(){
+  const yes = data.filter(x => String(x.attend).includes("Chắc chắn"));
+  const maybe = data.length - yes.length;
+  const people = data.reduce((s, x) => s + (String(x.attend).includes("Chắc chắn") ? 1 + (parseInt(x.plus || 0, 10) || 0) : 0), 0);
+  document.getElementById("stTotal").textContent = data.length;
+  document.getElementById("stYes").textContent = yes.length;
+  document.getElementById("stPeople").textContent = people;
+  document.getElementById("stMaybe").textContent = maybe;
+  const wrap = document.getElementById("listWrap");
+  if (!data.length){
+    wrap.innerHTML = '<div class="empty">Chưa có phiếu đăng ký nào trên trình duyệt này.<br>Khách điền phiếu ở trang "Đăng ký danh dự" sẽ hiện tại đây.</div>';
+    return;
+  }
+  let h = '<table><thead><tr><th>#</th><th>Tên khách</th><th>Quan hệ</th><th>Xác nhận</th><th>Đi kèm</th><th>SĐT</th><th>Gmail</th><th>Lời nhắn</th><th>Thời gian</th><th></th></tr></thead><tbody>';
+  data.forEach((x, i)=>{
+    const isYes = String(x.attend).includes("Chắc chắn");
+    h += "<tr><td>" + (i + 1) + "</td><td><b>" + esc(x.name) + "</b></td><td>" + esc(x.rel || "—") + "</td>"
+      + '<td class="' + (isYes ? "attend-yes" : "attend-maybe") + '">' + esc(x.attend || "—") + "</td>"
+      + "<td>" + esc(x.plus === "0" || !x.plus ? "—" : "+" + x.plus) + "</td><td>" + esc(x.phone || "—") + "</td><td>" + esc(x.email || "—") + "</td>"
+      + "<td>" + esc(x.msg || "—") + "</td><td>" + fmtDate(x.at) + "</td>"
+      + '<td><button class="del" data-del="' + i + '" aria-label="Xoá phiếu ' + esc(x.name) + '">✕</button></td></tr>';
+  });
+  h += "</tbody></table>";
+  wrap.innerHTML = h;
+  wrap.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", ()=>{
+    data.splice(parseInt(b.dataset.del, 10), 1);
+    saveAll(data); render();
+  }));
+}
+function download(name, text, type){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 800);
+}
+document.getElementById("btnCsv").addEventListener("click", ()=>{
+  const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  const rows = [["STT","Họ tên","Quan hệ","Xác nhận tham dự","Người đi kèm","Số điện thoại","Gmail","Lời nhắn","Thời gian gửi"]];
+  data.forEach((x, i)=>rows.push([i + 1, x.name, x.rel || "", x.attend || "", x.plus || 0, x.phone || "", x.email || "", x.msg || "", fmtDate(x.at)]));
+  download("danh-sach-du-le.csv", "\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n"), "text/csv;charset=utf-8");
+});
+document.getElementById("btnJson").addEventListener("click", ()=>{
+  download("danh-sach-du-le.json", JSON.stringify(data, null, 2), "application/json");
+});
+document.getElementById("btnClear").addEventListener("click", ()=>{
+  if (!data.length) return;
+  if (!confirm("Xoá toàn bộ danh sách đăng ký trên trình duyệt này?")) return;
+  data = []; saveAll(data); render();
+});
+document.getElementById("btnImport").addEventListener("click", ()=>{
+  const box = document.getElementById("importBox");
+  const msg = document.getElementById("importMsg");
+  let parsed;
+  try{ parsed = JSON.parse(box.value.trim()); }
+  catch(_){ msg.textContent = "Dữ liệu dán vào không phải JSON hợp lệ — kiểm tra lại đoạn đã dán."; return; }
+  const incoming = Array.isArray(parsed) ? parsed : [parsed];
+  const key = x => String(x.name || "") + "|" + String(x.at || "");
+  const seen = new Set(data.map(key));
+  let added = 0;
+  for (const x of incoming){
+    if (!x || !x.name) continue;
+    if (seen.has(key(x))) continue;
+    seen.add(key(x)); data.push(x); added++;
+  }
+  saveAll(data); render();
+  msg.textContent = "Đã nhập thêm " + added + " phiếu mới. Tổng danh sách hiện có " + data.length + " phiếu.";
+  box.value = "";
+});
+render();
+</script>
+</body>
+</html>
