@@ -10,27 +10,27 @@
 <meta name="theme-color" content="#173F2A">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://visin-8386.github.io/totnghiep/">
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261230">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20261230">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261231">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20261231">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:site_name" content="Thiệp mời tốt nghiệp Lê Hoàng">
 <meta property="og:title" content="Thiệp mời tốt nghiệp · Lê Hoàng · 15.01.2027">
 <meta property="og:description" content="Trân trọng kính mời quý thầy cô, gia đình và bạn bè đến dự lễ tốt nghiệp của Lê Hoàng — 07:30, Thứ Sáu 15/01/2027 tại HUTECH Khu E.">
 <meta property="og:url" content="https://visin-8386.github.io/totnghiep/">
-<meta property="og:image" content="https://visin-8386.github.io/totnghiep/assets/og-cover.jpg?v=20261230">
+<meta property="og:image" content="https://visin-8386.github.io/totnghiep/assets/og-cover.jpg?v=20261231">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Thiệp mời tốt nghiệp Lê Hoàng — 15.01.2027">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Thiệp mời tốt nghiệp · Lê Hoàng · 15.01.2027">
 <meta name="twitter:description" content="Trân trọng kính mời đến dự lễ tốt nghiệp của Lê Hoàng — 07:30, Thứ Sáu 15/01/2027 tại HUTECH Khu E.">
-<meta name="twitter:image" content="https://visin-8386.github.io/totnghiep/assets/og-cover.jpg?v=20261230">
+<meta name="twitter:image" content="https://visin-8386.github.io/totnghiep/assets/og-cover.jpg?v=20261231">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;700;900&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=20261230">
-<link rel="stylesheet" href="css/screens.css?v=20261230">
+<link rel="stylesheet" href="css/app.css?v=20261231">
+<link rel="stylesheet" href="css/screens.css?v=20261231">
 </head>
 <body>
 <noscript>
@@ -152,9 +152,9 @@
   <!-- ============ BƯỚC 4 · TUA MÁY THỜI GIAN ============ -->
   <section class="screen bleed" id="ky-niem" data-step="3" data-state="idle" aria-labelledby="s4Title">
     <h1 class="sr-only" id="s4Title" tabindex="-1">Tua máy thời gian — 4 năm thanh xuân</h1>
-    <video id="flyVideo" poster="assets/bay-poster.jpg?v=20261230" muted playsinline preload="none" aria-label="Video tua máy thời gian: 4 năm thanh xuân">
-      <source src="assets/bay-ky-niem-wide.mp4?v=20261230" media="(min-aspect-ratio: 1/1)" type="video/mp4">
-      <source src="assets/bay-ky-niem.mp4?v=20261230" type="video/mp4">
+    <video id="flyVideo" poster="assets/bay-poster.jpg?v=20261231" muted playsinline preload="none" aria-label="Video tua máy thời gian: 4 năm thanh xuân">
+      <source src="assets/bay-ky-niem-wide.mp4?v=20261231" media="(min-aspect-ratio: 1/1)" type="video/mp4">
+      <source src="assets/bay-ky-niem.mp4?v=20261231" type="video/mp4">
     </video>
     <button type="button" class="fly-clip fc-tl" data-full="assets/full/clip00.mp4" data-title="Phòng lab · chạy đồ án" aria-label="Xem clip: Phòng lab · chạy đồ án"><span class="clip-inner"><video src="assets/full/clip00.mp4" poster="assets/clips/clip00.jpg" muted loop playsinline preload="none" aria-hidden="true"></video><span class="clip-badge" aria-hidden="true">▶ CLIP</span><span class="clip-cap">Phòng lab</span></span></button>
     <button type="button" class="fly-clip fc-tr" data-full="assets/full/clip01.mp4" data-title="Leo núi cùng đồng đội" aria-label="Xem clip: Leo núi cùng đồng đội"><span class="clip-inner"><video src="assets/full/clip01.mp4" poster="assets/clips/clip01.jpg" muted loop playsinline preload="none" aria-hidden="true"></video><span class="clip-badge" aria-hidden="true">▶ CLIP</span><span class="clip-cap">Leo núi</span></span></button>
@@ -201,6 +201,10 @@
         <div id="hpTxt" aria-hidden="true">40 HP</div>
       </div>
       <div id="bossSpeech" aria-hidden="true"><div id="bossSpeechText"></div></div>
+      <div id="bossUlt" aria-hidden="true">
+        <div class="ult-kicker" id="ultKicker"></div>
+        <div class="ult-name" id="ultName"></div>
+      </div>
       <div id="battleStatus" class="sr-only" role="status" aria-live="polite"></div>
 
       <div id="arenaIntro">
@@ -401,10 +405,10 @@
   </figure>
 </div>
 
-<script src="js/config.js?v=20261230"></script>
-<script src="js/rsvp-core.js?v=20261230"></script>
-<script src="js/sfx.js?v=20261230"></script>
-<script src="js/boss.js?v=20261230"></script>
-<script src="js/app.js?v=20261230"></script>
+<script src="js/config.js?v=20261231"></script>
+<script src="js/rsvp-core.js?v=20261231"></script>
+<script src="js/sfx.js?v=20261231"></script>
+<script src="js/boss.js?v=20261231"></script>
+<script src="js/app.js?v=20261231"></script>
 </body>
 </html>

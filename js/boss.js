@@ -54,6 +54,27 @@
   const IDLE_SUB = "Vượt qua 3 thầy bằng 5 câu hỏi vui. Sai 3 lần là thua — hoặc bỏ qua để tới trang đăng ký.";
   const GAMEOVER_SUB = "💀 Hết tim rồi! Bấm “Đánh lại từ đầu” để phục thù 3 thầy nhé.";
 
+  /* ---------- Chiêu cuối của 3 thầy ---------- */
+  const ULT_THEME = {
+    rule: {
+      c1: "#7A1510", c2: "#FFD257", c3: "#FF5A3C", glow: "rgba(255,96,60,.52)",
+      flash: "255,233,163", spark1: "#FFD257", spark2: "#FF5A3C", ring: "#FFD257"
+    },
+    choice: {
+      c1: "#12306E", c2: "#9FE8FF", c3: "#3C8CFF", glow: "rgba(80,170,255,.52)",
+      flash: "210,244,255", spark1: "#9FE8FF", spark2: "#4D9BFF", ring: "#7FE4FF"
+    },
+    fail: {
+      c1: "#3D0D2A", c2: "#FFB05C", c3: "#FF3D5E", glow: "rgba(255,72,98,.5)",
+      flash: "255,224,206", spark1: "#FFB05C", spark2: "#FF3D5E", ring: "#FF8A6B"
+    }
+  };
+  const BOSS_ATK_MS = 950;       // gồng + phóng chiêu tới lúc trúng đòn (bình thường)
+  const BOSS_ATK_AFTER_MS = 520; // diễn hoạt va chạm trước khi mở câu tiếp theo
+  const BOSS_INTRO_MS = 1500;    // thầy xuất hiện + biểu diễn tuyệt kỹ (bình thường)
+  const ULT_CHARGE = .42;        // tỉ lệ thời gian gồng chiêu trong một chiêu cuối
+  const ULT_IMPACT_MS = 820;     // thời gian hiệu ứng va chạm
+
   /* ---------- Trạng thái module ---------- */
   let els = null, cfg = {};
   let active = false, reduced = false, rafId = 0, lastDraw = 0;
@@ -63,6 +84,7 @@
   let stage = 0, bossMax = 40, bossEnterAt = 0, bossDeadAt = 0;
   let bossShake = 0, playerShake = 0, bossFlash = 0, playerFlash = 0;
   let bSparks = [], bFloats = [], rings = [], bStars = [];
+  let ultImpact = null;
   const enragedShown = new Set();
   let ctx = null, BW = 0, BH = 0, dpr = 0;
   let scene = { px: 0, bx: 0, groundY: 0, s: 1, top: 0, bottom: 0, x0: 0, stageW: 0, availH: 0 };
@@ -133,6 +155,63 @@
   function resetVisualFx() {
     bSparks = []; bFloats = []; rings = [];
     bossShake = playerShake = 0; bossFlash = playerFlash = 0;
+    ultImpact = null;
+    hideUltBanner();
+  }
+
+  function ultKind(kind) {
+    if (typeof kind === "number") return (BOSSES[kind] && BOSSES[kind].special.kind) || "rule";
+    return kind === "choice" || kind === "fail" ? kind : "rule";
+  }
+  function hideUltBanner() {
+    if (els && els.ult) els.ult.classList.remove("show");
+  }
+  function showUltBanner(kind) {
+    if (!els || !els.ult || reduced) return;
+    const k = ultKind(kind);
+    const boss = BOSSES.find(b => b.special.kind === k) || BOSSES[0];
+    els.ult.setAttribute("data-kind", k);
+    if (els.ultKicker) els.ultKicker.textContent = boss.short + " · TUYỆT KỸ";
+    if (els.ultName) els.ultName.textContent = boss.special.name;
+    els.ult.classList.remove("show");
+    void els.ult.offsetWidth;
+    els.ult.classList.add("show");
+  }
+  function ultSfxStart(kind, durSec) {
+    const k = ultKind(kind);
+    const launchAt = Math.max(0, durSec * ULT_CHARGE);
+    if (k === "rule") {
+      sfx("tone", 120, 360, .4, "sawtooth", .06);
+      sfx("tone", 70, 180, .38, "square", .04);
+      sfx("noise", .2, .06, 1400, launchAt);
+      sfx("tone", 420, 900, .22, "triangle", .08, launchAt);
+    } else if (k === "choice") {
+      sfx("tone", 280, 880, .4, "sine", .06);
+      sfx("tone", 420, 1320, .34, "triangle", .05, .05);
+      sfx("noise", .22, .07, 2600, launchAt);
+      sfx("tone", 1320, 520, .26, "sine", .08, launchAt);
+    } else {
+      sfx("tone", 160, 70, .32, "sawtooth", .08);
+      sfx("tone", 90, 240, .38, "square", .05, .08);
+      sfx("noise", .2, .1, 900, launchAt);
+      sfx("tone", 700, 180, .28, "sawtooth", .08, launchAt);
+    }
+  }
+  function ultSfxImpact(kind) {
+    const k = ultKind(kind);
+    if (k === "rule") {
+      sfx("tone", 170, 34, .5, "square", .14);
+      sfx("tone", 90, 28, .48, "sine", .22);
+      sfx("noise", .4, .2, 650);
+    } else if (k === "choice") {
+      sfx("tone", 1320, 180, .34, "sawtooth", .12);
+      sfx("tone", 220, 60, .3, "square", .1);
+      sfx("noise", .3, .16, 2800);
+    } else {
+      sfx("tone", 220, 46, .45, "sawtooth", .15);
+      sfx("tone", 110, 36, .4, "square", .12);
+      sfx("noise", .38, .2, 1100);
+    }
   }
 
   function resetBattleState() {
@@ -245,8 +324,8 @@
   function ensureScene() { fitBattle(); computeScene(); return scene; }
 
   /* ---------- Hiệu ứng hạt / chữ ---------- */
-  function addFloat(x, y, txt, col) {
-    bFloats.push({ x, y, txt, life: 1.35, col: col || "#FFE9A3" });
+  function addFloat(x, y, txt, col, size) {
+    bFloats.push({ x, y, txt, life: 1.35, col: col || "#FFE9A3", size: size || 1 });
   }
   function burstAt(x, y, n, color) {
     for (let i = 0; i < n; i++) {
@@ -578,10 +657,528 @@
     if (!deadK) drawNamePlate(x + enterX * s, scene.groundY + 9, BOSSES[stage].short, s, deadK ? 1 - deadK : 1);
   }
 
+  /* ---------- Diễn hoạt tuyệt kỹ của các thầy ---------- */
+  function smooth(x) { const c = clamp(x, 0, 1); return c * c * (3 - 2 * c); }
+  function easeOut3(x) { const c = clamp(x, 0, 1); return 1 - Math.pow(1 - c, 3); }
+  function qbez(a, b, c, t) { const u = 1 - t; return u * u * a + 2 * u * t * b + t * t * c; }
+
+  function drawGavel(x, y, rot, sz, th, alpha) {
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sz, sz);
+    ctx.globalAlpha = alpha;
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = alpha * .55; ctx.fillStyle = th.glow;
+    ctx.beginPath(); ctx.ellipse(0, -4, 76, 56, 0, 0, 6.29); ctx.fill();
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = alpha;
+    /* cán búa */
+    const hg = ctx.createLinearGradient(0, 24, 0, 120);
+    hg.addColorStop(0, "#7A1E14"); hg.addColorStop(1, "#350B08");
+    ctx.fillStyle = hg; ctx.strokeStyle = "#181209"; ctx.lineWidth = 3;
+    rrPath(-9, 22, 18, 98, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = th.c2; rrPath(-9, 90, 18, 13, 3); ctx.fill(); ctx.stroke();
+    /* đầu búa */
+    const head = ctx.createLinearGradient(0, -34, 0, 34);
+    head.addColorStop(0, "#E05A3E"); head.addColorStop(.55, th.c1); head.addColorStop(1, "#3E0B08");
+    ctx.fillStyle = head; ctx.strokeStyle = "#181209"; ctx.lineWidth = 4;
+    rrPath(-56, -34, 112, 68, 16); ctx.fill(); ctx.stroke();
+    const cap = ctx.createLinearGradient(0, -34, 0, 34);
+    cap.addColorStop(0, "#FFE79A"); cap.addColorStop(.5, th.c2); cap.addColorStop(1, "#A06A12");
+    ctx.fillStyle = cap; ctx.strokeStyle = "#181209"; ctx.lineWidth = 3;
+    rrPath(-62, -34, 20, 68, 8); ctx.fill(); ctx.stroke();
+    rrPath(42, -34, 20, 68, 8); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,226,130,.75)"; ctx.lineWidth = 2;
+    rrPath(-36, -24, 72, 48, 9); ctx.stroke();
+    ctx.fillStyle = "#FFF3C4"; ctx.font = "900 20px Oswald, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(24,12,8,.85)"; ctx.lineWidth = 4;
+    ctx.strokeText("LUẬT", 0, 1); ctx.fillText("LUẬT", 0, 1);
+    ctx.restore();
+  }
+
+  function drawXSlash(x, y, rot, half, th, alpha) {
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(rot);
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = alpha * .45; ctx.strokeStyle = th.c3; ctx.lineWidth = Math.max(1.5, 3 * .5 + half * .04);
+    ctx.beginPath(); ctx.arc(0, 0, half * 1.08, 0, 6.29); ctx.stroke();
+    for (const ang of [Math.PI / 4, -Math.PI / 4]) {
+      ctx.save(); ctx.rotate(ang);
+      ctx.lineCap = "round";
+      ctx.globalAlpha = alpha * .5; ctx.strokeStyle = th.c3; ctx.lineWidth = half * .42;
+      ctx.beginPath(); ctx.moveTo(-half, 0); ctx.lineTo(half, 0); ctx.stroke();
+      ctx.globalAlpha = alpha * .85; ctx.strokeStyle = th.c2; ctx.lineWidth = half * .24;
+      ctx.beginPath(); ctx.moveTo(-half * .96, 0); ctx.lineTo(half * .96, 0); ctx.stroke();
+      ctx.globalAlpha = alpha; ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = Math.max(2, half * .085);
+      ctx.beginPath(); ctx.moveTo(-half * .86, 0); ctx.lineTo(half * .86, 0); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawSlashCurve(x0, y0, cx, cy, x1, y1, maxT, s, alpha, col, width) {
+    if (maxT <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = col; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    const steps = 16;
+    let prevX = x0, prevY = y0;
+    for (let i = 1; i <= steps; i++) {
+      const tt = (i / steps) * maxT;
+      const x = qbez(x0, cx, x1, tt), y = qbez(y0, cy, y1, tt);
+      const taper = Math.sin(clamp(tt / maxT, 0, 1) * Math.PI);
+      ctx.lineWidth = Math.max(.8, width * s * (.16 + .84 * taper));
+      ctx.beginPath(); ctx.moveTo(prevX, prevY); ctx.lineTo(x, y); ctx.stroke();
+      prevX = x; prevY = y;
+    }
+    ctx.restore();
+  }
+
+  function drawUltBackdrop(now, uKind, ch, sw, bX, groundY, s, fade) {
+    const th = ULT_THEME[uKind];
+    const darkIn = Math.sin(clamp(ch * 1.35, 0, 1) * Math.PI / 2);
+    const dark = (.56 * darkIn + .08 * sw) * fade;
+    /* phủ tối + sắc màu tuyệt kỹ */
+    const bg = ctx.createLinearGradient(0, 0, 0, BH);
+    bg.addColorStop(0, "rgba(8,4,16," + (dark * .86).toFixed(3) + ")");
+    bg.addColorStop(1, "rgba(4,2,8," + dark.toFixed(3) + ")");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, BW, BH);
+    /* đèn sân khấu rọi vào thầy */
+    const spotX = bX, spotY = groundY - 108 * s;
+    const rad = Math.max(BW, BH) * .62;
+    const spot = ctx.createRadialGradient(spotX, spotY, 24 * s, spotX, spotY, rad);
+    spot.addColorStop(0, th.glow); spot.addColorStop(.34, "rgba(0,0,0,0)");
+    spot.addColorStop(1, "rgba(0,0,0,.5)");
+    ctx.save();
+    ctx.globalAlpha = (.62 * darkIn + .2 * sw) * fade;
+    ctx.fillStyle = spot; ctx.fillRect(0, 0, BW, BH);
+    ctx.restore();
+    /* thanh điện ảnh trên/dưới */
+    const barH = Math.min(46, BH * .075) * smooth((ch + sw * .5) / .25) * fade;
+    if (barH > .5) {
+      ctx.fillStyle = "rgba(3,2,7,.92)";
+      ctx.fillRect(0, 0, BW, barH); ctx.fillRect(0, BH - barH, BW, barH);
+      ctx.save();
+      ctx.globalAlpha = .55; ctx.fillStyle = th.c2;
+      ctx.fillRect(0, barH - 1.5, BW, 1.5); ctx.fillRect(0, BH - barH, BW, 1.5);
+      ctx.restore();
+    }
+    /* vòng trận pháp dưới sàn */
+    const arenaCx = scene.x0 + scene.stageW * .5;
+    const gy = groundY + 6 * s;
+    const mr = Math.max(120, scene.stageW * .42);
+    ctx.save();
+    ctx.translate(arenaCx, gy); ctx.scale(1, .22);
+    ctx.globalAlpha = (.5 * darkIn + .25 * sw) * fade;
+    ctx.strokeStyle = th.c2; ctx.lineWidth = 4 * s;
+    ctx.setLineDash([22 * s, 14 * s]); ctx.lineDashOffset = -now / 22;
+    ctx.beginPath(); ctx.arc(0, 0, mr, 0, 6.29); ctx.stroke();
+    ctx.setLineDash([6 * s, 10 * s]); ctx.lineDashOffset = now / 30;
+    ctx.strokeStyle = th.c3; ctx.lineWidth = 2 * s;
+    ctx.beginPath(); ctx.arc(0, 0, mr * .76, 0, 6.29); ctx.stroke();
+    ctx.setLineDash([]);
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * 6.283 + now / 2600;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * mr * .5, Math.sin(a) * mr * .5);
+      ctx.lineTo(Math.cos(a) * mr * .98, Math.sin(a) * mr * .98);
+      ctx.stroke();
+    }
+    ctx.restore();
+    const floor = ctx.createLinearGradient(0, gy - 10 * s, 0, gy + 18 * s);
+    floor.addColorStop(0, "rgba(0,0,0,0)"); floor.addColorStop(.5, th.glow); floor.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.save(); ctx.globalAlpha = .55 * darkIn * fade; ctx.fillStyle = floor;
+    ctx.fillRect(0, gy - 10 * s, BW, 28 * s); ctx.restore();
+    /* tia năng lượng hội tụ + cột khí thế khi gồng */
+    if (ch > .02 && sw < .25) {
+      const ca = (1 - sw / .25) * fade;
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const focusX = bX - 62 * s, focusY = groundY - 124 * s;
+      for (let i = 0; i < 16; i++) {
+        const a = i / 16 * 6.283 + .4;
+        const pr = clamp(ch * 1.3 - (i % 4) * .11, 0, 1);
+        if (pr <= 0 || pr >= 1) continue;
+        const dist = (1 - pr) * 330 * s + 28 * s;
+        const x = focusX + Math.cos(a) * dist * 1.25;
+        const y = focusY + Math.sin(a) * dist * .78;
+        const len = (18 + 26 * (1 - pr)) * s;
+        ctx.strokeStyle = i % 2 ? th.c2 : th.c3;
+        ctx.globalAlpha = Math.sin(pr * Math.PI) * .55 * ca;
+        ctx.lineWidth = (1.6 + 2.6 * pr) * s; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(x, y);
+        ctx.lineTo(x - Math.cos(a) * len * 1.25, y - Math.sin(a) * len * .78);
+        ctx.stroke();
+      }
+      const pillarW = (54 + 60 * ch) * s;
+      const pg = ctx.createLinearGradient(0, groundY, 0, groundY - 300 * s);
+      pg.addColorStop(0, th.glow); pg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.globalAlpha = (.45 + .3 * Math.sin(now / 70)) * ch * ca;
+      ctx.fillStyle = pg;
+      ctx.beginPath();
+      ctx.moveTo(bX - pillarW * .5, groundY + 2 * s);
+      ctx.lineTo(bX - pillarW * .9, groundY - 300 * s);
+      ctx.lineTo(bX + pillarW * .9, groundY - 300 * s);
+      ctx.lineTo(bX + pillarW * .5, groundY + 2 * s);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    /* tốc độ khi phóng chiêu */
+    if (sw > .02) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const cx0 = scene.x0 + scene.stageW * .5, cy0 = groundY - 90 * s;
+      const ca = Math.sin(clamp(sw, 0, 1) * Math.PI) * .26 * fade;
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * 6.283 + .2;
+        const inner = (170 + 120 * ((i * 7) % 5) / 5) * s * (1.25 - .35 * sw);
+        const outer = Math.max(BW, BH) * .8;
+        ctx.strokeStyle = i % 2 ? th.c2 : "#FFFDF4";
+        ctx.globalAlpha = ca; ctx.lineWidth = (1.5 + (i % 3)) * s;
+        ctx.beginPath();
+        ctx.moveTo(cx0 + Math.cos(a) * inner, cy0 + Math.sin(a) * inner * .7);
+        ctx.lineTo(cx0 + Math.cos(a) * outer, cy0 + Math.sin(a) * outer * .7);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawUltBossAura(now, uKind, ch, sw, bX, groundY, s, fade) {
+    const th = ULT_THEME[uKind];
+    const alpha = Math.min(1, ch * 1.2) * fade;
+    if (alpha <= .02) return;
+    const cx = bX, cy = groundY - 108 * s;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 3; i++) {
+      const pr = ((now / 900) + i / 3) % 1;
+      ctx.globalAlpha = (1 - pr) * .5 * alpha;
+      ctx.strokeStyle = i % 2 ? th.c2 : th.c3; ctx.lineWidth = 2.2 * s;
+      ctx.beginPath(); ctx.arc(cx, cy, (58 + pr * 78 + ch * 18) * s, 0, 6.29); ctx.stroke();
+    }
+    const ox = bX - 62 * s, oy = groundY - 124 * s;
+    const orbR = (9 + 26 * smooth(ch)) * s;
+    const og = ctx.createRadialGradient(ox, oy, 2 * s, ox, oy, orbR * 2.6);
+    og.addColorStop(0, "#FFFDF4"); og.addColorStop(.28, th.c2); og.addColorStop(.62, th.c3); og.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.globalAlpha = (.85 + .15 * Math.sin(now / 45)) * alpha;
+    ctx.fillStyle = og; ctx.beginPath(); ctx.arc(ox, oy, orbR * 2.6, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = "#FFFDF4"; ctx.lineWidth = 1.6 * s; ctx.globalAlpha = .7 * alpha;
+    ctx.beginPath(); ctx.arc(ox, oy, orbR * .72, now / 160, now / 160 + 4.4); ctx.stroke();
+    ctx.restore();
+    const appear = clamp((ch - .12) * 1.6, 0, 1) * fade;
+    if (appear <= .02) return;
+    const count = uKind === "choice" ? 3 : 5;
+    const orbitR = (88 - 30 * ch) * s;
+    ctx.save();
+    ctx.globalAlpha = appear;
+    for (let i = 0; i < count; i++) {
+      const a = now / 360 + i * 6.283 / count;
+      const ex = cx + Math.cos(a) * orbitR * 1.15;
+      const ey = cy + Math.sin(a) * orbitR * .55 - 18 * s;
+      ctx.save(); ctx.translate(ex, ey); ctx.rotate(Math.cos(a) * .35 + Math.sin(now / 200 + i) * .18);
+      if (uKind === "choice") {
+        ctx.fillStyle = "#F4FBFF"; ctx.strokeStyle = th.c2; ctx.lineWidth = 2.4;
+        rrPath(-16 * s, -20 * s, 32 * s, 40 * s, 5 * s); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = th.c1; ctx.font = "700 " + Math.max(8, 20 * s).toFixed(1) + "px Oswald, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("ABC"[i], 0, 1 * s);
+        ctx.strokeStyle = i === 1 ? "#1F8A4C" : "#C23423"; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        if (i === 1) { ctx.moveTo(-7 * s, 30 * s); ctx.lineTo(-2 * s, 35 * s); ctx.lineTo(8 * s, 22 * s); }
+        else { ctx.moveTo(-5 * s, 26 * s); ctx.lineTo(5 * s, 36 * s); ctx.moveTo(5 * s, 26 * s); ctx.lineTo(-5 * s, 36 * s); }
+        ctx.stroke();
+      } else if (uKind === "rule") {
+        ctx.fillStyle = "#FFFDF4"; ctx.strokeStyle = "#181209"; ctx.lineWidth = 1.6;
+        ctx.fillRect(-13 * s, -17 * s, 26 * s, 34 * s); ctx.strokeRect(-13 * s, -17 * s, 26 * s, 34 * s);
+        ctx.strokeStyle = "rgba(24,18,9,.45)"; ctx.lineWidth = 1.2;
+        for (let l = -9; l <= 1; l += 5) { ctx.beginPath(); ctx.moveTo(-8 * s, l * s); ctx.lineTo(8 * s, l * s); ctx.stroke(); }
+        ctx.fillStyle = "#C23423"; ctx.font = "900 " + Math.max(5, 8 * s).toFixed(1) + "px Oswald, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("LUẬT", 0, 10 * s);
+      } else {
+        ctx.fillStyle = "rgba(255,61,94,.85)"; ctx.strokeStyle = th.c2; ctx.lineWidth = 2;
+        rrPath(-11 * s, -14 * s, 22 * s, 28 * s, 4 * s); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#FFF1E8"; ctx.font = "900 " + Math.max(8, 17 * s).toFixed(1) + "px Oswald, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("F", 0, 1 * s);
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawUltAttack(now, uKind, sw, pX, pY, bX, groundY, s) {
+    const th = ULT_THEME[uKind];
+    if (uKind === "rule") {
+      const e = Math.pow(sw, 1.25);
+      const sx = bX - 20 * s, sy = groundY - 270 * s;
+      const mx = (sx + pX) * .5 + 10 * s, my = groundY - 340 * s;
+      const tx = pX + 4 * s, ty = groundY - 92 * s;
+      for (let g = 3; g >= 1; g--) {
+        const u = e - g * .07;
+        if (u <= 0) continue;
+        drawGavel(qbez(sx, mx, tx, u), qbez(sy, my, ty, u),
+          -.95 + u * 1.45, s * (.85 + .55 * u), th, .16 * (4 - g));
+      }
+      const gx = qbez(sx, mx, tx, e), gy = qbez(sy, my, ty, e);
+      for (let i = 0; i < 5; i++) {
+        const u = clamp(e - .08 - i * .06, 0, 1);
+        const pxp = qbez(sx, mx, tx, u) + (i - 2) * 16 * s;
+        const pyp = qbez(sy, my, ty, u) - 28 * s + Math.sin(now / 120 + i) * 12 * s;
+        ctx.save();
+        ctx.translate(pxp, pyp); ctx.rotate(now / 180 + i);
+        ctx.globalAlpha = .85 * (1 - sw * .25);
+        ctx.fillStyle = "#FFFDF4"; ctx.fillRect(-11 * s, -15 * s, 22 * s, 30 * s);
+        ctx.strokeStyle = "#181209"; ctx.lineWidth = 1.4; ctx.strokeRect(-11 * s, -15 * s, 22 * s, 30 * s);
+        ctx.fillStyle = "#C23423"; ctx.font = "900 " + Math.max(6, 8 * s).toFixed(1) + "px Oswald, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("LUẬT", 0, 0);
+        ctx.restore();
+      }
+      drawGavel(gx, gy, -.95 + e * 1.45, s * (.85 + .55 * e), th, 1);
+      const pre = clamp((sw - .7) / .3, 0, 1);
+      if (pre > 0) {
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = pre * .85; ctx.strokeStyle = th.c2; ctx.lineWidth = 4 * s;
+        ctx.beginPath(); ctx.ellipse(pX, groundY + 4 * s, (60 - 20 * pre) * s, (15 - 5 * pre) * s, 0, 0, 6.29); ctx.stroke();
+        ctx.restore();
+      }
+    } else if (uKind === "choice") {
+      const e = smooth(sw);
+      const endX = Math.max(pX + 4 * s, 118 * s);
+      function xAt(u) { return (bX - 50 * s) + (endX - (bX - 50 * s)) * u; }
+      function yAt(u) { return groundY - 120 * s - Math.sin(u * Math.PI) * 46 * s + 52 * s * u; }
+      const xrot = -.12 + Math.sin(now / 130) * .07;
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      for (let g = 2; g >= 1; g--) {
+        const u = clamp(sw - g * .09, 0, 1), ue = smooth(u);
+        drawXSlash(xAt(ue), yAt(ue), xrot, (52 + 58 * ue) * s, th, .16 * (3 - g));
+      }
+      ctx.restore();
+      const x = xAt(e), y = yAt(e), half = (52 + 58 * e) * s;
+      drawXSlash(x, y, xrot, half, th, 1);
+      for (let i = 0; i < 6; i++) {
+        const a = now / 150 + i * 6.283 / 6;
+        const rr = half * 1.28;
+        ctx.save();
+        ctx.translate(x + Math.cos(a) * rr, y + Math.sin(a) * rr * .8);
+        ctx.rotate(a + now / 300); ctx.scale(s, s); ctx.globalAlpha = .9;
+        ctx.fillStyle = "#F4FBFF"; ctx.strokeStyle = i % 2 ? th.c2 : th.c3; ctx.lineWidth = 2.4;
+        rrPath(-13, -17, 26, 34, 5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#0F2A5E"; ctx.font = "700 15px Oswald, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("ABC"[i % 3], 0, 0);
+        ctx.restore();
+      }
+      const pre = clamp((sw - .72) / .28, 0, 1);
+      if (pre > .05) {
+        ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = pre * .8;
+        for (let i = 0; i < 3; i++) {
+          ctx.strokeStyle = i ? th.c2 : "#FFFDF4"; ctx.lineWidth = (2.2 - i * .4) * s;
+          ctx.beginPath();
+          const a0 = now / 300 + i * 2.1;
+          ctx.moveTo(pX + Math.cos(a0) * 46 * s, groundY - 64 * s + Math.sin(a0) * 30 * s);
+          for (let j = 1; j <= 4; j++) {
+            const a = a0 + j * .55, ar = (44 + (j % 2 ? 18 : -8)) * s;
+            ctx.lineTo(pX + Math.cos(a) * ar, groundY - 64 * s + Math.sin(a) * ar * .7);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    } else {
+      for (let i = 0; i < 3; i++) {
+        const start = i * .07;
+        const p = clamp((sw - start) / (1 - .14), 0, 1);
+        const pe = smooth(p);
+        const x0 = bX + 130 * s, y0 = groundY - 300 * s - i * 8 * s;
+        const x1 = pX - 120 * s, y1 = groundY + 8 * s + i * 12 * s;
+        const cx = (x0 + x1) * .5 - 20 * s + i * 8 * s;
+        const cy = groundY - 250 * s + i * 46 * s;
+        if (pe > .01) {
+          ctx.save(); ctx.globalCompositeOperation = "lighter";
+          drawSlashCurve(x0, y0, cx, cy, x1, y1, pe, s, .35, th.c3, 20);
+          drawSlashCurve(x0, y0, cx, cy, x1, y1, pe, s, .85, th.c2, 10);
+          drawSlashCurve(x0, y0, cx, cy, x1, y1, pe, s, 1, "#FFFDF4", 3.6);
+          if (pe < 1) {
+            const hx = qbez(x0, cx, x1, pe), hy = qbez(y0, cy, y1, pe);
+            const hg = ctx.createRadialGradient(hx, hy, 1, hx, hy, 34 * s);
+            hg.addColorStop(0, "#FFFDF4"); hg.addColorStop(.35, th.c2); hg.addColorStop(1, "rgba(0,0,0,0)");
+            ctx.globalAlpha = .95; ctx.fillStyle = hg;
+            ctx.beginPath(); ctx.arc(hx, hy, 34 * s, 0, 6.29); ctx.fill();
+          }
+          for (let j = 1; j <= 4; j++) {
+            const tp = clamp(pe - j * .07, 0, 1);
+            const tx = qbez(x0, cx, x1, tp), ty = qbez(y0, cy, y1, tp);
+            ctx.globalAlpha = (1 - j / 5) * .7; ctx.fillStyle = j % 2 ? th.c2 : th.c3;
+            ctx.beginPath(); ctx.arc(tx + (j % 2 ? 6 : -6) * s, ty + j * 3 * s, (5 - j) * s * .8, 0, 6.29); ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+      const fe = smooth(clamp(sw * 1.2, 0, 1));
+      ctx.save();
+      ctx.translate(bX + (pX - bX) * fe + 12 * s, groundY - 185 * s - Math.sin(fe * Math.PI) * 30 * s);
+      ctx.rotate(-.2);
+      const fs = clamp(150 * s, 80, 200);
+      ctx.font = "900 " + fs.toFixed(0) + "px Oswald, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.globalAlpha = fe * .5;
+      ctx.lineWidth = Math.max(3, 6 * s); ctx.strokeStyle = "#FFE7D6"; ctx.strokeText("F", 0, 0);
+      ctx.fillStyle = th.c3; ctx.fillText("F", 0, 0);
+      ctx.restore();
+    }
+  }
+
+  function drawUltImpact(now, uKind, ik, pX, groundY, s) {
+    const th = ULT_THEME[uKind];
+    const e = easeOut3(ik), fade = 1 - ik;
+    const cx = Math.max(pX, 138 * s), cy = groundY - 64 * s;
+    /* chớp sáng toàn màn */
+    const fa = Math.pow(1 - ik, 2.4);
+    ctx.save();
+    ctx.fillStyle = "rgba(" + th.flash + "," + (.5 * fa).toFixed(3) + ")";
+    ctx.fillRect(0, 0, BW, BH);
+    ctx.fillStyle = "rgba(0,0,0," + (.22 * fa).toFixed(3) + ")";
+    ctx.fillRect(0, 0, BW, BH);
+    ctx.restore();
+    /* vòng xung kích + tia va chạm */
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 2; i++) {
+      const rr = ((i ? 18 : 36) + (i ? 160 : 250) * e) * s;
+      ctx.globalAlpha = (i ? .55 : .85) * Math.pow(fade, 1.2);
+      ctx.strokeStyle = i ? "#FFFDF4" : th.c2; ctx.lineWidth = ((i ? 3 : 7) * fade + 1) * s;
+      ctx.beginPath(); ctx.arc(cx, cy, rr, 0, 6.29); ctx.stroke();
+    }
+    ctx.lineCap = "round";
+    for (let i = 0; i < 12; i++) {
+      const a = i / 12 * 6.283 + .2;
+      const r1 = (34 + 60 * e) * s, r2 = (100 + 170 * e) * s;
+      ctx.globalAlpha = .7 * fade; ctx.strokeStyle = i % 2 ? th.c2 : "#FFFDF4";
+      ctx.lineWidth = (1.5 + 2.5 * (i % 3)) * s * fade + .6;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1 * .8);
+      ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2 * .8);
+      ctx.stroke();
+    }
+    /* cột sáng trung tâm */
+    const pillar = ctx.createLinearGradient(cx - 46 * s, 0, cx + 46 * s, 0);
+    pillar.addColorStop(0, "rgba(0,0,0,0)"); pillar.addColorStop(.5, th.glow); pillar.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.globalAlpha = fade * .9; ctx.fillStyle = pillar;
+    ctx.fillRect(cx - 46 * s, 0, 92 * s, groundY + 10 * s);
+    ctx.restore();
+    if (uKind === "rule") {
+      /* búa luật giáng xuống + giấy luật bay tứ tán */
+      drawGavel(cx, groundY - 112 * s - 26 * e * s, .55, s * (1.62 + .22 * Math.sin(Math.min(ik * 3, 1) * Math.PI)), th, clamp(fade * 1.7, 0, 1));
+      ctx.save();
+      ctx.strokeStyle = th.c2; ctx.lineCap = "round";
+      for (let i = 0; i < 7; i++) {
+        const a = i / 7 * 6.283 + .3;
+        const r1 = 20 * s, r2 = (70 + (i % 2 ? 60 : 95) * e) * s;
+        ctx.globalAlpha = .75 * fade; ctx.lineWidth = (2 + (i % 3)) * s * fade + .5;
+        ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r1, groundY + 6 * s + Math.sin(a) * r1 * .25);
+        ctx.lineTo(cx + Math.cos(a) * r2, groundY + 6 * s + Math.sin(a) * r2 * .25); ctx.stroke();
+      }
+      ctx.restore();
+      for (let i = 0; i < 8; i++) {
+        const a = i / 8 * 6.283 + .6, dist = (50 + 190 * e) * s;
+        ctx.save();
+        ctx.translate(cx + Math.cos(a) * dist, cy + Math.sin(a) * dist * .75 - 20 * s * e);
+        ctx.rotate(a * 2 + ik * 5);
+        ctx.globalAlpha = fade;
+        ctx.fillStyle = "#FFFDF4"; ctx.fillRect(-12 * s, -16 * s, 24 * s, 32 * s);
+        ctx.strokeStyle = "#181209"; ctx.lineWidth = 1.6; ctx.strokeRect(-12 * s, -16 * s, 24 * s, 32 * s);
+        ctx.fillStyle = "#C23423"; ctx.font = "900 " + Math.max(6, 9 * s).toFixed(1) + "px Oswald, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("LUẬT", 0, 0);
+        ctx.restore();
+      }
+    } else if (uKind === "choice") {
+      /* dấu X khổng lồ + thẻ đáp án văng ra + tia điện */
+      drawXSlash(cx, cy, -.12 + Math.sin(ik * 10) * .06 * (1 - ik * .6), (84 + 46 * e) * s, th, fade);
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < 3; i++) {
+        const a0 = i * 2.1 + .4;
+        ctx.strokeStyle = i ? th.c2 : "#FFFFFF"; ctx.lineJoin = "round";
+        ctx.lineWidth = (3.4 - i * .7) * s * fade + 1; ctx.globalAlpha = .8 * fade;
+        ctx.beginPath();
+        for (let j = 0; j <= 7; j++) {
+          const rr = (20 + j * 34) * s, aa = a0 + Math.sin(j * 2.3 + i + ik * 6) * .32;
+          const bx0 = cx + Math.cos(aa) * rr, by0 = cy + Math.sin(aa) * rr * .8;
+          if (j === 0) ctx.moveTo(bx0, by0); else ctx.lineTo(bx0, by0);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+      for (let i = 0; i < 8; i++) {
+        const a = i / 8 * 6.283 + .2, dist = (48 + 200 * e) * s;
+        ctx.save();
+        ctx.translate(cx + Math.cos(a) * dist, cy + Math.sin(a) * dist * .8 - 12 * s * e);
+        ctx.rotate(a + ik * 4.2); ctx.scale(s, s); ctx.globalAlpha = fade;
+        ctx.fillStyle = "#F4FBFF"; ctx.strokeStyle = i % 2 ? th.c2 : th.c3; ctx.lineWidth = 2.6;
+        rrPath(-14, -18, 28, 36, 5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#0F2A5E"; ctx.font = "700 16px Oswald, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("ABC"[i % 3], 0, 0);
+        ctx.restore();
+      }
+    } else {
+      /* 3 vệt vuốt sói rực lửa + con dấu F */
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < 3; i++) {
+        const x0 = cx + (170 - i * 14) * s, y0 = cy - (170 - i * 8) * s;
+        const x1 = cx - (170 + i * 10) * s, y1 = cy + (150 + i * 14) * s;
+        const mx = cx - 20 * s + i * 18 * s, my = cy - 130 * s + i * 34 * s;
+        const a = fade * (1 - i * .12);
+        drawSlashCurve(x0, y0, mx, my, x1, y1, 1, s, a * .36, th.c3, 22);
+        drawSlashCurve(x0, y0, mx, my, x1, y1, 1, s, a * .88, th.c2, 11);
+        drawSlashCurve(x0, y0, mx, my, x1, y1, 1, s, a, "#FFFDF4", 4);
+      }
+      ctx.restore();
+      const pop = 1 + .28 * Math.sin(Math.min(ik / .3, 1) * Math.PI);
+      ctx.save();
+      ctx.translate(cx + 14 * s, cy - 12 * s); ctx.rotate(-.16);
+      ctx.scale(pop, pop);
+      const fs = clamp(160 * s, 92, 210);
+      ctx.font = "900 " + fs.toFixed(0) + "px Oswald, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.globalAlpha = Math.pow(fade, 1.25);
+      ctx.lineJoin = "round"; ctx.lineWidth = Math.max(6, 14 * s); ctx.strokeStyle = "#2B070C";
+      ctx.strokeText("F", 0, 0);
+      ctx.fillStyle = "#FF3D5E"; ctx.fillText("F", 0, 0);
+      ctx.globalAlpha = Math.pow(fade, 1.25) * .8;
+      ctx.lineWidth = Math.max(2, 4 * s); ctx.strokeStyle = "#FFF1E8";
+      ctx.strokeText("F", 0, 0);
+      ctx.restore();
+      for (let i = 0; i < 9; i++) {
+        const a = i / 9 * 6.283 + .4, dist = (44 + 180 * e) * s;
+        ctx.save();
+        ctx.translate(cx + Math.cos(a) * dist, cy + Math.sin(a) * dist * .8);
+        ctx.rotate(a + ik * 5);
+        ctx.globalAlpha = fade;
+        ctx.fillStyle = i % 3 ? "#FFFDF4" : "#FFB05C";
+        ctx.fillRect(-9 * s, -12 * s, 18 * s, 24 * s);
+        ctx.restore();
+      }
+    }
+  }
+
   function drawBattle(now) {
     const t = now / 1000;
     drawArenaBg(t);
     const { px, bx, groundY, s } = scene;
+    const bossAtk = (attacking && attackAnim && attackAnim.from === "boss") ? attackAnim : null;
+    const introK = introAnim ? clamp((now - introAnim.t0) / (introAnim.dur || BOSS_INTRO_MS), 0, 1) : 0;
+    const atkK = bossAtk ? clamp((now - bossAtk.t0) / (bossAtk.dur || BOSS_ATK_MS), 0, 1) : 0;
+    let uKind = null, uK = 0;
+    if (bossAtk) { uKind = ultKind(bossAtk.kind); uK = atkK; }
+    else if (introAnim) { uKind = introAnim.kind; uK = introK; }
+    const uCh = clamp(uK / ULT_CHARGE, 0, 1);
+    const uSw = clamp((uK - ULT_CHARGE) / (1 - ULT_CHARGE), 0, 1);
+    const uFade = (introAnim && !bossAtk) ? 1 - clamp((uK - .88) / .12, 0, 1) : 1;
+    const cinematic = !reduced && !!uKind;
+    let curUlt = null;
+    if (ultImpact) {
+      const ik = clamp((now - ultImpact.t0) / (reduced ? 420 : ULT_IMPACT_MS), 0, 1);
+      if (ik >= 1) ultImpact = null;
+      else if (!reduced) curUlt = { kind: ultImpact.kind, k: ik };
+    }
     /* rung lắc suy giảm */
     let shakeX = 0, shakeY = 0;
     if (bossShake > .02 || playerShake > .02) {
@@ -590,38 +1187,55 @@
       bossShake *= .88; playerShake *= .88;
     } else { bossShake = 0; playerShake = 0; }
 
-    /* dodge khi intro */
+    /* né đòn khi thầy xuất hiện */
     let dodgeX = 0, dodgeY = 0;
     if (introAnim) {
-      const ik = Math.min((now - introAnim.t0) / 1100, 1);
-      const sw = Math.sin(ik * Math.PI);
-      dodgeX = introAnim.kind === "choice" ? sw * 14 * s : -sw * 16 * s;
-      dodgeY = introAnim.kind === "choice" ? sw * 8 * s : 0;
+      const out = clamp((introK - .34) / .14, 0, 1);
+      const back = clamp((introK - .86) / .12, 0, 1);
+      const env = Math.sin(out * Math.PI / 2) * (1 - Math.sin(back * Math.PI / 2));
+      if (introAnim.kind === "choice") { dodgeX = env * 16 * s; dodgeY = -env * 26 * s; }
+      else if (introAnim.kind === "fail") { dodgeX = -env * 22 * s; dodgeY = -env * 12 * s; }
+      else { dodgeX = -env * 26 * s; dodgeY = -env * 5 * s; }
     }
-    const pX = px + dodgeX + (playerShake ? shakeX * .8 : 0);
+    /* bị hất văng khi trúng tuyệt kỹ */
+    let pKnock = 0, pTilt = 0;
+    if (curUlt) {
+      const kk = Math.sin(Math.min(curUlt.k * 1.15, 1) * Math.PI);
+      pKnock = -kk * 24 * s * (curUlt.kind === "fail" ? 1.25 : 1);
+      pTilt = -kk * .16;
+    }
+    const pX = px + dodgeX + pKnock + (playerShake ? shakeX * .8 : 0);
     const pY = groundY + dodgeY;
     const bX = bx + (bossShake ? shakeX * .8 : 0);
     const bY = groundY - 2;
     let pLunge = 0, bLunge = 0;
     if (attackAnim) {
-      const k = Math.min((now - attackAnim.t0) / 600, 1);
-      const amp = Math.sin(k * Math.PI);
-      if (attackAnim.from === "player") pLunge = amp * 22;
-      else bLunge = -amp * 18;
+      if (attackAnim.from === "player") {
+        const k = Math.min((now - attackAnim.t0) / (attackAnim.dur || 600), 1);
+        pLunge = Math.sin(k * Math.PI) * 22;
+      } else {
+        if (atkK < ULT_CHARGE) {
+          bLunge = Math.sin(atkK / ULT_CHARGE * Math.PI) * 9;
+        } else {
+          const sk = clamp((atkK - ULT_CHARGE) / (1 - ULT_CHARGE), 0, 1);
+          bLunge = -(0.35 + Math.sin(sk * Math.PI) * .65) * 26;
+        }
+      }
     }
-    /* đạn đang bay */
-    if (attackAnim) {
-      const k = Math.min((now - attackAnim.t0) / 600, 1);
-      const fromPlayer = attackAnim.from === "player";
-      const sx = fromPlayer ? pX + 30 * s : bX - 84 * s;
+    /* hậu cảnh điện ảnh của tuyệt kỹ */
+    if (cinematic) drawUltBackdrop(now, uKind, uCh, uSw, bX, groundY, s, uFade);
+    /* đòn của người chơi đang bay */
+    if (attackAnim && attackAnim.from === "player") {
+      const k = Math.min((now - attackAnim.t0) / (attackAnim.dur || 600), 1);
+      const sx = pX + 30 * s;
       const sy = groundY - 74 * s;
-      const txp = fromPlayer ? bX - 30 * s : pX + 10 * s;
-      const typ = fromPlayer ? groundY - 112 * s : groundY - 66 * s;
-      const arcH = (fromPlayer && attackAnim.kind === 3) ? 115 * s : 55 * s;
+      const txp = bX - 30 * s;
+      const typ = groundY - 112 * s;
+      const arcH = (attackAnim.kind === 3) ? 115 * s : 55 * s;
       const x = sx + (txp - sx) * k, y = sy + (typ - sy) * k - Math.sin(k * Math.PI) * arcH;
       ctx.save();
       ctx.translate(x, y);
-      if (fromPlayer) {
+      {
         const kind = attackAnim.kind || 0;
         if (kind === 2) { /* QUÉT MẶT */
           ctx.scale(s, s);
@@ -674,12 +1288,6 @@
           ctx.beginPath(); ctx.moveTo(-17, 0); ctx.lineTo(17, 0); ctx.moveTo(0, -17); ctx.lineTo(0, 17);
           ctx.moveTo(-12, -12); ctx.quadraticCurveTo(0, 0, -12, 12); ctx.moveTo(12, -12); ctx.quadraticCurveTo(0, 0, 12, 12); ctx.stroke();
         }
-      } else {
-        ctx.scale(s, s); ctx.rotate(now / 160);
-        ctx.fillStyle = "#FFD9D2"; ctx.fillRect(-20, -13, 40, 26);
-        ctx.strokeStyle = "#C23423"; ctx.lineWidth = 2; ctx.strokeRect(-20, -13, 40, 26);
-        ctx.fillStyle = "#C23423"; ctx.font = "900 11px Oswald, sans-serif";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("DEADLINE", 0, 1);
       }
       ctx.restore();
     }
@@ -687,54 +1295,20 @@
     /* nhân vật */
     ctx.save();
     ctx.translate(pX, pY);
+    if (pTilt) ctx.rotate(pTilt);
     ctx.scale(s, s);
     drawPlayer(0, 0, t, pLunge);
     ctx.restore();
+    if (cinematic) drawUltBossAura(now, uKind, uCh, uSw, bX, groundY, s, uFade);
     drawBossFigure(bX, bY, t, bLunge, s);
 
-    /* đòn đặc biệt khi boss xuất hiện */
-    if (introAnim) {
-      const ik = Math.min((now - introAnim.t0) / 1100, 1);
-      const isx = bX - 80 * s, isy = groundY - 98 * s;
-      const dX = px + 10 * s, dY = groundY - 66 * s;
-      if (introAnim.kind === "rule") {
-        for (let i = 0; i < 5; i++) {
-          const pr = clamp(ik * 1.3 - i * .08, 0, 1);
-          const X = isx + ((dX + (i - 2) * 17 * s) - isx) * pr;
-          const Y = isy + ((dY + (i % 2) * 22 * s) - isy) * pr - Math.sin(pr * Math.PI) * 42 * s;
-          ctx.save(); ctx.translate(X, Y); ctx.rotate(now / 260 + i); ctx.scale(s, s);
-          ctx.fillStyle = "#FFFDF4"; ctx.fillRect(-16, -20, 32, 40);
-          ctx.strokeStyle = "#181209"; ctx.lineWidth = 1.8; ctx.strokeRect(-16, -20, 32, 40);
-          ctx.strokeStyle = "rgba(24,18,9,.55)"; ctx.lineWidth = 1.4;
-          for (let l = -12; l <= 4; l += 7) { ctx.beginPath(); ctx.moveTo(-10, l); ctx.lineTo(10, l); ctx.stroke(); }
-          ctx.fillStyle = "#C23423"; ctx.font = "900 9px Oswald, sans-serif"; ctx.textAlign = "center"; ctx.fillText("LUẬT", 0, 15);
-          ctx.restore();
-        }
-      } else if (introAnim.kind === "choice") {
-        for (let i = 0; i < 3; i++) {
-          const pr = clamp(ik * 1.25 - i * .12, 0, 1);
-          const X = isx + ((dX + (i - 1) * 32 * s) - isx) * pr;
-          const Y = isy + ((dY + (i - 1) * 16 * s) - isy) * pr - Math.sin(pr * Math.PI) * 46 * s;
-          ctx.save(); ctx.translate(X, Y); ctx.rotate(now / 220 + i * 1.3); ctx.scale(s, s);
-          ctx.fillStyle = "#FFFDF4"; ctx.fillRect(-17, -21, 34, 42);
-          ctx.strokeStyle = "#181209"; ctx.lineWidth = 1.8; ctx.strokeRect(-17, -21, 34, 42);
-          ctx.strokeStyle = "#C23423"; ctx.lineWidth = 2.8;
-          ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(-2, 8); ctx.lineTo(10, -9); ctx.stroke();
-          ctx.restore();
-        }
-      } else {
-        const X = isx + (dX + 10 * s - isx) * ik;
-        const Y = isy + (dY - isy) * ik - Math.sin(ik * Math.PI) * 72 * s;
-        ctx.save(); ctx.translate(X, Y); ctx.rotate(now / 180); ctx.scale(s, s);
-        ctx.fillStyle = "#FFD9D2"; ctx.fillRect(-33, -42, 66, 84);
-        ctx.strokeStyle = "#C23423"; ctx.lineWidth = 3.4; ctx.strokeRect(-33, -42, 66, 84);
-        ctx.fillStyle = "#C23423"; ctx.font = "700 52px Oswald, sans-serif";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("F", 0, -6);
-        ctx.font = "900 13px Oswald, sans-serif"; ctx.fillText("RỚT MÔN", 0, 27);
-        ctx.restore();
-      }
-    }
-    if (introAnim) {
+    /* chiêu cuối đang phóng tới */
+    if (cinematic && uSw > 0) drawUltAttack(now, uKind, uSw, pX, pY, bX, groundY, s);
+    /* hậu quả va chạm */
+    if (curUlt) drawUltImpact(now, curUlt.kind, curUlt.k, pX, groundY, s);
+
+    /* giảm chuyển động: vignette nhẹ khi thầy xuất hiện */
+    if (introAnim && reduced) {
       const vg = ctx.createRadialGradient(bX, groundY - 110 * s, 80 * s, bX, groundY - 110 * s, 420 * s);
       vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.45)");
       ctx.fillStyle = vg; ctx.fillRect(0, 0, BW, BH);
@@ -761,10 +1335,12 @@
     ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
     /* vòng tròn */
     for (let i = rings.length - 1; i >= 0; i--) {
-      const rg = rings[i]; const rk = (now - rg.t0) / 550;
+      const rg = rings[i]; const rk = (now - rg.t0) / (rg.dur || 550);
+      if (rk < 0) continue;
       if (rk >= 1) { rings.splice(i, 1); continue; }
-      ctx.globalAlpha = .85 * (1 - rk); ctx.strokeStyle = "#FFD257"; ctx.lineWidth = 4 - 2 * rk;
-      ctx.beginPath(); ctx.arc(rg.x, rg.y, 12 + rk * 100 * s, 0, 6.29); ctx.stroke();
+      ctx.globalAlpha = (rg.alpha == null ? .85 : rg.alpha) * (1 - rk);
+      ctx.strokeStyle = rg.col || "#FFD257"; ctx.lineWidth = Math.max(.8, (rg.lw || 4) - 2 * rk);
+      ctx.beginPath(); ctx.arc(rg.x, rg.y, (rg.r0 || 12) + rk * (rg.rMax || 100 * s), 0, 6.29); ctx.stroke();
     }
     ctx.globalAlpha = 1;
     /* chữ bay */
@@ -772,10 +1348,10 @@
     for (let i = bFloats.length - 1; i >= 0; i--) {
       const f = bFloats[i]; f.y -= 42 * dt; f.life -= dt * .9;
       if (f.life <= 0) { bFloats.splice(i, 1); continue; }
-      const fs = clamp(19 * s, 13, 22);
+      const fs = clamp(19 * s, 13, 22) * (f.size || 1);
       ctx.font = "700 " + fs.toFixed(1) + "px Oswald, 'Be Vietnam Pro', sans-serif";
       ctx.globalAlpha = Math.min(1, f.life * 1.4);
-      ctx.lineWidth = 4; ctx.strokeStyle = "rgba(12,8,20,.85)";
+      ctx.lineWidth = 4 + 2 * ((f.size || 1) - 1); ctx.strokeStyle = "rgba(12,8,20,.85)";
       ctx.strokeText(f.txt, f.x, f.y);
       ctx.fillStyle = f.col; ctx.fillText(f.txt, f.x, f.y);
     }
@@ -884,7 +1460,7 @@
       if (qTimeLeft <= 0) {
         stopQTimer();
         setOptsDisabled(true);
-        els.status.textContent = "Hết giờ! Thầy ra đòn.";
+        els.status.textContent = "Hết giờ! " + BOSSES[stage].short + " tung tuyệt kỹ " + BOSSES[stage].special.name + "!";
         bossHitPlayer();
       }
     }, 200);
@@ -893,21 +1469,29 @@
     if (!battling || won || introAnim) return;
     if (!els.intro.hidden) return;
     const b = BOSSES[stage];
-    introAnim = { kind: b.special.kind, t0: performance.now(), done: false };
+    const dur = reduced ? 650 : BOSS_INTRO_MS;
+    introAnim = { kind: b.special.kind, t0: performance.now(), dur: dur, done: false };
     setOptsDisabled(true);
     stopQTimer();
     showSpeech(b.special.line);
     playVoice();
-    sfx("tone", 320, 90, .5, "sawtooth", .07);
-    sfx("noise", .45, .1, 1600);
+    if (!reduced) {
+      ensureScene();
+      showUltBanner(b.special.kind);
+      ultSfxStart(b.special.kind, dur / 1000);
+    } else {
+      sfx("tone", 320, 90, .5, "sawtooth", .07);
+      sfx("noise", .45, .1, 1600);
+    }
     const token = gen;
     drawStill();
     later(() => {
       if (token !== gen) return;
+      hideUltBanner();
       if (introAnim) {
         ensureScene();
-        burstAt(scene.px + 10, scene.groundY - 60 * scene.s, 12, "#9ADCFF");
-        addFloat(scene.px + 16, scene.groundY - 128 * scene.s, "HỤT!", "#9ADCFF");
+        burstAt(scene.px + 10, scene.groundY - 60 * scene.s, reduced ? 12 : 24, "#9ADCFF");
+        addFloat(scene.px + 16, scene.groundY - 128 * scene.s, "HỤT!", "#9ADCFF", reduced ? 1 : 1.25);
         sfx("tone", 320, 140, .2, "sine", .06);
       }
       introAnim = null;
@@ -918,7 +1502,7 @@
         focusFirstChoice();
       }
       drawStill();
-    }, reduced ? 650 : 1500);
+    }, dur);
   }
 
   /* ---------- Câu hỏi & đáp án ---------- */
@@ -961,7 +1545,7 @@
         startQTimer();
         focusFirstChoice();
       }
-    });
+    }, stage);
   }
 
   function answer(btn, opt) {
@@ -1029,15 +1613,22 @@
       }, qIdx, dmg, crit);
     } else {
       btn.classList.add("wrong");
-      els.status.textContent = "Chưa đúng! Thầy ra đòn.";
+      els.status.textContent = "Chưa đúng! " + BOSSES[stage].short + " tung tuyệt kỹ " + BOSSES[stage].special.name + "!";
       bossHitPlayer();
     }
   }
 
   function startAttack(from, after, kind, dmg, crit) {
     attacking = true;
-    attackAnim = { from, t0: performance.now(), kind: kind || 0, dmg: dmg || 20, crit: !!crit, after };
+    ultImpact = null;
+    const dur = from === "boss" ? (reduced ? 240 : BOSS_ATK_MS) : (reduced ? 240 : 600);
+    attackAnim = { from, t0: performance.now(), dur, kind: kind || 0, dmg: dmg || 20, crit: !!crit, after };
     const token = gen;
+    if (from === "boss" && !reduced) {
+      ensureScene();
+      showUltBanner(kind);
+      ultSfxStart(kind, dur / 1000);
+    }
     later(() => {
       if (token !== gen) return;
       const a = attackAnim;
@@ -1052,7 +1643,23 @@
         addFloat(scene.bx - 20, scene.groundY - 160 * scene.s, (a.crit ? "CHÍ MẠNG -" : "-") + a.dmg + " HP", "#FFE9A3");
         sfx("tone", 880, 440, .18, "square", .09);
         sfx("noise", .15, .15, 1200);
+      } else if (!reduced) {
+        const uk = ultKind(a.kind);
+        const th = ULT_THEME[uk];
+        hideUltBanner();
+        playerShake = 2.3; playerFlash = now;
+        ensureScene();
+        ultImpact = { kind: uk, t0: now };
+        ultSfxImpact(uk);
+        const cx = scene.px, cy = scene.groundY - 64 * scene.s;
+        burstAt(cx, cy, 34, th.spark1);
+        burstAt(cx, cy - 8 * scene.s, 24, th.spark2);
+        burstAt(cx, cy + 10 * scene.s, 14, "#FFFDF4");
+        rings.push({ x: cx, y: cy, t0: now, col: th.ring, r0: 18, rMax: 270 * scene.s, dur: 760, lw: 6 });
+        rings.push({ x: cx, y: cy, t0: now + 90, col: th.spark2, r0: 10, rMax: 190 * scene.s, dur: 700, lw: 4 });
+        addFloat(Math.max(46, cx - 148 * scene.s), scene.groundY - 162 * scene.s, "-1 TIM", "#FFE4E0", 1.45);
       } else {
+        hideUltBanner();
         playerShake = 1; playerFlash = now;
         ensureScene();
         burstAt(scene.px + 14, scene.groundY - 60 * scene.s, 20, "#FF8F7D");
@@ -1065,8 +1672,8 @@
         attacking = false;
         if (typeof a.after === "function") a.after();
         drawStill();
-      }, reduced ? 120 : 380);
-    }, reduced ? 240 : 600);
+      }, reduced ? 120 : (a.from === "boss" ? BOSS_ATK_AFTER_MS : 380));
+    }, dur);
   }
 
   function gameOver() {
@@ -1076,6 +1683,7 @@
     stopQTimer(); stopSpeech(); stopVoice();
     battling = false; attacking = false; attackAnim = null; introAnim = null; retry = true;
     combo = 0;
+    ultImpact = null; hideUltBanner();
     if (els) {
       els.status.textContent = "Hết tim! Bạn đã thua trận. Bấm Đánh lại từ đầu để chơi lại.";
       els.result.textContent = "";
@@ -1093,6 +1701,7 @@
     clearTimers();
     stopQTimer(); stopSpeech(); stopVoice();
     won = true; battling = false; attacking = false; attackAnim = null; introAnim = null; combo = 0;
+    ultImpact = null; hideUltBanner();
     if (skipped) { bossHP = 0; bossDeadAt = performance.now(); }
     updBoss();
     if (!els) return;
@@ -1188,7 +1797,8 @@
       bossName: qs("#bossName"), hpShell: qs("#bossHpShell"), hpFill: qs("#bossHpFill"),
       hpTxt: qs("#hpTxt"), hearts: qs("#hearts"), comboTxt: qs("#comboTxt"),
       segs: qsa(".segbar i"), speech: qs("#bossSpeech"), speechText: qs("#bossSpeechText"),
-      status: qs("#battleStatus")
+      status: qs("#battleStatus"),
+      ult: qs("#bossUlt"), ultKicker: qs("#ultKicker"), ultName: qs("#ultName")
     };
     if (els.q) els.q.tabIndex = -1;
     if (!els.sec || !els.canvas) return;
@@ -1226,6 +1836,8 @@
       stopSpeech();
       stopVoice();
       if (introAnim) introAnim = null;
+      ultImpact = null;
+      hideUltBanner();
     }
   }
 
