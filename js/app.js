@@ -612,6 +612,20 @@
       } catch (err) { /* bỏ qua */ }
     });
   }
+  let flyClipTimer = 0;
+  function clearFlyClipTimer() {
+    if (flyClipTimer) { clearTimeout(flyClipTimer); flyClipTimer = 0; }
+  }
+  // Video ảnh bay (1,5 MB) phải được ưu tiên băng thông để vào hình ngay; 6 clip nổi
+  // (tổng ~18 MB) bắt đầu phát sau một nhịp ngắn thay vì giành mạng ngay từ đầu.
+  function playFlyClipsDelayed(ms) {
+    clearFlyClipTimer();
+    if (ms <= 0) { playFlyClips(); return; }
+    flyClipTimer = setTimeout(() => {
+      flyClipTimer = 0;
+      if (currentStep === 3 && !s4Done) playFlyClips();
+    }, ms);
+  }
   function pauseS4Clips() {
     $$(".fly-clip video, .fin-card video", s4Sec).forEach(v => {
       try { v.pause(); } catch (err) { /* bỏ qua */ }
@@ -620,6 +634,7 @@
   function finishFly() {
     if (s4Done) return;
     s4Done = true;
+    clearFlyClipTimer();
     flyOverlay.classList.remove("playing");
     try { flyVideo.pause(); } catch (err) { /* bỏ qua */ }
     showFinale(true);
@@ -644,6 +659,7 @@
   function enterS4() {
     syncFlyPoster();
     if (s4Done) {
+      clearFlyClipTimer();
       showFinale(true);
       flyOverlay.classList.remove("playing");
       try { flyVideo.pause(); } catch (err) { /* bỏ qua */ }
@@ -661,10 +677,11 @@
       });
       return;
     }
-    playFlyClips();
     if (flyVideo.ended) { try { flyVideo.currentTime = 0; } catch (err) { /* bỏ qua */ } }
     // preload="none": chỉ tải video ảnh bay khi thật sự vào bước 4 (không tải sớm lúc mở thiệp).
-    try { if (flyVideo.networkState === 0) flyVideo.load(); } catch (err) { /* bỏ qua */ }
+    const firstLoad = flyVideo.networkState === 0;
+    try { if (firstLoad) flyVideo.load(); } catch (err) { /* bỏ qua */ }
+    if (firstLoad) playFlyClipsDelayed(1200); else playFlyClips();
     let p;
     try { p = flyVideo.play(); } catch (err) { p = null; }
     if (p && typeof p.then === "function") {
@@ -683,6 +700,7 @@
     }
   }
   function leaveS4() {
+    clearFlyClipTimer();
     if (!flyVideo.paused) { try { flyVideo.pause(); } catch (err) { /* bỏ qua */ } }
     pauseS4Clips();
     if (s4Done) {
@@ -739,6 +757,7 @@
     if (flyVideo.ended) { try { flyVideo.currentTime = 0; } catch (err) { /* bỏ qua */ } }
     syncFlyPoster();
     try { if (flyVideo.networkState === 0) flyVideo.load(); } catch (err) { /* bỏ qua */ }
+    playFlyClipsDelayed(0);
     tlPlay.disabled = true;
     tlPlay.textContent = "⏳ Ảnh đang bay chậm…";
     flyStatus.textContent = "Đang phát ảnh bay…";
