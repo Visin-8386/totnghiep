@@ -15,14 +15,14 @@ Thiệp mời tốt nghiệp tương tác 7 bước + trang quản trị danh s�
 | 2 · Hồ sơ đối tượng | Lật hai thanh che, đóng dấu xác thực | Mỗi lần quay lại được làm mới |
 | 3 · Vali kỷ niệm | Kéo/ bấm cần kéo khóa để mở vali | Hỗ trợ bàn phím, cảm ứng, chuột |
 | 4 · Tua máy thời gian | Video ảnh bay 4 năm thanh xuân (tự phát khi vào bước, poster ngang/dọc) + 6 khung clip nổi + 9 clip cuối | Chạm khung clip mở modal xem to; đóng modal trả focus |
-| 5 · Đấu trường | Game hỏi đáp 3 giám thị: Thầy Vũ Thanh Hiền, Thầy Phan Đức Trí, Thầy Wolf | Có giọng nói 3 thầy; có thể bỏ qua, thắng/thua đều đi tiếp |
+| 5 · Đấu trường | Game hỏi đáp 3 thầy: Thầy Vũ Thanh Hiền, Thầy Phan Đức Trí, Thầy Wolf | Có giọng nói 3 thầy; có thể bỏ qua, thắng/thua đều đi tiếp |
 | 6 · Đăng ký danh dự | Form RSVP (tên, SĐT, Gmail, quan hệ, tham dự, đi kèm, lời nhắn) | **Xem mục 3** — cần cấu hình máy chủ mới gửi thật tới chủ nhân |
 | 7 · Trang lễ | Tung mũ, confetti, visa in tên khách, đếm ngược, bản đồ Google, lời mời | Bản đồ chỉ tải khi bấm **Xem bản đồ** |
 
 - Điều hướng: thanh tiến trình 7 bước (bàn phím được), **← Quay lại**, hash `#mo-ho-so`, `#ho-so`, `#vali`, `#ky-niem`, `#dau-truong`, `#dang-ky`, `#le`. `#admin` hoặc `?admin` tự chuyển sang `admin.html`.
 - Cá nhân hóa: thêm `?khach=C%C3%B4%20Lan` vào link để in đúng tên khách trên visa (ưu tiên hơn phiếu đã lưu trên trình duyệt). Ví dụ: `…/?khach=C%C3%B4%20Lan#le`.
 - Tôn trọng `prefers-reduced-motion`: tắt hạt bụi nền, confetti, chuyển cảnh và hiệu ứng chuyển động của game.
-- Ba giám thị trong game là thầy Vũ Thanh Hiền, thầy Phan Đức Trí và thầy Wolf (tên và đoạn giọng do chủ thiệp cung cấp). Dữ liệu khách chỉ nằm trong Google Sheet của chủ nhân (khi đã cấu hình).
+- Ba thầy trong game là thầy Vũ Thanh Hiền, thầy Phan Đức Trí và thầy Wolf (tên và đoạn giọng do chủ thiệp cung cấp). Dữ liệu khách chỉ nằm trong Google Sheet của chủ nhân (khi đã cấu hình).
 
 ## 2. Cấu trúc thư mục
 
@@ -74,7 +74,7 @@ Mọi thông tin quan trọng nằm trong `window.SITE_CONFIG`:
 
 | Trường | Ý nghĩa |
 |---|---|
-| `version` | Chuỗi phiên bản tài nguyên (vd `"20261229"`). Dùng để chống cache cho video/poster do `app.js` ghép `?v=`. **Mỗi lần sửa CSS/JS/media, tăng số này** trong `config.js` và thay `?v=20261229` trong `index.html`, `admin.html` |
+| `version` | Chuỗi phiên bản tài nguyên (vd `"20261230"`). Dùng để chống cache cho video, poster và giọng 3 thầy do `app.js`/`boss.js` ghép `?v=`. **Mỗi lần sửa CSS/JS/media, tăng số này** trong `config.js` và thay `?v=20261230` trong `index.html`, `admin.html` |
 | `name`, `shortName` | Họ tên đầy đủ (in hoa) và tên ngắn trên nametag |
 | `school`, `course` | Trường/khu và khóa học |
 | `ceremonyISO` | Giờ bắt đầu lễ, ISO 8601 có múi giờ, vd `"2027-01-15T07:30:00+07:00"` — dùng cho đồng hồ đếm ngược |

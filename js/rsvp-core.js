@@ -254,7 +254,18 @@
   function hasRemote() {
     const ep = getEndpoint();
     if (!ep) return false;
-    try { const u = new URL(ep, location.href); return u.protocol === "https:" || u.protocol === "http:"; }
+    try {
+      const u = new URL(ep, location.href);
+      if (u.protocol === "https:") return true;
+      if (u.protocol === "http:") {
+        if (location.protocol === "https:") {
+          console.warn("SITE_CONFIG.rsvp.endpoint dùng http:// trong trang https:// nên bị trình duyệt chặn (mixed content). Hãy dùng URL https://.");
+          return false;
+        }
+        return true;
+      }
+      return false;
+    }
     catch (err) { console.warn("SITE_CONFIG.rsvp.endpoint không phải URL hợp lệ:", err); return false; }
   }
   async function callRemote(payload, timeoutMs) {
@@ -262,7 +273,7 @@
     if (!endpoint) throw new Error("Chưa cấu hình máy chủ nhận xác nhận.");
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs || 15000);
-    let res;
+    let res, text;
     try {
       res = await fetch(endpoint, {
         method: "POST",
@@ -273,6 +284,8 @@
         referrerPolicy: "no-referrer",
         cache: "no-store"
       });
+      // Giữ nguyên timeout cho tới khi đọc xong body: máy chủ trả header rồi treo body vẫn phải bị cắt.
+      text = await res.text();
     } catch (err) {
       if (err && err.name === "AbortError") throw new Error("Máy chủ phản hồi quá lâu. Vui lòng thử lại.");
       console.warn("Lỗi kết nối máy chủ RSVP:", err);
@@ -280,7 +293,6 @@
     } finally {
       clearTimeout(timer);
     }
-    const text = await res.text();
     let json = null;
     try { json = text ? JSON.parse(text) : null; }
     catch (err) {

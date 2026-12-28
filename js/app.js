@@ -18,7 +18,7 @@
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const pad2 = n => String(n).padStart(2, "0");
-  const SV = String(CFG.version || "20261229"); // phiên bản tài nguyên (cache-busting)
+  const SV = String(CFG.version || "20261230"); // phiên bản tài nguyên (cache-busting)
   const asset = p => p + "?v=" + SV;
 
   /* ---------- phần tử chung ---------- */
@@ -679,7 +679,8 @@
     }
     if (flyVideo.ended) { try { flyVideo.currentTime = 0; } catch (err) { /* bỏ qua */ } }
     // preload="none": chỉ tải video ảnh bay khi thật sự vào bước 4 (không tải sớm lúc mở thiệp).
-    const firstLoad = flyVideo.networkState === 0;
+    // Cần load() khi ban đầu chưa có nguồn (0), sau lỗi media (error) hoặc khi mọi <source> đều hỏng (3).
+    const firstLoad = flyVideo.networkState === 0 || flyVideo.networkState === 3 || !!flyVideo.error;
     try { if (firstLoad) flyVideo.load(); } catch (err) { /* bỏ qua */ }
     if (firstLoad) playFlyClipsDelayed(1200); else playFlyClips();
     let p;
@@ -743,21 +744,25 @@
     tlPlay.textContent = t > 0.2 ? "▶ Bay tiếp (9 giây)" : "▶ Thả toàn bộ ảnh bay (9 giây)";
   });
   flyVideo.addEventListener("ended", finishFly);
-  flyVideo.addEventListener("error", () => {
+  // Lỗi của <source> không nổi bọt lên <video>: bắt ở pha capture và chỉ báo lỗi khi
+  // không còn nguồn dự phòng nào (networkState = NETWORK_NO_SOURCE = 3).
+  flyVideo.addEventListener("error", e => {
+    if (e.target !== flyVideo && flyVideo.networkState !== 3) return;
     flyOverlay.classList.remove("playing");
     if (s4Done) return;
     tlPlay.disabled = false;
     tlPlay.textContent = "▶ Thử thả ảnh bay lại";
     s4SetState("paused");
     flyStatus.textContent = "Không tải được video ảnh bay. Thử lại hoặc kiểm tra mạng.";
-  });
+  }, true);
   tlPlay.addEventListener("click", () => {
     if (s4Done) { go(4); return; }
     if (currentStep !== 3) return;
     if (flyVideo.ended) { try { flyVideo.currentTime = 0; } catch (err) { /* bỏ qua */ } }
     syncFlyPoster();
-    try { if (flyVideo.networkState === 0) flyVideo.load(); } catch (err) { /* bỏ qua */ }
-    playFlyClipsDelayed(0);
+    const needsReload = flyVideo.networkState === 0 || flyVideo.networkState === 3 || !!flyVideo.error;
+    try { if (needsReload) flyVideo.load(); } catch (err) { /* bỏ qua */ }
+    playFlyClipsDelayed(needsReload ? 1200 : 0);
     tlPlay.disabled = true;
     tlPlay.textContent = "⏳ Ảnh đang bay chậm…";
     flyStatus.textContent = "Đang phát ảnh bay…";
@@ -1382,7 +1387,7 @@
     initRsvp();
     updateGuestName();
     if (BossGame && typeof BossGame.init === "function") {
-      BossGame.init({ sfx: Sfx, onNext: function () { if (currentStep === 4) go(5); } });
+      BossGame.init({ sfx: Sfx, asset: asset, onNext: function () { if (currentStep === 4) go(5); } });
     }
     const initial = stepFromHash();
     maxStep = initial;

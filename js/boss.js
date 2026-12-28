@@ -1,5 +1,5 @@
 /* ============================================================
-   BOSS — Đấu trường tốt nghiệp (game nhỏ 3 giám thị)
+   BOSS — Đấu trường tốt nghiệp (game nhỏ 3 thầy)
    Phụ thuộc: không. Xuất window.BossGame = { init, enter, leave }.
    Ba thầy: Thầy Vũ Thanh Hiền, Thầy Phan Đức Trí, Thầy Wolf.
    ============================================================ */
@@ -44,9 +44,15 @@
       opts: [{ t: "Mũ lưỡi trai", ok: false }, { t: "Tai nghe chụp tai", ok: false }, { t: "Cặp kính cận", ok: true }] }
   ];
 
+  const VOICE_FILES = [
+    "assets/voice-hien.mp3",
+    "assets/voice-tri.mp3",
+    "assets/voice-wolf.mp3"
+  ];
+
   const Q_SECONDS = 20;
-  const IDLE_SUB = "Vượt qua 3 giám thị bằng 5 câu hỏi vui. Sai 3 lần là thua — hoặc bỏ qua để tới trang đăng ký.";
-  const GAMEOVER_SUB = "💀 Hết tim rồi! Bấm “Đánh lại từ đầu” để phục thù 3 giám thị nhé.";
+  const IDLE_SUB = "Vượt qua 3 thầy bằng 5 câu hỏi vui. Sai 3 lần là thua — hoặc bỏ qua để tới trang đăng ký.";
+  const GAMEOVER_SUB = "💀 Hết tim rồi! Bấm “Đánh lại từ đầu” để phục thù 3 thầy nhé.";
 
   /* ---------- Trạng thái module ---------- */
   let els = null, cfg = {};
@@ -144,8 +150,9 @@
     if (!els) return;
     els.opts.textContent = "";
     els.result.textContent = "";
+    els.status.textContent = "";
     els.quote.textContent = BOSSES[0].quote;
-    els.q.textContent = "Bấm VÀO TRẬN để bắt đầu — 3 giám thị đang chờ!";
+    els.q.textContent = "Bấm VÀO TRẬN để bắt đầu — 3 thầy đang chờ!";
     els.skipBattle.hidden = false;
     els.next.disabled = true;
     els.speech.classList.remove("show");
@@ -825,12 +832,9 @@
     if (!vp) return;
     const enabled = cfg.sfx && typeof cfg.sfx.isEnabled === "function" ? cfg.sfx.isEnabled() : true;
     if (!enabled) { stopVoice(); return; }
-    const src = [
-      "assets/voice-hien.mp3?v=20261229",
-      "assets/voice-tri.mp3?v=20261229",
-      "assets/voice-wolf.mp3?v=20261229"
-    ][stage] || "";
-    if (!src) return;
+    const file = VOICE_FILES[stage] || "";
+    if (!file) return;
+    const src = typeof cfg.asset === "function" ? cfg.asset(file) : file;
     try {
       vp.pause();
       vp.currentTime = 0;
@@ -880,7 +884,7 @@
       if (qTimeLeft <= 0) {
         stopQTimer();
         setOptsDisabled(true);
-        els.status.textContent = "Hết giờ! Giám thị ra đòn.";
+        els.status.textContent = "Hết giờ! Thầy ra đòn.";
         bossHitPlayer();
       }
     }, 200);
@@ -919,6 +923,7 @@
 
   /* ---------- Câu hỏi & đáp án ---------- */
   function renderQuestion() {
+    stopVoice();
     const q = QUESTIONS[qIdx % QUESTIONS.length];
     els.q.textContent = "Câu " + ((qIdx % QUESTIONS.length) + 1) + "/" + QUESTIONS.length + " — " + q.q;
     els.opts.textContent = "";
@@ -940,6 +945,7 @@
 
   function bossHitPlayer() {
     if (!battling || won || attacking) return;
+    stopVoice();
     combo = 0;
     updBoss();
     startAttack("boss", () => {
@@ -960,6 +966,7 @@
 
   function answer(btn, opt) {
     if (!battling || won || attacking) return;
+    stopVoice();
     setOptsDisabled(true);
     stopQTimer();
     const q = QUESTIONS[qIdx % QUESTIONS.length];
@@ -1022,7 +1029,7 @@
       }, qIdx, dmg, crit);
     } else {
       btn.classList.add("wrong");
-      els.status.textContent = "Chưa đúng! Giám thị ra đòn.";
+      els.status.textContent = "Chưa đúng! Thầy ra đòn.";
       bossHitPlayer();
     }
   }
@@ -1095,10 +1102,12 @@
     applyView();
     els.skipBattle.hidden = true;
     els.next.disabled = false;
-    els.q.textContent = skipped ? "Bỏ qua trận đấu — tới trang đăng ký nhé!" : "Cả 3 giám thị đều gục ngã!";
+    els.q.textContent = skipped ? "Bỏ qua trận đấu — tới trang đăng ký nhé!" : "Cả 3 thầy đều gục ngã!";
     els.result.textContent = skipped
       ? "Đã bỏ qua trò chơi — cổng vào lễ đã mở!"
-      : "🎉 Hạ cả 3 giám thị! Cổng đăng ký danh dự đã mở!";
+      : (hearts >= 3
+        ? "🎉 Hạ cả 3 thầy tuyệt đối — không mất tim nào! Cổng đăng ký đã mở!"
+        : "🎉 Hạ cả 3 thầy! Cổng đăng ký đã mở!");
     els.status.textContent = els.result.textContent;
     focusEl(els.next);
     ensureScene();
@@ -1113,7 +1122,7 @@
     if (battling || won) return;
     gen++;
     clearTimers();
-    stopQTimer(); stopSpeech();
+    stopQTimer(); stopSpeech(); stopVoice();
     retry = false;
     stage = 0; bossMax = BOSSES[0].max; bossHP = bossMax;
     hearts = 3; qIdx = 0; combo = 0; qTimeLeft = Q_SECONDS;
@@ -1126,7 +1135,7 @@
       els.next.disabled = true;
       els.quote.textContent = BOSSES[0].quote;
       updBossTitle(); updBoss();
-      els.status.textContent = "Bắt đầu trận đấu! Giám thị 1: " + BOSSES[0].name + ", " + bossMax + " HP.";
+      els.status.textContent = "Bắt đầu trận đấu! " + BOSSES[0].name + " — " + bossMax + " HP.";
     }
     applyView();
     ensureScene();
