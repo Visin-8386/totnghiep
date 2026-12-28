@@ -3,2071 +3,497 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Hồ sơ mật — Thiệp mời tốt nghiệp</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src https://www.google.com https://maps.google.com; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Thiệp mời tốt nghiệp · Lê Hoàng · 15.01.2027</title>
+<meta name="description" content="Trân trọng kính mời quý thầy cô, gia đình và bạn bè đến dự lễ tốt nghiệp của Lê Hoàng — 07:30, Thứ Sáu 15/01/2027 tại HUTECH Khu E. Xác nhận tham dự ngay!">
+<meta name="theme-color" content="#173F2A">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://visin-8386.github.io/totnghiep/">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261228">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20261228">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:site_name" content="Thiệp mời tốt nghiệp Lê Hoàng">
+<meta property="og:title" content="Thiệp mời tốt nghiệp · Lê Hoàng · 15.01.2027">
+<meta property="og:description" content="Trân trọng kính mời quý thầy cô, gia đình và bạn bè đến dự lễ tốt nghiệp của Lê Hoàng — 07:30, Thứ Sáu 15/01/2027 tại HUTECH Khu E.">
+<meta property="og:url" content="https://visin-8386.github.io/totnghiep/">
+<meta property="og:image" content="https://visin-8386.github.io/totnghiep/assets/og-cover.jpg?v=20261228">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Thiệp mời tốt nghiệp Lê Hoàng — 15.01.2027">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Thiệp mời tốt nghiệp · Lê Hoàng · 15.01.2027">
+<meta name="twitter:description" content="Trân trọng kính mời đến dự lễ tốt nghiệp của Lê Hoàng — 07:30, Thứ Sáu 15/01/2027 tại HUTECH Khu E.">
+<meta name="twitter:image" content="https://visin-8386.github.io/totnghiep/assets/og-cover.jpg?v=20261228">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;700;900&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --green:#2e7d4f; --green-d:#1d5636; --paper:#f7f1de; --paper2:#efe5cb;
-  --ink:#17130c; --blue:#2438ff; --red:#e94f3d; --alert:#ff3131; --gold:#c9a227;
-  --open:0;
-}
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{
-  font-family:"Be Vietnam Pro",system-ui,sans-serif;color:var(--ink);
-  background:
-    radial-gradient(ellipse 420px 240px at 12% 8%, rgba(0,0,0,.28), transparent 70%),
-    radial-gradient(ellipse 520px 300px at 88% 22%, rgba(0,0,0,.22), transparent 70%),
-    radial-gradient(ellipse 460px 260px at 70% 92%, rgba(0,0,0,.26), transparent 70%),
-    linear-gradient(rgba(255,255,255,.10), rgba(255,255,255,.10)),
-    repeating-linear-gradient(0deg, transparent 0 47px, rgba(255,255,255,.14) 47px 48px),
-    repeating-linear-gradient(90deg, transparent 0 47px, rgba(255,255,255,.14) 47px 48px),
-    linear-gradient(160deg,#358a58,#256b45 55%,#1d5636);
-  display:flex;justify-content:center;min-height:100dvh;overflow-x:hidden;
-}
-body::before{ /* grain */
-  content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;z-index:60;mix-blend-mode:overlay;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
-}
-/* ---------- story frame ---------- */
-#story{position:relative;width:min(480px,100vw);min-height:100dvh;background:var(--paper);overflow:hidden;box-shadow:0 0 70px rgba(0,0,0,.45)}
-#progress{position:absolute;top:10px;left:14px;right:14px;display:flex;gap:6px;z-index:40}
-#progress i{flex:1;height:5px;border-radius:99px;background:rgba(23,19,12,.18);overflow:hidden;position:relative}
-#progress i::after{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.6,0,.2,1)}
-#progress i.done::after{transform:scaleX(1)}
-#progress i.now::after{transform:scaleX(.55)}
-.screen{position:absolute;inset:0;padding:46px 20px 16px;display:none;flex-direction:column;overflow-y:auto;scrollbar-width:none}
-#story .screen h2{font-size:clamp(22px,6vw,28px)!important}
-.screen::-webkit-scrollbar{display:none}
-.screen.active{display:flex;animation:screenIn .55s cubic-bezier(.2,.9,.3,1) both}
-.screen>*{flex:none}
-@keyframes screenIn{from{opacity:0;transform:translateX(46px) scale(.985)}to{opacity:1;transform:none}}
-h1,h2,h3{font-family:"Oswald","Be Vietnam Pro",sans-serif;text-transform:uppercase;line-height:1.05;letter-spacing:.01em}
-.hand{font-family:"Dancing Script",cursive}
-.kicker{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:900;letter-spacing:.22em;text-transform:uppercase}
-.kicker::before{content:"";width:26px;height:2px;background:currentColor}
-#s2 .kicker,#s3 .kicker,#s5 .kicker,#s7 .kicker,#s8 .kicker{margin-top:14px}
-.btn{
-  appearance:none;border:2px solid var(--ink);background:var(--ink);color:var(--paper);
-  font-family:"Oswald";text-transform:uppercase;letter-spacing:.08em;font-size:17px;font-weight:600;
-  padding:15px 22px;border-radius:4px;cursor:pointer;box-shadow:4px 4px 0 rgba(23,19,12,.28);
-  transition:transform .15s, box-shadow .15s;width:100%;
-}
-.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 rgba(23,19,12,.28)}
-.btn.ghost{background:transparent;color:var(--ink)}
-.btn.red{background:var(--red);border-color:var(--ink);color:#fff}
-.btn:disabled{opacity:.35;pointer-events:none}
-.next-row{margin-top:auto;padding-top:13px}
-.hint{font-size:13.5px;line-height:1.55;text-align:center;opacity:.7;margin-top:10px}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.screen h1:focus,.screen h2:focus{outline:none}
-#backBtn{position:absolute;top:22px;left:14px;z-index:41;background:transparent;border:none;cursor:pointer;font-family:inherit;font-weight:900;font-size:13px;color:var(--ink);padding:6px 4px;display:none}
-#soundBtn{position:absolute;top:20px;right:14px;z-index:41;background:var(--ink);color:var(--paper);border:none;cursor:pointer;font-family:inherit;font-weight:900;font-size:10.5px;letter-spacing:.12em;padding:7px 11px;border-radius:99px;box-shadow:2px 2px 0 rgba(23,19,12,.3)}
-#ambient{position:absolute;inset:0;pointer-events:none;z-index:30}
-#wipe{position:absolute;inset:0;z-index:50;pointer-events:none}
-#wipe .panel{position:absolute;left:0;right:0;height:50.5%;background:repeating-linear-gradient(-45deg,#17130c 0 22px,#241d12 22px 44px);transform:scaleY(0);transition:transform .42s cubic-bezier(.7,0,.3,1)}
-#wipe .t{top:0;transform-origin:top}
-#wipe .b{bottom:0;transform-origin:bottom}
-#wipe.show .panel{transform:scaleY(1)}
-#wipe.show{pointer-events:auto}
-.skip-link{display:block;margin:4px auto 0;background:none;border:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;color:var(--ink);opacity:.55;text-decoration:underline;text-underline-offset:3px;padding:8px}
-#wipe .mid{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%) rotate(-4deg) scale(.6);text-align:center;opacity:0;transition:opacity .18s}
-#wipe.show .mid{opacity:1;transition-delay:.28s}
-#wipe .mid span{display:inline-block;font-family:"Oswald";font-weight:700;letter-spacing:.18em;color:var(--gold);border:3px solid var(--gold);padding:8px 18px;border-radius:6px;background:rgba(23,19,12,.35);font-size:17px;text-transform:uppercase}
-#fingerWrap::before,#fingerWrap::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1.5px solid rgba(255,80,80,.65);animation:ringPulse 2.2s ease-out infinite;pointer-events:none}
-#fingerWrap::after{animation-delay:1.1s}
-@keyframes ringPulse{0%{transform:scale(.82);opacity:0}35%{opacity:.9}100%{transform:scale(1.35);opacity:0}}
-.screen.active .count{animation:riseIn .7s .35s cubic-bezier(.2,.9,.3,1.2) both}
-.screen.active .visa{animation:riseIn .7s .2s cubic-bezier(.2,.9,.3,1.2) both}
-.screen.active .icard{animation:riseIn .65s both}
-.screen.active .icard:nth-child(2){animation-delay:.55s}
-.screen.active .icard:nth-child(1){animation-delay:.45s}
-@keyframes riseIn{from{opacity:0;transform:translateY(34px) scale(.96)}to{opacity:1;transform:none}}
-#cap{animation:capBob 2.4s ease-in-out infinite}
-#cap.dragging{animation:none}
-@keyframes capBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-13px) rotate(2.5deg)}}
-#dossierCard{transform-style:preserve-3d;will-change:transform}
-#progress i.now::after{animation:nowPulse 1.4s ease-in-out infinite}
-@keyframes nowPulse{0%,100%{transform:scaleX(.55)}50%{transform:scaleX(1)}}
-#progress i.done,#progress i.now{cursor:pointer}
-@keyframes fingerPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,49,49,.45)}50%{box-shadow:0 0 0 15px rgba(255,49,49,0)}}
-.stamp{
-  position:absolute;font-family:"Oswald";font-weight:700;text-transform:uppercase;letter-spacing:.12em;
-  color:var(--red);border:3px solid var(--red);border-radius:6px;padding:6px 14px;
-  transform:rotate(-11deg) scale(2.4);opacity:0;pointer-events:none;text-align:center;line-height:1.1;
-  box-shadow:inset 0 0 0 1.5px rgba(233,79,61,.5);background:rgba(247,241,222,.25);
-}
-.stamp.on{animation:stampIn .38s cubic-bezier(.2,2.2,.4,1) forwards}
-@keyframes stampIn{0%{opacity:0;transform:rotate(-11deg) scale(2.4)}60%{opacity:1;transform:rotate(-11deg) scale(.92)}100%{opacity:.95;transform:rotate(-11deg) scale(1)}}
-.shake{animation:shake .4s}
-@keyframes shake{0%,100%{transform:none}20%{transform:translate(-6px,3px) rotate(-.5deg)}45%{transform:translate(6px,-3px)}70%{transform:translate(-3px,-2px) rotate(.5deg)}}
-/* ---------- S1 warning ---------- */
-#s1{background:#160b0b;color:#ffe9e4;text-align:center;align-items:center;justify-content:center}
-#s1::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,rgba(255,49,49,.16) 0 18px,transparent 18px 36px);border:10px solid var(--alert);pointer-events:none}
-.blink{animation:blink 1.6s ease-in-out infinite}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.55}}
-#s1 .alert-badge{border:2px solid var(--alert);color:#ff8f8f;padding:7px 16px;font-weight:900;letter-spacing:.25em;font-size:12px;text-transform:uppercase}
-#s1 h1{font-size:clamp(30px,9vw,44px);margin:20px 0 8px;color:#fff}
-#s1 h1 em{font-style:normal;color:var(--alert)}
-#fingerWrap{position:relative;width:150px;height:150px;margin:28px auto 10px}
-#fingerRing{position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--alert) calc(var(--p,0)*1turn), rgba(255,255,255,.14) 0);pointer-events:none}
-#fingerBtn{position:absolute;inset:12px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:#2a1212;color:#ffb3b3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-family:inherit;touch-action:none;user-select:none;animation:fingerPulse 1.6s ease-in-out infinite}
-#fingerBtn:active{transform:scale(.96)}
-#fingerBtn svg{width:52px;height:52px}
-#fingerBtn span{font-size:10.5px;font-weight:900;letter-spacing:.18em}
-.scanline{position:absolute;left:8%;right:8%;height:3px;background:#ff5a5a;box-shadow:0 0 18px #ff5a5a;top:14%;opacity:0;pointer-events:none}
-.scanning .scanline{opacity:1;animation:scan 1.15s ease-in-out}
-@keyframes scan{0%{top:12%}50%{top:84%}100%{top:14%}}
-#s1 .quick{margin-top:22px;width:min(300px,86%);background:transparent;border:1.5px solid rgba(255,255,255,.55);color:#fff;box-shadow:none;font-size:14px;padding:12px}
-#s1 .foot{position:absolute;bottom:16px;left:0;right:0;font-size:10.5px;letter-spacing:.3em;opacity:.55;text-transform:uppercase}
-/* ---------- S2 dossier ---------- */
-.dossier{border:2px solid var(--ink);border-radius:10px;background:linear-gradient(170deg,#fffdf4,var(--paper2));padding:15px 16px 12px;position:relative;box-shadow:6px 8px 0 rgba(23,19,12,.2)}
-.dossier::after{content:"HỒ SƠ MẬT · TOP SECRET";position:absolute;top:-13px;left:16px;background:var(--red);color:#fff;font-size:10.5px;font-weight:900;letter-spacing:.2em;padding:4px 10px;transform:rotate(-2deg)}
-.idrow{display:flex;gap:16px;margin-top:8px}
-.photo{position:relative;width:112px;height:122px;flex:none;border:2px solid var(--ink);overflow:hidden;background:linear-gradient(170deg,#9db8e8,#d9e6ff 55%,#f3e9cf)}
-.photo svg{position:absolute;inset:auto 0 0 0;width:100%;height:92%}
-.photo .halftone{position:absolute;inset:0;background-image:radial-gradient(rgba(36,56,255,.35) 1.1px,transparent 1.6px);background-size:5px 5px;mix-blend-mode:multiply}
-.photo .tag{position:absolute;top:6px;left:6px;background:var(--ink);color:#fff;font-size:9px;font-weight:900;letter-spacing:.15em;padding:3px 7px;z-index:3}
-.redact{position:absolute;left:6px;right:6px;height:28px;background:var(--ink);z-index:4;cursor:pointer;transition:transform .7s cubic-bezier(.7,0,.2,1);display:flex;align-items:center;justify-content:center;color:#fff;font-size:9px;letter-spacing:.3em;font-weight:900}
-.redact.r1{top:42%}.redact.r2{top:62%;height:24px}
-.redact.open{transform:translateX(112%)}
-.redact::after{content:"BẤM ĐỂ MỞ"}
-.meta{flex:1;min-width:0}
-.meta .lbl{font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;opacity:.6;font-weight:900;margin-top:6px}
-.meta .val{font-weight:900;font-size:13.5px;line-height:1.25}
-.glitch{position:relative;font-family:"Oswald";font-weight:700;font-size:clamp(23px,7vw,32px);line-height:1.02;text-transform:uppercase;margin-top:10px}
-.glitch::before,.glitch::after{content:attr(data-text);position:absolute;inset:0;opacity:0}
-.glitch.reveal::before{opacity:.85;color:var(--blue);transform:translate(-3px,2px);animation:gl1 .5s steps(2) 3}
-.glitch.reveal::after{opacity:.85;color:var(--red);transform:translate(3px,-2px);animation:gl2 .5s steps(2) 3}
-@keyframes gl1{50%{transform:translate(3px,-2px)}}@keyframes gl2{50%{transform:translate(-3px,2px)}}
-.mrd{font-family:monospace;font-size:10.5px;letter-spacing:.08em;background:rgba(23,19,12,.06);border:1px dashed rgba(23,19,12,.4);padding:7px 9px;margin-top:10px;word-break:break-all;line-height:1.55}
-.nametag{position:relative;margin:15px auto 0;width:fit-content;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:10px 24px 8px;text-align:center;transform:rotate(-5deg);box-shadow:4px 5px 0 rgba(23,19,12,.25)}
-.nametag::before{display:none}
-.nametag b{font-family:"Dancing Script";font-size:27px;border-bottom:2px solid var(--ink);padding:0 8px}
-/* ---------- S3 suitcase ---------- */
-.case-zone{position:relative;height:min(296px,30dvh);margin-top:22px;display:flex;align-items:flex-end;justify-content:center}
-#suitcase{position:relative;width:280px;height:215px;margin-bottom:18px;perspective:700px;transform:scale(.88);transform-origin:bottom center}
-#caseBody{position:absolute;inset:34px 0 0;border-radius:16px;border:3px solid var(--ink);background:linear-gradient(160deg,#b35c33,#8a3f1d);box-shadow:8px 12px 0 rgba(23,19,12,.25);overflow:hidden}
-#caseBody::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 52px,rgba(23,19,12,.28) 52px 58px)}
-#caseLid{position:absolute;left:0;right:0;top:34px;height:56px;border:3px solid var(--ink);border-bottom-width:2px;border-radius:16px 16px 4px 4px;background:linear-gradient(160deg,#c96c3d,#9c4a24);transform-origin:bottom center;transform:rotateX(calc(var(--open)*-80deg));z-index:5}
-#zipTrack{position:absolute;top:calc(34px + 56px - 8px);left:14px;right:14px;height:6px;background:repeating-linear-gradient(90deg,var(--ink) 0 7px,#d8c690 7px 13px);border-radius:99px;z-index:6}
-#zipHandle{position:absolute;top:-18px;left:8px;width:54px;height:42px;background:var(--gold);border:2px solid var(--ink);border-radius:8px;z-index:7;cursor:grab;touch-action:none;display:flex;align-items:center;justify-content:center;font-weight:900;box-shadow:2px 3px 0 rgba(23,19,12,.35)}
-#zipHandle:active{cursor:grabbing}
-.memory{position:absolute;width:108px;height:132px;border:2px solid var(--ink);background:#fff;padding:6px 6px 20px;box-shadow:3px 5px 0 rgba(23,19,12,.25);z-index:8;
-  transform:translate(calc(var(--fx,0)*var(--open)),calc(var(--fy,0)*var(--open))) rotate(calc(var(--fr,0)*var(--open))) scale(calc(.4 + var(--open)*.6));opacity:calc(var(--open)*.96)}
-#suitcase::before{content:"";position:absolute;top:2px;left:50%;transform:translateX(-50%);width:96px;height:32px;border:6px solid #17130c;border-bottom:none;border-radius:16px 16px 0 0;z-index:0}
-#suitcase::after{content:"";position:absolute;left:8px;right:8px;top:80px;height:28px;background:#241105;border-radius:8px;opacity:0;transition:opacity .4s;z-index:1;box-shadow:inset 0 6px 10px rgba(0,0,0,.8)}
-#suitcase.opened::after{opacity:1}
-#suitcase.opened #caseLid{transform:translateY(-30px) rotateX(-38deg)}
-.memory .ph{height:100%;display:flex;align-items:center;justify-content:center;font-family:"Oswald";font-weight:700;color:#fff;text-align:center;padding:6px;font-size:13px;line-height:1.2}
-.memory span{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:9px;font-weight:900;letter-spacing:.1em}
-.m1{left:2px;bottom:132px;--fx:-34px;--fy:-8px;--fr:-14deg}.m1 .ph{background:linear-gradient(150deg,#5b8def,#2438ff)}
-.m2{left:118px;bottom:152px;--fx:0px;--fy:-16px;--fr:6deg}.m2 .ph{background:linear-gradient(150deg,#e98ab0,#e94f3d)}
-.m3{right:-4px;bottom:130px;--fx:36px;--fy:-8px;--fr:15deg}.m3 .ph{background:linear-gradient(150deg,#7fc96b,#2e7d4f)}
-/* ---------- S4 timelapse ---------- */
-#s4{padding:0}
-#flyVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:#205c3b}
-#flyOverlay{position:absolute;left:12px;right:12px;bottom:12px;z-index:5;display:flex;flex-direction:column;gap:8px;padding:36px 6px 2px;background:linear-gradient(180deg,transparent,rgba(8,6,5,.74) 48%)}
-#flyOverlay #tlCount{color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.85);margin-top:0}
-#flyOverlay #tlCount small{color:#ffe9a3}
-#flyOverlay #tlBar{border-color:#fffdf4;background:rgba(255,255,255,.18);margin-top:0}
-.fly-clip{position:absolute;z-index:6;width:min(34vw,212px);background:none;border:none;padding:0;cursor:pointer;animation:clipFly 1.5s cubic-bezier(.2,.8,.3,1) both}
-.clip-inner{display:block;position:relative;background:#fffdf4;border:2px solid var(--ink);border-radius:10px;padding:7px 7px 9px;box-shadow:0 16px 32px rgba(0,0,0,.5);animation:clipFloat 3.2s ease-in-out infinite alternate}
-.clip-inner video{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:6px;background:#0d2417}
-.clip-badge{position:absolute;top:13px;left:13px;background:#e94f3d;color:#fff;font-weight:900;font-size:11px;letter-spacing:.1em;padding:5px 9px;border-radius:99px;border:2px solid #17130c;animation:badgePulse 1.1s ease-in-out infinite}
-@keyframes badgePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
-.clip-cap{display:block;font-family:"Oswald";font-weight:600;font-size:13px;margin-top:7px;color:var(--ink)}
-@keyframes clipFly{0%{transform:translate(var(--fx),var(--fy)) scale(.14) rotate(26deg);opacity:0}55%{opacity:1}100%{transform:translate(0,0) scale(1) rotate(0);opacity:1}}
-@keyframes clipFloat{from{transform:translateY(0) rotate(var(--r,0deg))}to{transform:translateY(-8px) rotate(var(--r,0deg))}}
-.fc-tl{top:64px;left:12px;--fx:34vw;--fy:24vh;--r:-2deg}
-.fc-tr{top:64px;right:12px;--fx:-34vw;--fy:24vh;--r:2deg}
-.fc-bl{bottom:118px;left:12px;--fx:34vw;--fy:-24vh;--r:1.5deg}
-.fc-br{bottom:118px;right:12px;--fx:-34vw;--fy:-24vh;--r:-1.5deg}
-.fc-ml{top:37%;left:12px;--fx:32vw;--fy:4vh;--r:-1.5deg;width:min(27vw,176px)}
-.fc-mr{top:37%;right:12px;--fx:-32vw;--fy:4vh;--r:1.5deg;width:min(27vw,176px)}
-#finaleClips{position:absolute;left:12px;right:12px;bottom:126px;z-index:7;max-width:860px;margin-inline:auto;display:flex;flex-direction:column;gap:8px;opacity:0;transform:translateY(46px);pointer-events:none;transition:opacity .5s ease,transform .55s cubic-bezier(.2,.9,.3,1.15)}
-#finaleClips.show{opacity:1;transform:none;pointer-events:auto}
-#finaleHead{align-self:center;background:rgba(10,8,6,.82);color:#ffd257;font-weight:900;font-size:12.5px;letter-spacing:.05em;padding:8px 15px;border-radius:99px;border:1.5px solid rgba(255,217,87,.65)}
-#finaleRow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:2px}
-.fin-card{background:none;border:none;padding:0;cursor:pointer;font-family:inherit;min-width:0}
-.fin-card:nth-child(6){grid-column:2}
-.fin-card .clip-inner{animation-delay:var(--d,0s);padding:5px 5px 7px}
-.fin-card .clip-cap{font-size:10.5px;margin-top:5px;line-height:1.25}
-.fin-card .clip-badge{font-size:9px;padding:3px 7px;top:9px;left:9px}
-#s4.finale-on .fc-bl,#s4.finale-on .fc-br{animation:none;opacity:0;pointer-events:none}
-#s4.finale-on #tlCount,#s4.finale-on #clipHint{opacity:0}
-#tlCount{transition:opacity .3s}
-#clipHint{transition:opacity .3s}
-#clipHint{position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(10,8,6,.78);color:#ffd257;font-weight:900;font-size:12px;letter-spacing:.06em;padding:8px 14px;border-radius:99px;border:1.5px solid rgba(255,217,87,.6);pointer-events:none;white-space:nowrap}
-#clipModal{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center}
-#clipModal[hidden]{display:none}
-.cm-backdrop{position:absolute;inset:0;background:rgba(5,4,3,.9)}
-.cm-box{position:relative;z-index:1;width:min(920px,94vw);background:#17130c;border:2px solid #f7f1de;border-radius:14px;padding:12px}
-.cm-box video{width:100%;max-height:76dvh;display:block;border-radius:8px;background:#000}
-.cm-box figcaption{color:#f7f1de;font-weight:800;margin-top:10px;word-break:break-all}
-#cmClose{margin-top:10px;background:#e94f3d;color:#fff;border:2px solid #f7f1de;border-radius:9px;padding:10px 18px;font-weight:900;cursor:pointer;font-family:inherit}
-#flyOverlay #tlCount{text-shadow:0 2px 8px rgba(0,0,0,.95),0 0 20px rgba(0,0,0,.9)}
-#s4 #backBtn{color:#fffdf4;text-shadow:0 2px 6px rgba(0,0,0,.95);background:rgba(8,6,5,.45);border-radius:99px;padding:6px 12px}
-#flyOverlay.playing #tlPlay{display:none}
-.tl-card{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px}
-.tl-card.show{display:flex;animation:tlIn .3s both}
-@keyframes tlIn{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:scale(1)}}
-.tl-card .yr{font-family:"Oswald";font-size:64px;font-weight:700;line-height:1;text-shadow:4px 4px 0 rgba(0,0,0,.35)}
-.tl-card .sub{font-weight:900;letter-spacing:.14em;font-size:13px;text-transform:uppercase;margin-top:8px}
-.tl1{background:linear-gradient(155deg,#5b8def,#2438ff)}.tl2{background:linear-gradient(155deg,#e98ab0,#e94f3d)}
-.tl3{background:linear-gradient(155deg,#7fc96b,#2e7d4f)}.tl4{background:linear-gradient(155deg,#f2b63d,#b35c33)}
-#tlCount{font-family:"Oswald";font-size:clamp(32px,9vw,48px);font-weight:700;text-align:center;margin-top:10px;line-height:1.05}
-#tlCount small{display:block;font-family:"Be Vietnam Pro";font-size:11px;letter-spacing:.3em;font-weight:900;opacity:.6}
-#tlBar{height:8px;border:2px solid var(--ink);border-radius:99px;overflow:hidden;margin-top:8px}
-#tlBar i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,var(--red) 0 12px,var(--gold) 12px 24px)}
-/* ---------- S5 boss ---------- */
-.boss-card{border:2px solid var(--ink);border-radius:12px;background:linear-gradient(170deg,#2b2118,#17130c);color:#ffe9c9;padding:15px 16px 13px;position:relative;overflow:hidden;box-shadow:6px 8px 0 rgba(23,19,12,.3)}
-.boss-card::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(233,79,61,.35),transparent 60%)}
-.boss-card>*{position:relative}
-#hpTrack{height:15px;border:2px solid #ffe9c9;border-radius:99px;overflow:hidden;margin:10px 0 5px;background:rgba(255,255,255,.12)}
-#hpBar{height:100%;width:100%;background:linear-gradient(90deg,#ff3131,#e94f3d);transition:width .7s cubic-bezier(.6,0,.2,1)}
-.choice{display:flex;gap:12px;width:100%;text-align:left;align-items:flex-start;background:#fffdf4;border:2px solid var(--ink);border-radius:10px;padding:14px;margin-top:12px;cursor:pointer;font-family:inherit;box-shadow:3px 4px 0 rgba(23,19,12,.25);transition:transform .12s}
-.choice:active{transform:scale(.98)}
-.choice .key{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Oswald";font-weight:700}
-.choice b{font-size:15.5px;display:block}
-.choice span{font-size:13px;opacity:.7}
-.choice.picked{background:#ffe1d6;border-color:var(--red)}
-#bossResult{min-height:30px;text-align:center;font-weight:900;font-size:15px;margin-top:10px;color:var(--red)}
-#starWrap{position:relative;height:min(340px,42dvh);border:2px solid var(--ink);border-radius:12px;overflow:hidden;margin-top:14px;background:radial-gradient(ellipse at 50% -10%,#3a2c50,#17130c 65%);box-shadow:6px 8px 0 rgba(23,19,12,.25)}
-#s5{padding:0}
-#s5 #starWrap{position:absolute;inset:0;height:auto;border-radius:0;border:none;box-shadow:none;margin:0}
-#story:fullscreen #s5 #starWrap,#story.immersive #s5 #starWrap{height:auto;max-width:none}
-#battleBottom{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:38px 14px 14px;background:linear-gradient(180deg,transparent,rgba(8,6,5,.8) 42%);display:flex;flex-direction:column;gap:6px}
-#battleBottom #bossQuote{color:#ffe9c9;opacity:.92;margin-top:0;font-size:12px}
-#battleBottom #quizBox{margin-top:0}
-#battleBottom #quizQ{color:#fff;text-shadow:0 2px 5px rgba(0,0,0,.85)}
-#battleBottom #bossResult{color:#ff9a8a;margin-top:2px}
-#battleBottom .skip-link{color:#fff;opacity:.85;margin:0;padding:4px 8px}
-#battleBottom #bossNext{margin-top:2px}
-.hud-side{position:absolute;top:46px;z-index:4;width:44%;pointer-events:none}
-.hud-left{left:10px}
-.hud-right{right:10px;text-align:right}
-.hud-name{font-family:"Oswald";font-weight:700;font-size:12.5px;line-height:1.2;color:#fff;letter-spacing:.03em;text-shadow:0 2px 0 rgba(0,0,0,.65)}
-.hp-shell{height:14px;border:2px solid #17130c;background:rgba(255,255,255,.16);transform:skewX(-14deg);overflow:hidden;margin-top:4px;box-shadow:2px 2px 0 rgba(0,0,0,.4)}
-.hp-fill{height:100%;width:100%;margin-left:auto;background:linear-gradient(180deg,#ff8f7d,#e94f3d);transition:width .5s cubic-bezier(.3,1,.4,1)}
-#hpTxt{font-size:10.5px;font-weight:900;letter-spacing:.14em;color:#ffe9a3;text-shadow:0 1px 0 rgba(0,0,0,.7);margin-top:3px}
-#bossQuote{font-size:12.5px;font-style:italic;color:var(--ink);opacity:.72;line-height:1.45;margin-top:9px}
-.segbar{display:flex;gap:4px;margin-top:6px;transform:skewX(-14deg)}
-.segbar i{flex:1;height:11px;background:#ffd257;border:1.5px solid #17130c;box-shadow:1px 1px 0 rgba(0,0,0,.35)}
-.segbar i.off{background:rgba(255,255,255,.16)}
-#hearts{color:#ff6b5e;font-size:13px;letter-spacing:.18em;margin-top:4px;text-shadow:0 1px 0 rgba(0,0,0,.7)}
-#comboTxt{font-family:"Oswald";font-weight:700;font-size:12px;color:#ffd257;letter-spacing:.08em;margin-top:3px;min-height:15px;text-shadow:0 1px 0 rgba(0,0,0,.7)}
-#qTimer{height:10px;background:rgba(255,253,244,.9);border:1.5px solid #17130c;border-radius:99px;overflow:hidden;margin-bottom:10px;opacity:0;transition:opacity .3s}
-#s5.battling #qTimer{opacity:1}
-#qTimerFill{display:block;height:100%;width:100%;background:linear-gradient(90deg,#e94f3d,#f2b63d)}
-#starCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-#starCanvas:active{cursor:grabbing}
-#starHud{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:center;pointer-events:none;z-index:3}
-#starHud .chip{background:rgba(247,241,222,.92);border:2px solid var(--ink);border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:900}
-#starHud .chip b{font-family:"Oswald"}
-#hudCombo{background:var(--gold)!important;color:var(--ink);animation:comboPulse .5s ease-in-out infinite alternate}
-@keyframes comboPulse{from{transform:scale(1)}to{transform:scale(1.1) rotate(-2deg)}}
-#quizBox{margin-top:11px}
-#quizQ{font-family:"Oswald";font-weight:600;font-size:17px;line-height:1.28;text-transform:uppercase}
-#quizOpts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-#quizOpts .choice{padding:10px 10px;margin-top:0;height:100%}
-#quizOpts .choice .key{width:27px;height:27px;font-size:13px;flex:none}
-#s5.battling #starWrap{height:min(240px,30dvh)}
-#s5.battling #bossQuote{display:none}
-#s5.battling #bossName{font-size:19px!important}
-@media (min-height:900px){#s5.battling #starWrap{height:250px}#s5.battling #bossName{font-size:25px!important}}
-#quizOpts .choice b{font-size:14.5px}
-#quizOpts .choice:disabled{opacity:.55;pointer-events:none}
-#quizOpts.locked .choice{pointer-events:none;opacity:.55}
-#bossSpeech{position:absolute;top:104px;left:50%;max-width:164px;background:#fffdf4;border:2px solid var(--ink);border-radius:12px;padding:9px 11px 8px;z-index:5;opacity:0;transform:translate(-50%,-8px) scale(.85);transition:all .25s cubic-bezier(.2,1.6,.4,1);pointer-events:none;box-shadow:3px 4px 0 rgba(0,0,0,.35)}
-#bossSpeech.show{opacity:1;transform:translate(-50%,0)}
-#bossSpeech::after{content:"";position:absolute;left:50%;margin-left:-9px;bottom:-9px;width:16px;height:16px;background:#fffdf4;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg)}
-#bossSpeechText{font-family:"Oswald";font-weight:700;font-size:20px;line-height:1.3;text-align:center}
-#quizOpts .choice.right{background:#dff5d2;border-color:#2e7d4f}
-#quizOpts .choice.wrong{background:#ffd9d2;border-color:var(--red)}
-#rsvpForm{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
-#rsvpForm .f-field{min-width:0}
-#rsvpForm #fName,#rsvpForm #fAttend,#rsvpForm #fRel,#rsvpForm #fMsg,#rsvpForm .group-title,#rsvpForm .next-row{grid-column:1/-1}
-.form-card{background:#FFFDF4;border:1.5px solid var(--ink);outline:1px solid rgba(201,162,39,.55);outline-offset:-8px;border-radius:16px;padding:20px 18px 16px;box-shadow:0 14px 30px rgba(24,18,9,.14);margin-top:16px}
-.group-title{display:flex;align-items:center;gap:12px;font-family:"Oswald";font-weight:700;letter-spacing:.24em;font-size:11px;color:#8a6d1f;margin-top:8px}
-.group-title::before,.group-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#c9a227,transparent)}
-#rsvpMsg{min-height:118px;resize:vertical;line-height:1.6;font-size:15.5px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.msg-chip{border:1.5px solid var(--ink);background:#F6F1E3;border-radius:99px;padding:8px 13px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--ink)}
-.msg-chip:active{transform:scale(.96)}
-#msgCount{text-align:right;font-size:11px;opacity:.6;margin-top:5px;font-variant-numeric:tabular-nums}
-.trust-note{text-align:center;font-size:11.5px;opacity:.65;margin-top:12px;line-height:1.55}
-#clipGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px;width:100%}
-@media(min-width:720px){#clipGrid{grid-template-columns:repeat(3,1fr)}}
-.clip-card{background:#fffdf4;border:2px solid var(--ink);border-radius:10px;padding:8px 8px 10px;box-shadow:4px 5px 0 rgba(23,19,12,.18)}
-.clip-card video{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:6px;background:#205c3b}
-.clip-card figcaption{font-family:"Oswald";font-weight:600;font-size:13.5px;text-align:center;margin-top:8px}
-.f-field{margin-top:12px}
-.f-field label{display:block;font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;opacity:.65;margin-bottom:5px}
-.f-field input,.f-field select,.f-field textarea{width:100%;border:2px solid var(--ink);border-radius:10px;background:#fffdf4;padding:11px 13px;font-family:inherit;font-size:15.5px;color:var(--ink);box-shadow:3px 3px 0 rgba(23,19,12,.18)}
-.f-field input:focus,.f-field select:focus,.f-field textarea:focus{outline:3px solid var(--gold);outline-offset:1px}
-.f-field.err input,.f-field.err select{border-color:var(--red);background:#fff0ec}
-.f-err{display:none;color:var(--red);font-size:12.5px;font-weight:700;margin-top:6px}
-.f-field.err .f-err{display:block}
-.f-hint{font-size:11.5px;opacity:.68;margin-top:5px;line-height:1.5}
-.f-field.warn input{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.4)}
-.f-field.warn .f-hint{opacity:1;color:#8a6d1f;font-weight:700}
-.seg{display:flex;gap:9px}
-.seg label{flex:1;margin:0;cursor:pointer}
-.seg input{position:absolute;opacity:0;pointer-events:none}
-.seg .pill{display:block;text-align:center;border:2px solid var(--ink);border-radius:99px;padding:12px 8px;font-size:13.5px;font-weight:900;letter-spacing:.02em;text-transform:none;background:#fffdf4;transition:all .15s}
-.seg input:checked + .pill{background:var(--ink);color:var(--gold)}
-.seg input:focus-visible + .pill{outline:3px solid var(--gold);outline-offset:2px}
-#rsvpSummary{display:none;border:2px dashed var(--ink);border-radius:12px;background:rgba(255,253,244,.9);padding:16px;margin-top:16px;position:relative}
-#rsvpSummary .stamp{right:8px;top:8px;font-size:12px;padding:3px 9px}
-#adminScreen{background:var(--paper)}
-#admList .adm-row{border:2px solid var(--ink);border-radius:10px;background:#fffdf4;padding:12px 13px;margin-top:10px;box-shadow:3px 3px 0 rgba(23,19,12,.18)}
-#admList .adm-name{font-weight:900;font-size:16px}
-#admList .adm-meta{font-size:13px;opacity:.78;line-height:1.55;margin-top:3px}
-#admList .adm-del{float:right;background:none;border:none;color:var(--red);font-size:17px;font-weight:900;cursor:pointer;padding:2px 6px;box-shadow:none}
-#admList .adm-empty{border:2px dashed rgba(23,19,12,.4);border-radius:12px;padding:20px;text-align:center;font-weight:700;opacity:.75;line-height:1.65}
-#starStart{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;background:var(--red);color:#fff;border:2px solid var(--ink);border-radius:10px;font-family:"Oswald";font-weight:700;letter-spacing:.06em;font-size:16px;padding:15px 22px;cursor:pointer;box-shadow:4px 5px 0 rgba(0,0,0,.45);animation:startPulse 1.2s ease-in-out infinite}
-@keyframes startPulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.06) rotate(-1deg)}}
-/* ---------- S6 finale ---------- */
-#s6{background:linear-gradient(180deg,#fbeecb,var(--paper) 45%,#e7f0e2)}
-.gate-line{display:flex;align-items:flex-end;justify-content:center;gap:6px;height:34px}
-.gate-line i{width:9px;background:var(--gold);border:1.5px solid var(--ink);border-radius:3px 3px 0 0;animation:bars 1.2s ease-in-out infinite alternate}
-.gate-line i:nth-child(2){height:20px;animation-delay:.15s}.gate-line i:nth-child(3){height:30px;animation-delay:.3s}.gate-line i:nth-child(4){height:24px;animation-delay:.45s}.gate-line i:nth-child(5){height:32px;animation-delay:.6s}
-@keyframes bars{from{transform:scaleY(.6)}to{transform:scaleY(1.08)}}
-#capZone{position:relative;height:min(150px,19dvh);display:flex;align-items:flex-end;justify-content:center;margin-top:0}
-#cap{width:min(118px,30vw);cursor:grab;touch-action:none;filter:drop-shadow(0 10px 12px rgba(23,19,12,.3));transition:transform .1s;z-index:3;user-select:none}
-#cap.fly{animation:none;transition:transform 1.7s cubic-bezier(.2,.7,.3,1),opacity 1.7s;transform:translateY(-330px) scale(.32) rotate(560deg);opacity:.15}
-#trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#trail path{stroke:var(--gold);stroke-width:3.5;fill:none;stroke-linecap:round;stroke-dasharray:900;stroke-dashoffset:900}
-#trail.go path{animation:draw 1.5s .25s ease forwards}
-@keyframes draw{to{stroke-dashoffset:0}}
-.visa{position:relative;border:2px dashed var(--ink);border-radius:12px;background:rgba(255,253,244,.85);padding:12px 14px 10px;margin-top:10px;text-align:center}
-.visa .stamp{right:8px;top:8px;font-size:13px;padding:4px 10px}
-.count{display:flex;gap:9px;margin-top:11px}
-.count .cell{flex:1;background:var(--ink);color:var(--gold);border-radius:10px;padding:9px 4px 7px;text-align:center;border-bottom:4px solid var(--gold)}
-.count .n{font-family:"Oswald";font-size:clamp(24px,8vw,34px);font-weight:700;line-height:1}
-.count .l{font-size:9.5px;letter-spacing:.24em;font-weight:900;color:#f7f1de;margin-top:5px;text-transform:uppercase}
-.info-cards{margin-top:11px;display:grid;gap:8px}
-.icard{display:flex;gap:11px;background:#fffdf4;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;box-shadow:4px 5px 0 rgba(23,19,12,.18);align-items:flex-start}
-.icard .ic{flex:none;width:36px;height:36px;border-radius:50%;background:var(--paper2);border:2px solid var(--ink);display:flex;align-items:center;justify-content:center}
-.icard .ic svg{width:19px;height:19px}
-.icard .t{font-size:10px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;opacity:.55}
-.icard .v{font-weight:900;font-size:15.5px;line-height:1.28;margin-top:2px}
-.icard .s{font-size:12.5px;opacity:.75;line-height:1.4}
-#mapFrame{width:100%;height:min(150px,19dvh);border:2px solid var(--ink);border-radius:12px;filter:sepia(.35) saturate(.85);background:var(--paper2)}
-.maplink{display:inline-flex;align-items:center;gap:7px;font-weight:900;font-size:13.5px;color:var(--red);text-decoration:none;border-bottom:2px solid var(--red);margin-top:9px}
-#confetti{position:absolute;inset:0;pointer-events:none;z-index:35}
-.foot-note{text-align:center;font-size:12.5px;line-height:1.5;opacity:.8;margin-top:12px}
-.foot-note b{color:var(--ink);opacity:1}
-@media (min-width:560px){#story{margin:22px 0;border-radius:18px;min-height:calc(100dvh - 44px)}}
-#story.immersive{position:fixed;inset:0;width:100vw;height:100dvh;z-index:90;margin:0;border-radius:0}
-#story.wide-full{position:fixed;inset:0;width:100vw;height:100dvh;z-index:80;margin:0;border-radius:0;background:linear-gradient(160deg,#358a58,#256b45 55%,#1d5636)}
-#story:fullscreen{width:100%;height:100dvh;border-radius:0}
-#story:fullscreen .screen,#story.immersive .screen{padding:54px 28px 22px}
-#story:fullscreen .screen>*,#story.immersive .screen>*{width:100%;max-width:780px;margin-left:auto;margin-right:auto}
-#story:fullscreen #starWrap,#story.immersive #starWrap{height:auto}
-#story:fullscreen #s5.battling #starWrap,#story.immersive #s5.battling #starWrap{height:auto}
-@media (max-height:760px){
-  .screen{padding-top:40px;padding-bottom:10px}
-  .memory{width:84px;height:104px}
-  .m1{bottom:104px}.m2{bottom:122px}.m3{bottom:102px}
-  #starWrap{height:min(230px,32dvh)}
-  #s5.battling #starWrap{height:min(200px,26dvh)}
-  #quizQ{font-size:15px}
-  #quizOpts .choice b{font-size:13.5px}
-  #bossResult{min-height:0;margin-top:5px}
-  #capSub{display:none}
-  .icard .ic{display:none}
-  #admTotal,#admYes,#admPeople,#admMaybe{font-size:22px!important}
-  #admImport{height:52px}
-  #admList .adm-empty{padding:12px;font-size:14px}
-  .case-zone{height:min(240px,28dvh)}
-  .nametag{transform:rotate(-5deg) scale(.9)}
-  .glitch{font-size:clamp(21px,6vw,27px)}
-  .boss-card{padding:11px 14px 9px}
-  #bossName{font-size:20px!important}
-  #bossQuote{font-size:12.5px;margin-top:4px}
-  #quizOpts .choice{padding:8px 11px;margin-top:7px}
-  #bossResult{min-height:22px;font-size:14px;margin-top:7px}
-  .skip-link{padding:4px 8px;margin-top:2px}
-  .gate-line{display:none}
-  #capZone{height:min(80px,12dvh)}
-  #cap{width:min(96px,26vw)}
-  #cdLabel{display:none}
-  .count .n{font-size:26px}
-  .icard{padding:8px 11px}
-  .icard .v{font-size:14.5px}
-  #mapFrame{height:68px}
-  .visa{padding:8px 12px;margin-top:8px}
-  #tossBtn{padding:10px 20px!important}
-  .foot-note{display:none}
-  #s6 .nametag{display:none}
-  #s6 h2{font-size:23px!important}
-}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-/* ===== DESIGN SYSTEM v2 — polish chuyên nghiệp ===== */
-:root{--ink:#181209;--paper:#F6F1E3;--paper2:#EDE3CB;--red:#D63A2A;--gold:#B8912F}
-body{background:
-  radial-gradient(ellipse 65% 42% at 50% 0%,rgba(255,255,255,.10),transparent 70%),
-  repeating-linear-gradient(0deg,transparent 0 47px,rgba(255,255,255,.11) 47px 48px),
-  repeating-linear-gradient(90deg,transparent 0 47px,rgba(255,255,255,.11) 47px 48px),
-  linear-gradient(160deg,#2E7D4F,#20573A 55%,#173F2A)}
-::selection{background:#B8912F;color:#181209}
-#story{box-shadow:0 30px 80px rgba(4,20,10,.5),0 4px 18px rgba(0,0,0,.35)}
-.screen{padding-left:22px;padding-right:22px}
-h1,h2{letter-spacing:-.01em}
-.kicker{font-size:10.5px;letter-spacing:.26em}
-.btn{border-radius:12px;letter-spacing:.1em;box-shadow:4px 5px 0 rgba(24,18,9,.28)}
-.btn.red{background:linear-gradient(180deg,#E4573D,#C93A26)}
-.btn:active{box-shadow:1px 2px 0 rgba(24,18,9,.28)}
-.dossier{border-radius:16px;box-shadow:0 14px 30px rgba(24,18,9,.16),6px 8px 0 rgba(24,18,9,.20)}
-.icard{border-radius:14px;box-shadow:0 8px 20px rgba(24,18,9,.12)}
-.icard .ic{background:#F1E3BC}
-.visa{border-radius:16px;background:#FFFDF4;box-shadow:0 10px 24px rgba(24,18,9,.12);overflow:visible}
-.visa::before,.visa::after{content:"";position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:#F1E8D2;border:2px solid var(--ink);transform:translateY(-50%);z-index:2}
-.visa::before{left:-13px}
-.visa::after{right:-13px}
-.count .cell{border-radius:14px;font-variant-numeric:tabular-nums}
-#mapFrame{border-radius:16px;box-shadow:0 10px 24px rgba(24,18,9,.15)}
-.f-field input,.f-field select,.f-field textarea{border-radius:12px;border-width:1.5px;box-shadow:none;background:#FFFDF4}
-.f-field input:focus,.f-field select:focus,.f-field textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(201,162,39,.28)}
-.seg .pill{border-width:1.5px}
-.hud-name{background:rgba(10,8,6,.58);display:inline-block;padding:4px 9px;border-radius:8px}
-.hp-shell{border-width:1.5px;border-radius:4px}
-#s1::before{border-width:6px}
-#s1 .alert-badge{border-radius:99px}
-.clip-inner{border-radius:12px;box-shadow:0 16px 34px rgba(0,0,0,.45)}
-.choice{border-radius:12px;box-shadow:3px 4px 0 rgba(24,18,9,.22)}
-#tlCount{font-variant-numeric:tabular-nums}
-#progress i{height:6px;border-radius:99px}
-#backBtn{background:rgba(246,241,227,.9);border:1.5px solid rgba(24,18,9,.8);border-radius:99px;padding:6px 13px;box-shadow:2px 3px 0 rgba(24,18,9,.25)}
-#soundBtn{box-shadow:2px 3px 0 rgba(0,0,0,.35)}
-.mrd{font-variant-numeric:tabular-nums}
-</style>
+<link rel="stylesheet" href="css/app.css?v=20261228">
+<link rel="stylesheet" href="css/screens.css?v=20261228">
 </head>
 <body>
-<main id="story">
-  <div id="progress"><i class="now"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <button id="backBtn" aria-label="Quay lại trang trước">← Quay lại</button>
-  <button id="soundBtn" aria-label="Bật tắt âm thanh">ÂM: BẬT</button>
-  <canvas id="ambient"></canvas>
-  <div id="wipe" aria-hidden="true"><div class="panel t"></div><div class="panel b"></div><div class="mid"><span id="wipeTxt">MỞ HỒ SƠ</span></div></div>
+<noscript>
+  <div class="noscript-banner" role="alert">
+    <strong>Thiệp mời cần JavaScript để hiển thị hiệu ứng và form xác nhận.</strong><br>
+    Lễ tốt nghiệp của <b>Lê Hoàng</b> · 07:30, Thứ Sáu 15/01/2027 · HUTECH — Khu E.<br>
+    Vui lòng bật JavaScript hoặc liên hệ trực tiếp chủ nhân để xác nhận tham dự.
+  </div>
+</noscript>
 
-  <!-- S1 : CẢNH BÁO SINH TRẮC HỌC -->
-  <section class="screen active" id="s1">
+<main id="story" data-step="0">
+  <nav id="progress" aria-label="Tiến trình thiệp mời">
+    <button type="button" class="bar" data-step="0" aria-label="Bước 1: Mở hồ sơ" aria-current="step"></button>
+    <button type="button" class="bar" data-step="1" aria-label="Bước 2: Hồ sơ đối tượng"></button>
+    <button type="button" class="bar" data-step="2" aria-label="Bước 3: Vali kỷ niệm"></button>
+    <button type="button" class="bar" data-step="3" aria-label="Bước 4: Tua máy thời gian"></button>
+    <button type="button" class="bar" data-step="4" aria-label="Bước 5: Đấu trường tốt nghiệp"></button>
+    <button type="button" class="bar" data-step="5" aria-label="Bước 6: Đăng ký danh dự"></button>
+    <button type="button" class="bar" data-step="6" aria-label="Bước 7: Lời mời dự lễ"></button>
+  </nav>
+  <button type="button" id="backBtn" hidden>← Quay lại</button>
+  <button type="button" id="soundBtn" aria-pressed="true" aria-label="Âm thanh hiệu ứng">ÂM: BẬT</button>
+  <canvas id="ambient" aria-hidden="true"></canvas>
+  <div id="wipe" aria-hidden="true">
+    <div class="panel t"></div>
+    <div class="panel b"></div>
+    <div class="mid"><span id="wipeTxt">MỞ HỒ SƠ</span></div>
+  </div>
+
+  <!-- ============ BƯỚC 1 · CẢNH BÁO SINH TRẮC HỌC ============ -->
+  <section class="screen" id="mo-ho-so" data-step="0" aria-labelledby="s1Title">
     <div class="alert-badge blink">⚠ Cảnh báo hệ thống</div>
-    <h1>Phát hiện<br>1 sinh viên<br><em>sắp tốt nghiệp</em></h1>
-    <p style="font-size:14px;opacity:.85;line-height:1.6">Hồ sơ đang bị khóa sinh trắc học.<br>Chạm (hoặc giữ) vào biểu tượng bên dưới để mở.</p>
+    <h1 id="s1Title">Phát hiện<br>1 sinh viên<br><em>sắp tốt nghiệp</em></h1>
+    <p class="lead lead-light">Hồ sơ đang bị khóa sinh trắc học.<br>Chạm (hoặc giữ) vào biểu tượng bên dưới để mở.</p>
     <div id="fingerWrap">
-      <div id="fingerRing" style="--p:0"></div>
-      <button id="fingerBtn" aria-label="Giữ để mở hồ sơ">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 11a3 3 0 0 1 3 3c0 2.5-.5 4.5-1.5 6M9 14c0 3-.6 5.3-2 7M12 8a6 6 0 0 1 6 6c0 1.5-.2 3-.6 4.4M6 14a6 6 0 0 1 .9-3.2M12 5a9 9 0 0 1 9 9c0 2-.3 3.9-.9 5.7M3 14a9 9 0 0 1 2.1-5.7"/></svg>
+      <div id="fingerRing" aria-hidden="true"></div>
+      <button type="button" id="fingerBtn" aria-label="Quét vân tay để mở hồ sơ" aria-describedby="fingerHint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 11a3 3 0 0 1 3 3c0 2.5-.5 4.5-1.5 6M9 14c0 3-.6 5.3-2 7M12 8a6 6 0 0 1 6 6c0 1.5-.2 3-.6 4.4M6 14a6 6 0 0 1 .9-3.2M12 5a9 9 0 0 1 9 9c0 2-.3 3.9-.9 5.7M3 14a9 9 0 0 1 2.1-5.7"/></svg>
         <span>CHẠM ĐỂ QUÉT</span>
       </button>
-      <div class="scanline"></div>
+      <div class="scanline" aria-hidden="true"></div>
     </div>
-    <p id="fingerHint" style="font-size:12px;letter-spacing:.2em;font-weight:900;opacity:.7">CHẠM HOẶC GIỮ ĐỂ QUÉT</p>
-    <button class="btn quick" id="quickBtn">Xem nhanh thông tin lễ →</button>
+    <p id="fingerHint" class="finger-hint" aria-hidden="true">CHẠM HOẶC GIỮ ĐỂ QUÉT</p>
+    <p id="fingerStatus" class="sr-only" role="status" aria-live="polite"></p>
+    <button type="button" class="btn quick" id="quickBtn">Xem nhanh thông tin lễ →</button>
     <div class="foot">Hồ sơ mật · Chỉ dành cho người được mời</div>
   </section>
 
-  <!-- S2 : HỒ SƠ ĐỐI TƯỢNG -->
-  <section class="screen" id="s2">
-    <div class="kicker" style="color:var(--red)">Hồ sơ số 01 · Đối tượng tốt nghiệp</div>
-    <h2 style="font-size:30px;margin:10px 0 16px">Lật thanh đen<br>để lộ diện</h2>
+  <!-- ============ BƯỚC 2 · HỒ SƠ ĐỐI TƯỢNG ============ -->
+  <section class="screen" id="ho-so" data-step="1" aria-labelledby="s2Title">
+    <div class="kicker">Hồ sơ số 01 · Đối tượng tốt nghiệp</div>
+    <h1 id="s2Title">Lật thanh đen<br>để lộ diện</h1>
     <div class="dossier" id="dossierCard">
       <div class="idrow">
         <div class="photo">
-          <svg viewBox="0 0 128 150" preserveAspectRatio="xMidYMax slice">
+          <svg viewBox="0 0 128 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
             <circle cx="64" cy="58" r="26" fill="#f2c79b"/>
             <path d="M20 150c4-38 24-52 44-52s40 14 44 52Z" fill="#2438ff"/>
             <path d="M64 26 118 46 64 66 10 46Z" fill="#17130c"/>
             <rect x="60" y="44" width="8" height="34" fill="#c9a227"/>
             <circle cx="68" cy="82" r="5" fill="#c9a227"/>
           </svg>
-          <img src="assets/photos/chan-dung.jpg" alt="Chân dung người tốt nghiệp" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1">
-          <div class="halftone" style="z-index:2"></div>
-          <div class="tag">ẢNH CHÂN DUNG</div>
-          <div class="redact r1" data-bar tabindex="0" role="button" aria-label="Mở thanh che thứ nhất"></div>
-          <div class="redact r2" data-bar tabindex="0" role="button" aria-label="Mở thanh che thứ hai"></div>
+          <img src="assets/photos/chan-dung.jpg" alt="Chân dung tân cử nhân Lê Hoàng" width="360" height="640">
+          <div class="halftone" aria-hidden="true"></div>
+          <div class="tag" aria-hidden="true">ẢNH CHÂN DUNG</div>
+          <button type="button" class="redact r1" data-bar aria-label="Lật thanh che thứ nhất" aria-expanded="false">BẤM ĐỂ MỞ</button>
+          <button type="button" class="redact r2" data-bar aria-label="Lật thanh che thứ hai" aria-expanded="false">BẤM ĐỂ MỞ</button>
         </div>
         <div class="meta">
           <div class="lbl">Họ và tên</div><div class="val" data-c="name">LÊ HOÀNG</div>
-          <div class="lbl">Trạng thái</div><div class="val" style="color:var(--red)">SẮP TỐT NGHIỆP</div>
-          <div class="lbl">Đơn vị</div><div class="val" data-c="school">— cập nhật —</div>
+          <div class="lbl">Trạng thái</div><div class="val val-red">SẮP TỐT NGHIỆP</div>
+          <div class="lbl">Đơn vị</div><div class="val" data-c="school">HUTECH — Khu E</div>
+          <div class="lbl">Khoá</div><div class="val" data-c="course">Khóa 2022</div>
         </div>
       </div>
-      <div class="glitch" id="glitchName" data-text="">—</div>
-      <div class="mrd" data-c="mrd">P&lt;AUTO&lt;&lt;SIN&lt;BUILD&lt;YEAR&lt;2026&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;<<<br>AI2026&lt;&lt;0D&lt;&lt;0M12&lt;&lt;READY&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;26</div>
-      <div class="stamp" id="stampVerify" style="right:10px;bottom:14px;font-size:19px">Đã xác thực</div>
+      <div class="glitch" id="glitchName" data-text="LÊ HOÀNG">LÊ HOÀNG</div>
+      <div class="mrd" id="mrzLine">P&lt;VNM&lt;LE&lt;&lt;HOANG&lt;&lt;GRAD&lt;2027&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;<br>L2027&lt;&lt;HUTECH&lt;KHU&lt;E&lt;&lt;0D&lt;&lt;0M01&lt;&lt;READY&lt;&lt;&lt;&lt;&lt;7</div>
+      <div class="stamp" id="stampVerify" aria-hidden="true">Đã xác thực</div>
     </div>
-    <div class="nametag">HELLO, my name is<b data-c="shortName">Hoàng</b></div>
+    <div class="nametag">HELLO, my name is <b data-c="shortName">Sin</b></div>
     <div class="next-row">
-      <button class="btn red" id="verifyBtn">Đóng dấu xác thực</button>
+      <button type="button" class="btn red" id="verifyBtn">Đóng dấu xác thực</button>
       <p class="hint">Trang sau: vali kỷ niệm đang chờ kéo khóa…</p>
     </div>
   </section>
 
-  <!-- S3 : VALI KỶ NIỆM -->
-  <section class="screen" id="s3">
-    <div class="kicker" style="color:var(--red)">Hồ sơ số 02 · Hành lý mang theo</div>
-    <h2 style="font-size:30px;margin:10px 0 4px">Kéo khóa vali<br>kỷ niệm</h2>
-    <p style="font-size:13.5px;opacity:.7;line-height:1.55">Vuốt cần kéo (hoặc bấm vào cần kéo) để mở vali chứa 4 năm thanh xuân.</p>
-    <div class="case-zone">
-      <div class="memory m1"><div class="ph"><img src="assets/photos/p03.jpg" alt="Ảnh kỷ niệm năm nhất" style="width:100%;height:100%;object-fit:cover;display:block"></div><span>ẢNH NĂM 1</span></div>
-      <div class="memory m2"><div class="ph"><img src="assets/photos/p04.jpg" alt="Ảnh kỷ niệm năm hai" style="width:100%;height:100%;object-fit:cover;display:block"></div><span>ẢNH NĂM 2</span></div>
-      <div class="memory m3"><div class="ph"><img src="assets/photos/p10.jpg" alt="Ảnh kỷ niệm năm ba" style="width:100%;height:100%;object-fit:cover;display:block"></div><span>ẢNH NĂM 3</span></div>
-      <div id="suitcase">
-        <div id="caseBody"></div>
-        <div id="caseLid"></div>
-        <div id="zipTrack"><div id="zipHandle" title="Kéo để mở" tabindex="0" role="button" aria-label="Kéo hoặc nhấn Enter để mở vali">⇄</div></div>
+  <!-- ============ BƯỚC 3 · VALI KỶ NIỆM ============ -->
+  <section class="screen" id="vali" data-step="2" aria-labelledby="s3Title">
+    <div class="kicker">Hồ sơ số 02 · Hành lý mang theo</div>
+    <h1 id="s3Title">Kéo khóa vali<br>kỷ niệm</h1>
+    <p class="screen-lead">Vuốt cần kéo (hoặc bấm vào cần kéo) để mở vali chứa 4 năm thanh xuân.</p>
+    <div class="case-zone" id="caseZone">
+      <div class="memory m1" aria-hidden="true">
+        <div class="ph"><img src="assets/photos/p03.jpg" alt="" width="640" height="480" loading="lazy" decoding="async"></div>
+        <span>ẢNH NĂM 1</span>
       </div>
-      <div class="stamp" id="stampBich" style="right:14px;bottom:96px;font-size:26px;z-index:9">Bịch!</div>
+      <div class="memory m2" aria-hidden="true">
+        <div class="ph"><img src="assets/photos/p04.jpg" alt="" width="457" height="640" loading="lazy" decoding="async"></div>
+        <span>ẢNH NĂM 2</span>
+      </div>
+      <div class="memory m3" aria-hidden="true">
+        <div class="ph"><img src="assets/photos/p10.jpg" alt="" width="480" height="640" loading="lazy" decoding="async"></div>
+        <span>ẢNH NĂM 3</span>
+      </div>
+      <div id="suitcase">
+        <div id="caseBody" aria-hidden="true"></div>
+        <div id="caseLid" aria-hidden="true"></div>
+        <div id="zipTrack" aria-hidden="true"></div>
+        <button type="button" id="zipHandle" aria-label="Cần kéo khóa vali — kéo sang phải hoặc nhấn để mở" aria-describedby="caseHint">⇄</button>
+      </div>
+      <div class="stamp stamp-bich" id="stampBich" aria-hidden="true">Bịch!</div>
     </div>
     <div class="next-row">
-      <button class="btn" id="caseNext" disabled>Tiếp tục · Tua máy thời gian</button>
-      <p class="hint" id="caseHint">Kéo cần kéo sang phải…</p>
+      <p class="hint case-hint" id="caseHint" role="status" aria-live="polite">Kéo cần kéo sang phải…</p>
+      <button type="button" class="btn" id="caseNext" disabled>Tiếp tục · Tua máy thời gian →</button>
     </div>
   </section>
 
-  <!-- S4 : TUA MÁY THỜI GIAN -->
-  <section class="screen" id="s4">
-    <video id="flyVideo" poster="assets/bay-poster.jpg?v=20261222l" muted playsinline preload="auto">
-      <source src="assets/bay-ky-niem-wide.mp4?v=20261222l" media="(min-aspect-ratio: 1/1)" type="video/mp4">
-      <source src="assets/bay-ky-niem.mp4?v=20261222l" type="video/mp4">
-    </video>
-    <button class="fly-clip fc-tl" data-full="assets/full/clip00.mp4" data-title="Phòng lab · chạy đồ án" aria-label="Xem clip phòng lab" style="animation-delay:.7s"><span class="clip-inner"><video src="assets/full/clip00.mp4" poster="assets/clips/clip00.jpg" muted loop playsinline preload="none"></video><span class="clip-badge">▶ CLIP</span><span class="clip-cap">Phòng lab</span></span></button>
-    <button class="fly-clip fc-tr" data-full="assets/full/clip01.mp4" data-title="Leo núi cùng đồng đội" aria-label="Xem clip leo núi" style="animation-delay:1.5s"><span class="clip-inner"><video src="assets/full/clip01.mp4" poster="assets/clips/clip01.jpg" muted loop playsinline preload="none"></video><span class="clip-badge">▶ CLIP</span><span class="clip-cap">Leo núi</span></span></button>
-    <button class="fly-clip fc-bl" data-full="assets/full/clip03.mp4" data-title="Filter công chúa" aria-label="Xem clip filter" style="animation-delay:2.3s"><span class="clip-inner"><video src="assets/full/clip03.mp4" poster="assets/clips/clip03.jpg" muted loop playsinline preload="none"></video><span class="clip-badge">▶ CLIP</span><span class="clip-cap">Filter công chúa</span></span></button>
-    <button class="fly-clip fc-br" data-full="assets/full/clip07.mp4" data-title="Giờ thực hành" aria-label="Xem clip giờ thực hành" style="animation-delay:3.1s"><span class="clip-inner"><video src="assets/full/clip07.mp4" poster="assets/clips/clip07.jpg" muted loop playsinline preload="none"></video><span class="clip-badge">▶ CLIP</span><span class="clip-cap">Giờ thực hành</span></span></button>
-    <button class="fly-clip fc-ml" data-full="assets/full/clip04.mp4" data-title="Cà phê tám chuyện" aria-label="Xem clip cà phê" style="animation-delay:3.9s"><span class="clip-inner"><video src="assets/full/clip04.mp4" poster="assets/clips/clip04.jpg" muted loop playsinline preload="none"></video><span class="clip-badge">▶ CLIP</span><span class="clip-cap">Cà phê tám chuyện</span></span></button>
-    <button class="fly-clip fc-mr" data-full="assets/full/clip02.mp4" data-title="Chú chó hành lang trường" aria-label="Xem clip chú chó hành lang" style="animation-delay:4.7s"><span class="clip-inner"><video src="assets/full/clip02.mp4" poster="assets/clips/clip02.jpg" muted loop playsinline preload="none"></video><span class="clip-badge">▶ CLIP</span><span class="clip-cap">Chú chó hành lang</span></span></button>
-    <div id="clipHint">👆 Chạm vào khung CLIP để xem to</div>
-    <div id="finaleClips">
-      <div id="finaleHead">✨ Video còn lại nè — chạm để xem to</div>
-      <div id="finaleRow">
-        <button class="fin-card" data-full="assets/full/clip05.mp4" data-title="Bạn ghé chơi"><span class="clip-inner" style="--r:-2deg;--d:-.4s"><video src="assets/full/clip05.mp4" poster="assets/clips/clip05.jpg" muted loop playsinline preload="none"></video><span class="clip-badge">▶ CLIP</span><span class="clip-cap">Bạn ghé chơi</span></span></button>
-        <button class="fin-card" data-full="assets/full/clip06.mp4" data-title="Ba đứa mình" style="--r:1.5deg"><span class="clip-inner" style="--r:1.5deg;--d:-1.2s"><video src="assets/full/clip06.mp4" poster="assets/clips/clip06.jpg" muted loop playsinline preload="none"></video><span class="clip-badge">▶ CLIP</span><span class="clip-cap">Ba đứa mình</span></span></button>
-        <button class="fin-card" data-full="assets/full/clip08.mp4" data-title="Ván bài sinh tử"><span class="clip-inner" style="--r:-1deg;--d:-2s"><video src="assets/full/clip08.mp4" poster="assets/clips/clip08.jpg" muted loop playsinline preload="none"></video><span class="clip-badge">▶ CLIP</span><span class="clip-cap">Ván bài sinh tử</span></span></button>
-        <button class="fin-card" data-full="assets/full/clip10.mp4" data-title="Selfie cùng bạn"><span class="clip-inner" style="--r:2deg;--d:-.8s"><video src="assets/full/clip10.mp4" poster="assets/clips/clip10.jpg" muted loop playsinline preload="none"></video><span class="clip-badge">▶ CLIP</span><span class="clip-cap">Selfie cùng bạn</span></span></button>
-        <button class="fin-card" data-full="assets/full/clip09.mp4" data-title="Tự quay trong lớp"><span class="clip-inner" style="--r:-1.5deg;--d:-2.6s"><video src="assets/full/clip09.mp4" poster="assets/clips/clip09.jpg" muted loop playsinline preload="none"></video><span class="clip-badge">▶ CLIP</span><span class="clip-cap">Tự quay trong lớp</span></span></button>
-        <button class="fin-card" data-full="assets/full/clip12.mp4" data-title="Trên bàn vẽ"><span class="clip-inner" style="--r:1deg;--d:-1.7s"><video src="assets/full/clip12.mp4" poster="assets/clips/clip12.jpg" muted loop playsinline preload="none"></video><span class="clip-badge">▶ CLIP</span><span class="clip-cap">Trên bàn vẽ</span></span></button>
-        <button class="fin-card" data-full="assets/full/clip11.mp4" data-title="Code đêm"><span class="clip-inner" style="--r:-2deg;--d:-2.9s"><video src="assets/full/clip11.mp4" poster="assets/clips/clip11.jpg" muted loop playsinline preload="none"></video><span class="clip-badge">▶ CLIP</span><span class="clip-cap">Code đêm</span></span></button>
-        <button class="fin-card" data-full="assets/full/clip13.mp4" data-title="Họp lớp online"><span class="clip-inner" style="--r:1.8deg;--d:-.2s"><video src="assets/full/clip13.mp4" poster="assets/clips/clip13.jpg" muted loop playsinline preload="none"></video><span class="clip-badge">▶ CLIP</span><span class="clip-cap">Họp lớp online</span></span></button>
-        <button class="fin-card" data-full="assets/full/clip14.mp4" data-title="Tay gõ code"><span class="clip-inner" style="--r:-1.2deg;--d:-3.4s"><video src="assets/full/clip14.mp4" poster="assets/clips/clip14.jpg" muted loop playsinline preload="none"></video><span class="clip-badge">▶ CLIP</span><span class="clip-cap">Tay gõ code</span></span></button>
+  <!-- ============ BƯỚC 4 · TUA MÁY THỜI GIAN ============ -->
+  <section class="screen bleed" id="ky-niem" data-step="3" aria-labelledby="s4Title">
+    <h1 class="sr-only" id="s4Title" tabindex="-1">Tua máy thời gian — 4 năm thanh xuân</h1>
+    <video id="flyVideo" muted playsinline preload="none" aria-label="Video tua máy thời gian: 4 năm thanh xuân"></video>
+    <div class="s4-shade" aria-hidden="true"></div>
+
+    <div id="s4Top" aria-hidden="true">
+      <div id="tlCount"><small>SỐ NGÀY ĐÃ HỌC</small><span id="tlNum">0</span></div>
+      <div id="tlBar" role="progressbar" aria-label="Tiến trình ảnh bay" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="tlBarFill"></i></div>
+    </div>
+
+    <div id="s4Hero">
+      <div class="s4-kicker">Hồ sơ số 03 · Tua máy thời gian</div>
+      <div class="s4-title"><span class="s4-days" data-days>1.460</span> ngày<br>thanh xuân</div>
+      <p class="s4-sub">Học hành, đồ án, cà phê và những chuyến đi — gói gọn trong 9 giây ảnh bay.</p>
+    </div>
+
+    <div id="s4Sheet">
+      <div class="s4-actions">
+        <button type="button" class="btn red" id="tlPlay">▶ Thả ảnh bay (9 giây)</button>
+        <button type="button" class="btn red" id="tlPause" hidden>⏸ Tạm dừng</button>
+        <button type="button" class="btn ghost-light" id="tlSkip">Bỏ qua →</button>
+      </div>
+
+      <div id="clipStripWrap">
+        <div class="strip-head">
+          <span>Chạm vào khung <b>CLIP</b> để xem to</span>
+          <small>6 khoảnh khắc nổi bật · còn 9 clip nữa sau khi ảnh bay xong</small>
+        </div>
+        <div id="clipStrip" aria-label="Clip kỷ niệm nổi bật">
+          <button type="button" class="clip-card" data-full="assets/full/clip00.mp4" data-poster="assets/clips/clip00.jpg" data-title="Phòng lab · chạy đồ án" aria-label="Xem clip: Phòng lab · chạy đồ án">
+            <span class="clip-thumb-wrap"><img class="clip-thumb" src="assets/clips/clip00.jpg" alt="" width="400" height="300" loading="lazy" decoding="async"><span class="clip-badge" aria-hidden="true">▶ CLIP</span></span>
+            <span class="clip-cap">Phòng lab</span>
+          </button>
+          <button type="button" class="clip-card" data-full="assets/full/clip01.mp4" data-poster="assets/clips/clip01.jpg" data-title="Leo núi cùng đồng đội" aria-label="Xem clip: Leo núi cùng đồng đội">
+            <span class="clip-thumb-wrap"><img class="clip-thumb" src="assets/clips/clip01.jpg" alt="" width="400" height="300" loading="lazy" decoding="async"><span class="clip-badge" aria-hidden="true">▶ CLIP</span></span>
+            <span class="clip-cap">Leo núi</span>
+          </button>
+          <button type="button" class="clip-card" data-full="assets/full/clip03.mp4" data-poster="assets/clips/clip03.jpg" data-title="Filter công chúa" aria-label="Xem clip: Filter công chúa">
+            <span class="clip-thumb-wrap"><img class="clip-thumb" src="assets/clips/clip03.jpg" alt="" width="400" height="300" loading="lazy" decoding="async"><span class="clip-badge" aria-hidden="true">▶ CLIP</span></span>
+            <span class="clip-cap">Filter công chúa</span>
+          </button>
+          <button type="button" class="clip-card" data-full="assets/full/clip07.mp4" data-poster="assets/clips/clip07.jpg" data-title="Giờ thực hành" aria-label="Xem clip: Giờ thực hành">
+            <span class="clip-thumb-wrap"><img class="clip-thumb" src="assets/clips/clip07.jpg" alt="" width="400" height="300" loading="lazy" decoding="async"><span class="clip-badge" aria-hidden="true">▶ CLIP</span></span>
+            <span class="clip-cap">Giờ thực hành</span>
+          </button>
+          <button type="button" class="clip-card" data-full="assets/full/clip04.mp4" data-poster="assets/clips/clip04.jpg" data-title="Cà phê tám chuyện" aria-label="Xem clip: Cà phê tám chuyện">
+            <span class="clip-thumb-wrap"><img class="clip-thumb" src="assets/clips/clip04.jpg" alt="" width="400" height="300" loading="lazy" decoding="async"><span class="clip-badge" aria-hidden="true">▶ CLIP</span></span>
+            <span class="clip-cap">Cà phê tám chuyện</span>
+          </button>
+          <button type="button" class="clip-card" data-full="assets/full/clip02.mp4" data-poster="assets/clips/clip02.jpg" data-title="Chú chó hành lang trường" aria-label="Xem clip: Chú chó hành lang trường">
+            <span class="clip-thumb-wrap"><img class="clip-thumb" src="assets/clips/clip02.jpg" alt="" width="400" height="300" loading="lazy" decoding="async"><span class="clip-badge" aria-hidden="true">▶ CLIP</span></span>
+            <span class="clip-cap">Chú chó hành lang</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="finaleClips" hidden>
+        <div id="finaleHead" tabindex="-1">✨ Bay xong 4 năm — 15 khoảnh khắc, chạm để xem to</div>
+        <div id="finaleGrid">
+          <button type="button" class="clip-card" data-full="assets/full/clip00.mp4" data-poster="assets/clips/clip00.jpg" data-title="Phòng lab · chạy đồ án" aria-label="Xem clip: Phòng lab · chạy đồ án">
+            <span class="clip-thumb-wrap"><img class="clip-thumb" src="assets/clips/clip00.jpg" alt="" width="400" height="300" loading="lazy" decoding="async"><span class="clip-badge" aria-hidden="true">▶ CLIP</span></span>
+            <span class="clip-cap">Phòng lab</span>
+          </button>
+          <button type="button" class="clip-card" data-full="assets/full/clip01.mp4" data-poster="assets/clips/clip01.jpg" data-title="Leo núi cùng đồng đội" aria-label="Xem clip: Leo núi cùng đồng đội">
+            <span class="clip-thumb-wrap"><img class="clip-thumb" src="assets/clips/clip01.jpg" alt="" width="400" height="300" loading="lazy" decoding="async"><span class="clip-badge" aria-hidden="true">▶ CLIP</span></span>
+            <span class="clip-cap">Leo núi</span>
+          </button>
+          <button type="button" class="clip-card" data-full="assets/full/clip02.mp4" data-poster="assets/clips/clip02.jpg" data-title="Chú chó hành lang trường" aria-label="Xem clip: Chú chó hành lang trường">
+            <span class="clip-thumb-wrap"><img class="clip-thumb" src="assets/clips/clip02.jpg" alt="" width="400" height="300" loading="lazy" decoding="async"><span class="clip-badge" aria-hidden="true">▶ CLIP</span></span>
+            <span class="clip-cap">Chú chó hành lang</span>
+          </button>
+          <button type="button" class="clip-card" data-full="assets/full/clip03.mp4" data-poster="assets/clips/clip03.jpg" data-title="Filter công chúa" aria-label="Xem clip: Filter công chúa">
+            <span class="clip-thumb-wrap"><img class="clip-thumb" src="assets/clips/clip03.jpg" alt="" width="400" height="300" loading="lazy" decoding="async"><span class="clip-badge" aria-hidden="true">▶ CLIP</span></span>
+            <span class="clip-cap">Filter công chúa</span>
+          </button>
+          <button type="button" class="clip-card" data-full="assets/full/clip04.mp4" data-poster="assets/clips/clip04.jpg" data-title="Cà phê tám chuyện" aria-label="Xem clip: Cà phê tám chuyện">
+            <span class="clip-thumb-wrap"><img class="clip-thumb" src="assets/clips/clip04.jpg" alt="" width="400" height="300" loading="lazy" decoding="async"><span class="clip-badge" aria-hidden="true">▶ CLIP</span></span>
+            <span class="clip-cap">Cà phê tám chuyện</span>
+          </button>
+          <button type="button" class="clip-card" data-full="assets/full/clip05.mp4" data-poster="assets/clips/clip05.jpg" data-title="Bạn ghé chơi" aria-label="Xem clip: Bạn ghé chơi">
+            <span class="clip-thumb-wrap"><img class="clip-thumb" src="assets/clips/clip05.jpg" alt="" width="400" height="300" loading="lazy" decoding="async"><span class="clip-badge" aria-hidden="true">▶ CLIP</span></span>
+            <span class="clip-cap">Bạn ghé chơi</span>
+          </button>
+          <button type="button" class="clip-card" data-full="assets/full/clip06.mp4" data-poster="assets/clips/clip06.jpg" data-title="Ba đứa mình" aria-label="Xem clip: Ba đứa mình">
+            <span class="clip-thumb-wrap"><img class="clip-thumb" src="assets/clips/clip06.jpg" alt="" width="400" height="300" loading="lazy" decoding="async"><span class="clip-badge" aria-hidden="true">▶ CLIP</span></span>
+            <span class="clip-cap">Ba đứa mình</span>
+          </button>
+          <button type="button" class="clip-card" data-full="assets/full/clip07.mp4" data-poster="assets/clips/clip07.jpg" data-title="Giờ thực hành" aria-label="Xem clip: Giờ thực hành">
+            <span class="clip-thumb-wrap"><img class="clip-thumb" src="assets/clips/clip07.jpg" alt="" width="400" height="300" loading="lazy" decoding="async"><span class="clip-badge" aria-hidden="true">▶ CLIP</span></span>
+            <span class="clip-cap">Giờ thực hành</span>
+          </button>
+          <button type="button" class="clip-card" data-full="assets/full/clip08.mp4" data-poster="assets/clips/clip08.jpg" data-title="Ván bài sinh tử" aria-label="Xem clip: Ván bài sinh tử">
+            <span class="clip-thumb-wrap"><img class="clip-thumb" src="assets/clips/clip08.jpg" alt="" width="400" height="300" loading="lazy" decoding="async"><span class="clip-badge" aria-hidden="true">▶ CLIP</span></span>
+            <span class="clip-cap">Ván bài sinh tử</span>
+          </button>
+          <button type="button" class="clip-card" data-full="assets/full/clip09.mp4" data-poster="assets/clips/clip09.jpg" data-title="Tự quay trong lớp" aria-label="Xem clip: Tự quay trong lớp">
+            <span class="clip-thumb-wrap"><img class="clip-thumb" src="assets/clips/clip09.jpg" alt="" width="400" height="300" loading="lazy" decoding="async"><span class="clip-badge" aria-hidden="true">▶ CLIP</span></span>
+            <span class="clip-cap">Tự quay trong lớp</span>
+          </button>
+          <button type="button" class="clip-card" data-full="assets/full/clip10.mp4" data-poster="assets/clips/clip10.jpg" data-title="Selfie cùng bạn" aria-label="Xem clip: Selfie cùng bạn">
+            <span class="clip-thumb-wrap"><img class="clip-thumb" src="assets/clips/clip10.jpg" alt="" width="400" height="300" loading="lazy" decoding="async"><span class="clip-badge" aria-hidden="true">▶ CLIP</span></span>
+            <span class="clip-cap">Selfie cùng bạn</span>
+          </button>
+          <button type="button" class="clip-card" data-full="assets/full/clip11.mp4" data-poster="assets/clips/clip11.jpg" data-title="Code đêm" aria-label="Xem clip: Code đêm">
+            <span class="clip-thumb-wrap"><img class="clip-thumb" src="assets/clips/clip11.jpg" alt="" width="400" height="300" loading="lazy" decoding="async"><span class="clip-badge" aria-hidden="true">▶ CLIP</span></span>
+            <span class="clip-cap">Code đêm</span>
+          </button>
+          <button type="button" class="clip-card" data-full="assets/full/clip12.mp4" data-poster="assets/clips/clip12.jpg" data-title="Trên bàn vẽ" aria-label="Xem clip: Trên bàn vẽ">
+            <span class="clip-thumb-wrap"><img class="clip-thumb" src="assets/clips/clip12.jpg" alt="" width="400" height="300" loading="lazy" decoding="async"><span class="clip-badge" aria-hidden="true">▶ CLIP</span></span>
+            <span class="clip-cap">Trên bàn vẽ</span>
+          </button>
+          <button type="button" class="clip-card" data-full="assets/full/clip13.mp4" data-poster="assets/clips/clip13.jpg" data-title="Họp lớp online" aria-label="Xem clip: Họp lớp online">
+            <span class="clip-thumb-wrap"><img class="clip-thumb" src="assets/clips/clip13.jpg" alt="" width="400" height="300" loading="lazy" decoding="async"><span class="clip-badge" aria-hidden="true">▶ CLIP</span></span>
+            <span class="clip-cap">Họp lớp online</span>
+          </button>
+          <button type="button" class="clip-card" data-full="assets/full/clip14.mp4" data-poster="assets/clips/clip14.jpg" data-title="Tay gõ code" aria-label="Xem clip: Tay gõ code">
+            <span class="clip-thumb-wrap"><img class="clip-thumb" src="assets/clips/clip14.jpg" alt="" width="400" height="300" loading="lazy" decoding="async"><span class="clip-badge" aria-hidden="true">▶ CLIP</span></span>
+            <span class="clip-cap">Tay gõ code</span>
+          </button>
+        </div>
+        <button type="button" class="btn red" id="bossGo">Gặp giám thị cuối →</button>
       </div>
     </div>
-    <div id="flyOverlay">
-      <div id="tlCount"><small>SỐ NGÀY ĐÃ HỌC</small><span id="tlNum">0</span></div>
-      <div id="tlBar"><i></i></div>
-      <button class="btn red" id="tlPlay">▶ Thả toàn bộ ảnh bay (9 giây)</button>
-    </div>
+    <p id="flyStatus" class="sr-only" role="status" aria-live="polite"></p>
   </section>
 
-  <!-- S5 : BOSS ĐỒ ÁN -->
-  <section class="screen" id="s5">
-    <div id="starWrap">
-      <canvas id="starCanvas" role="img" aria-label="Đấu trường: tân cử nhân đối mặt các thầy giáo"></canvas>
-      <div class="hud-side hud-left">
-        <div class="hud-name" style="color:#ffe9a3">TÂN CỬ NHÂN</div>
+  <!-- ============ BƯỚC 5 · ĐẤU TRƯỜNG TỐT NGHIỆP ============ -->
+  <section class="screen bleed" id="dau-truong" data-step="4" aria-labelledby="arenaTitle">
+    <div id="arenaStage">
+      <canvas id="starCanvas" role="img" aria-label="Sân đấu trường: tân cử nhân đối mặt ba giám thị hư cấu — Thầy Chữ Nghiêm, Cô Số Học và Sếp Deadline"></canvas>
+      <div class="hud-side hud-left" aria-hidden="true">
+        <div class="hud-name">TÂN CỬ NHÂN</div>
         <div class="segbar"><i></i><i></i><i></i></div>
         <div id="hearts">♥♥♥</div>
         <div id="comboTxt"></div>
       </div>
       <div class="hud-side hud-right">
-        <div id="bossName" class="hud-name">BOSS 1/3 · THẦY VŨ THANH HIỀN</div>
-        <div class="hp-shell"><div class="hp-fill" id="bossHpFill"></div></div>
-        <div id="hpTxt">40 HP</div>
+        <div id="bossName" class="hud-name">GIÁM THỊ 1/3 · THẦY CHỮ NGHIÊM</div>
+        <div class="hp-shell" id="bossHpShell" role="progressbar" aria-label="Máu giám thị" aria-valuemin="0" aria-valuemax="40" aria-valuenow="40"><div class="hp-fill" id="bossHpFill"></div></div>
+        <div id="hpTxt" aria-hidden="true">40 HP</div>
       </div>
-      <div id="bossSpeech"><div id="bossSpeechText"></div></div>
-      <button id="starStart">⚔ VÀO TRẬN</button>
-      <div id="battleBottom">
-        <div id="bossQuote">"Muốn qua ải của thầy thì phải trả lời đúng đấy!" — Trả lời đúng gây sát thương, sai 3 lần là thua.</div>
+      <div id="bossSpeech" aria-hidden="true"><div id="bossSpeechText"></div></div>
+      <div id="battleStatus" class="sr-only" role="status" aria-live="polite"></div>
+
+      <div id="arenaIntro">
+        <div class="arena-head">
+          <div class="kicker kicker-center">Hồ sơ số 04 · Đấu trường</div>
+          <h1 id="arenaTitle">Đấu trường<br>tốt nghiệp</h1>
+          <p class="arena-sub">Vượt qua 3 giám thị bằng 5 câu hỏi vui. Sai 3 lần là thua — hoặc bỏ qua để tới trang đăng ký.</p>
+        </div>
+        <div class="arena-actions">
+          <button type="button" class="btn red" id="starStart">⚔ Vào trận</button>
+          <button type="button" class="skip-link" id="skipGame">Không chơi — bỏ qua, tới trang đăng ký danh dự</button>
+        </div>
+      </div>
+
+      <div id="battleBottom" hidden>
+        <div id="bossQuote">“Muốn qua ải của thầy thì phải trả lời đúng đấy!” — Trả lời đúng gây sát thương, sai 3 lần là thua.</div>
         <div id="quizBox">
-          <div id="qTimer"><i id="qTimerFill"></i></div>
-          <div id="quizQ">Bấm VÀO TRẬN để bắt đầu — boss đang chờ!</div>
+          <div class="quiz-timer-row">
+            <div id="qTimer" role="progressbar" aria-label="Thời gian trả lời còn lại" aria-valuemin="0" aria-valuemax="20" aria-valuenow="20"><i id="qTimerFill"></i></div>
+            <span id="qNum" aria-hidden="true">20s</span>
+          </div>
+          <div id="quizQ">Bấm VÀO TRẬN để bắt đầu — 3 giám thị đang chờ!</div>
           <div id="quizOpts"></div>
         </div>
         <div id="bossResult" role="status" aria-live="polite"></div>
-        <button class="skip-link" id="skipGame">Không chơi — bỏ qua, tới trang đăng ký danh dự</button>
-        <button class="btn" id="bossNext" disabled>Đăng ký danh dự →</button>
+        <button type="button" class="skip-link" id="skipBattle">Bỏ qua trận đấu → tới đăng ký danh dự</button>
+        <button type="button" class="btn red" id="bossNext" disabled>Đăng ký danh dự →</button>
       </div>
     </div>
   </section>
 
-  <!-- S7 : ĐĂNG KÝ DANH DỰ (RSVP) -->
-  <section class="screen" id="s7">
-    <div style="text-align:center;margin-top:2px" aria-hidden="true"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="none" stroke="#B8912F" stroke-width="2"/><circle cx="32" cy="32" r="23" fill="none" stroke="#B8912F" stroke-width="1"/><path d="M32 20 L50 29 L32 38 L14 29 Z" fill="#181209"/><path d="M23 32.5 V41 C23 45 41 45 41 41 V32.5 L32 37 Z" fill="#181209"/><rect x="47" y="29" width="3" height="12" fill="#B8912F"/><circle cx="48.5" cy="43" r="3" fill="#B8912F"/></svg></div>
-    <div class="kicker" style="color:var(--red);justify-content:center">Hồ sơ số 05 · Đăng ký danh dự</div>
-    <h2 style="font-size:30px;margin:10px 0 6px">Cho tân cử nhân<br>biết bạn là ai</h2>
-    <p style="font-size:13.5px;opacity:.75;line-height:1.6">Điền vài thông tin để chủ nhân chào đón đúng người — tên của bạn sẽ được in lên visa dự lễ ở trang cuối.</p>
+  <!-- ============ BƯỚC 6 · ĐĂNG KÝ DANH DỰ (RSVP) ============ -->
+  <section class="screen" id="dang-ky" data-step="5" aria-labelledby="s5Title">
+    <div class="rsvp-emblem" aria-hidden="true">
+      <svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="32" r="23" fill="none" stroke="currentColor" stroke-width="1"/><path d="M32 20 L50 29 L32 38 L14 29 Z" fill="currentColor"/><path d="M23 32.5 V41 C23 45 41 45 41 41 V32.5 L32 37 Z" fill="currentColor"/><rect x="47" y="29" width="3" height="12" fill="currentColor"/><circle cx="48.5" cy="43" r="3" fill="currentColor"/></svg>
+    </div>
+    <div class="kicker kicker-center">Hồ sơ số 05 · Đăng ký danh dự</div>
+    <h1 id="s5Title">Cho tân cử nhân<br>biết bạn là ai</h1>
+    <p class="screen-lead">Điền vài thông tin để chủ nhân chào đón đúng người — tên của bạn sẽ được in lên visa dự lễ ở trang cuối.</p>
     <div class="form-card">
-    <form id="rsvpForm" novalidate>
-      <div class="group-title">Thông tin của bạn</div>
-      <div class="f-field" id="fName">
-        <label for="rsvpName">Họ và tên của bạn *</label>
-        <input id="rsvpName" type="text" autocomplete="name" placeholder="Ví dụ: Cô Lan, Anh Minh...">
-        <div class="f-err">Nhập tên để tân cử nhân biết bạn là ai nhé.</div>
-      </div>
-      <div class="f-field">
-        <label for="rsvpPhone">SĐT (tuỳ chọn)</label>
-        <input id="rsvpPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="0xxxxxxxxx">
-      </div>
-      <div class="f-field" id="fEmail">
-        <label for="rsvpEmail">Gmail (khuyến khích)</label>
-        <input id="rsvpEmail" type="email" autocomplete="email" inputmode="email" placeholder="ban@gmail.com">
-        <div class="f-err">Gmail nhập chưa đúng định dạng — xoá đi nếu không muốn để lại.</div>
-        <div class="f-hint">Chắc chắn đi thì nên để lại gmail để được nhắc lịch lễ trước ngày. Không bắt buộc.</div>
-      </div>
-      <div class="f-field" id="fRel">
-        <label for="rsvpRel">Bạn là ai?</label>
-        <select id="rsvpRel">
-          <option value="Gia đình">Gia đình</option>
-          <option value="Thầy cô">Thầy cô</option>
-          <option value="Bạn bè cùng lớp" selected>Bạn bè cùng lớp</option>
-          <option value="Bạn bè">Bạn bè</option>
-          <option value="Khác">Khác</option>
-        </select>
-      </div>
-      <div class="group-title">Xác nhận tham dự</div>
-      <div class="f-field" id="fAttend">
-        <label>Xác nhận tham dự *</label>
-        <div class="seg" role="radiogroup" aria-label="Xác nhận tham dự">
-          <label><input type="radio" name="rsvpAttend" value="Chắc chắn sẽ đến" checked><span class="pill">✓ Chắc chắn đến</span></label>
-          <label><input type="radio" name="rsvpAttend" value="Chưa chắc, sẽ báo lại"><span class="pill">Chưa chắc</span></label>
+      <form id="rsvpForm" novalidate>
+        <div class="hp-field" aria-hidden="true">
+          <label for="rsvpWebsite">Website (để trống)</label>
+          <input id="rsvpWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <div class="group-title">Thông tin của bạn</div>
+        <div class="f-field" id="fName">
+          <label for="rsvpName">Họ và tên của bạn *</label>
+          <input id="rsvpName" name="name" type="text" autocomplete="name" maxlength="80" required placeholder="Ví dụ: Cô Lan, Anh Minh..." aria-describedby="nameErr">
+          <div class="f-err" id="nameErr">Nhập tên để tân cử nhân biết bạn là ai nhé.</div>
+        </div>
+        <div class="f-field" id="fPhone">
+          <label for="rsvpPhone">SĐT (tuỳ chọn)</label>
+          <input id="rsvpPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="0xxxxxxxxx" aria-describedby="phoneErr">
+          <div class="f-err" id="phoneErr">SĐT trông chưa đúng (cần 9–15 số) — kiểm tra lại hoặc bỏ trống.</div>
+        </div>
+        <div class="f-field" id="fEmail">
+          <label for="rsvpEmail">Gmail (khuyến khích)</label>
+          <input id="rsvpEmail" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" placeholder="ban@gmail.com" aria-describedby="emailErr emailHint">
+          <div class="f-err" id="emailErr">Gmail nhập chưa đúng định dạng — sửa lại hoặc bỏ trống nếu không muốn để lại.</div>
+          <div class="f-hint" id="emailHint">Để lại Gmail để chủ nhân tiện liên hệ khi cần. Không bắt buộc.</div>
+        </div>
+        <div class="f-field" id="fRel">
+          <label for="rsvpRel">Bạn là ai?</label>
+          <select id="rsvpRel" name="rel">
+            <option value="Gia đình">Gia đình</option>
+            <option value="Thầy cô">Thầy cô</option>
+            <option value="Bạn bè cùng lớp" selected>Bạn bè cùng lớp</option>
+            <option value="Bạn bè">Bạn bè</option>
+            <option value="Khác">Khác</option>
+          </select>
+        </div>
+        <div class="group-title">Xác nhận tham dự</div>
+        <div class="f-field">
+          <div class="f-label" id="attendLabel">Xác nhận tham dự *</div>
+          <div class="seg" role="radiogroup" aria-labelledby="attendLabel">
+            <label><input type="radio" name="rsvpAttend" value="Chắc chắn sẽ đến" checked><span class="pill">✓ Chắc chắn đến</span></label>
+            <label><input type="radio" name="rsvpAttend" value="Chưa chắc, sẽ báo lại"><span class="pill">Chưa chắc</span></label>
+          </div>
+        </div>
+        <div class="f-field" id="fPlus">
+          <label for="rsvpPlus">Số người đi kèm</label>
+          <select id="rsvpPlus" name="plus">
+            <option value="0" selected>Đi một mình</option>
+            <option value="1">+ 1 người</option>
+            <option value="2">+ 2 người</option>
+            <option value="3">+ 3 người</option>
+          </select>
+        </div>
+        <div class="group-title">Lời nhắn gửi tân cử nhân</div>
+        <div class="f-field" id="fMsg">
+          <label for="rsvpMsg">Viết vài dòng cho tân cử nhân nhé (tuỳ chọn)</label>
+          <textarea id="rsvpMsg" name="msg" rows="4" maxlength="500" aria-describedby="msgCount" placeholder="Gửi tới tân cử nhân một lời chúc thật đẹp...&#10;Ví dụ: Chúc mừng Hoàng tốt nghiệp! Nhớ những ngày chạy đồ án cùng nhau lắm..."></textarea>
+          <div class="chips">
+            <button type="button" class="msg-chip" data-text="Chúc mừng tân cử nhân! Tự hào về bạn lắm.">Chúc mừng</button>
+            <button type="button" class="msg-chip" data-text="Cảm ơn vì những ngày tháng thanh xuân rực rỡ bên nhau.">Cảm ơn</button>
+            <button type="button" class="msg-chip" data-text="Hẹn gặp nhau ngày lễ nhé — nhớ chụp thật nhiều ảnh!">Hẹn ngày lễ</button>
+            <button type="button" class="msg-chip" data-text="Kỷ niệm nhớ nhất của mình là ">Kể kỷ niệm…</button>
+          </div>
+          <div id="msgCount">0/500 ký tự</div>
+        </div>
+        <p class="form-error" id="rsvpError" role="alert" hidden></p>
+        <button type="submit" class="btn red" id="rsvpSubmit">Xác nhận danh dự ✓</button>
+      </form>
+
+      <div id="rsvpSummary" role="region" aria-label="Phiếu đăng ký danh dự đã ghi" tabindex="-1" hidden>
+        <div class="summary-kicker">PHIẾU ĐĂNG KÝ DANH DỰ</div>
+        <div id="rsvpSummaryBody"></div>
+        <div class="stamp on rsvp-stamp" aria-hidden="true">Đã ghi danh</div>
+        <p class="summary-status" id="rsvpSummaryStatus"></p>
+        <div class="summary-actions">
+          <button type="button" class="btn ghost" id="rsvpEditBtn">✎ Sửa thông tin</button>
+          <button type="button" class="btn red" id="rsvpNext">Vào trang lễ →</button>
         </div>
       </div>
-      <div class="f-field">
-        <label for="rsvpPlus">Số người đi kèm</label>
-        <select id="rsvpPlus">
-          <option value="0" selected>Đi một mình</option>
-          <option value="1">+ 1 người</option>
-          <option value="2">+ 2 người</option>
-          <option value="3">+ 3 người</option>
-        </select>
+      <p class="mode-note" id="rsvpModeNote" hidden></p>
+      <p class="trust-note">Thông tin chỉ dùng để chủ nhân chuẩn bị đón bạn. Không chia sẻ cho người khác.</p>
+    </div>
+  </section>
+
+  <!-- ============ BƯỚC 7 · TRANG LỄ ============ -->
+  <section class="screen bleed" id="le" data-step="6" aria-labelledby="s6Title">
+    <canvas id="confetti" aria-hidden="true"></canvas>
+    <div class="le-inner">
+      <div class="kicker kicker-center">Hồ sơ số 06 · Lời mời dự lễ</div>
+      <div class="gate-line" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <h1 id="s6Title" class="le-title" tabindex="-1">Vuốt tung mũ lên trời!</h1>
+      <p id="capSub">Kéo mũ lên trời hoặc bấm nút bên dưới — lời mời dự lễ ở ngay phía dưới.</p>
+      <div id="capZone" aria-hidden="true">
+        <svg id="trail" viewBox="0 0 420 190" preserveAspectRatio="none"><path d="M210 178 C 150 120, 130 95, 205 62 C 270 34, 300 40, 292 18"/></svg>
+        <svg id="cap" viewBox="0 0 200 120">
+          <path d="M100 18 192 52 100 86 8 52Z" fill="#181209"/>
+          <path d="M52 66v26c0 14 21 25 48 25s48-11 48-25V66l-48 20Z" fill="#241d12"/>
+          <rect x="96" y="48" width="7" height="34" fill="#B8912F"/>
+          <circle cx="99" cy="88" r="8" fill="#FFD257"/>
+          <path d="M99 88c10 4 16 12 16 24" stroke="#FFD257" stroke-width="5" fill="none" stroke-linecap="round"/>
+        </svg>
       </div>
-      <div class="group-title">Lời nhắn gửi tân cử nhân</div>
-      <div class="f-field" id="fMsg">
-        <label for="rsvpMsg">Viết vài dòng cho tân cử nhân nhé (tuỳ chọn)</label>
-        <textarea id="rsvpMsg" rows="5" maxlength="500" placeholder="Gửi tới tân cử nhân một lời chúc thật đẹp...&#10;Ví dụ: Chúc mừng Hoàng tốt nghiệp! Nhớ những ngày chạy đồ án cùng nhau lắm..."></textarea>
-        <div class="chips">
-          <button type="button" class="msg-chip" data-text="Chúc mừng tân cử nhân! Tự hào về bạn lắm.">Chúc mừng</button>
-          <button type="button" class="msg-chip" data-text="Cảm ơn vì những ngày tháng thanh xuân rực rỡ bên nhau.">Cảm ơn</button>
-          <button type="button" class="msg-chip" data-text="Hẹn gặp nhau ngày lễ nhé — nhớ chụp thật nhiều ảnh!">Hẹn ngày lễ</button>
-          <button type="button" class="msg-chip" data-text="Kỷ niệm nhớ nhất của mình là ">Kể kỷ niệm…</button>
+      <div class="toss-row"><button type="button" class="btn red" id="tossBtn">🎓 Tung mũ!</button></div>
+      <p id="tossStatus" class="sr-only" role="status" aria-live="polite"></p>
+
+      <div class="visa">
+        <div class="visa-kicker">VISA DỰ LỄ · nhập cảnh hợp lệ</div>
+        <div class="visa-name">Cấp cho: <span id="guestName">Quý khách</span></div>
+        <div class="stamp on visa-stamp" aria-hidden="true">Đã duyệt</div>
+      </div>
+
+      <div class="count" id="countdown" role="timer" aria-label="Đếm ngược tới giờ lễ">
+        <div class="cell"><div class="n" data-u="d">--</div><div class="l">Ngày</div></div>
+        <div class="cell"><div class="n" data-u="h">--</div><div class="l">Giờ</div></div>
+        <div class="cell"><div class="n" data-u="m">--</div><div class="l">Phút</div></div>
+        <div class="cell"><div class="n" data-u="s">--</div><div class="l">Giây</div></div>
+      </div>
+      <p id="cdLabel">ĐẾM NGƯỢC TỚI GIỜ LỄ · T-MINUS</p>
+
+      <div class="info-cards">
+        <div class="icard">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+          <div><div class="t">Ngày hội tụ</div><div class="v" data-c="dateLabel">Thứ Sáu · 15 / 01 / 2027</div><div class="s" data-c="timeLabel">Lễ chính 07:30 · Chụp hình kỷ niệm 09:00</div></div>
         </div>
-        <div id="msgCount">0/500 ký tự</div>
+        <div class="icard">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
+          <div><div class="t">Giờ lành · Địa điểm</div><div class="v" data-c="venueName">HUTECH — Khu E</div><div class="s" data-c="venueAddress">Đại học Công nghệ TP.HCM (HUTECH) — Khu E</div></div>
+        </div>
       </div>
-      <div class="next-row">
-        <button class="btn red" type="button" id="rsvpSubmit">Xác nhận danh dự ✓</button>
+
+      <div class="map-card" id="mapCard">
+        <div class="map-head">
+          <div class="map-pin" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+          </div>
+          <div>
+            <div class="map-title">Đường tới HUTECH — Khu E</div>
+            <div class="map-sub">Bản đồ Google chỉ tải khi bạn bấm xem.</div>
+          </div>
+        </div>
+        <div class="map-actions">
+          <button type="button" class="btn alt" id="loadMapBtn">🗺 Xem bản đồ</button>
+          <a class="maplink" id="mapLink" href="https://www.google.com/maps/search/?api=1&amp;query=HUTECH%20Khu%20E" target="_blank" rel="noopener noreferrer">📍 Mở Google Maps ↗</a>
+        </div>
+        <div class="map-frame-wrap" id="mapFrameWrap" hidden></div>
       </div>
-    </form>
-    <p class="trust-note">Thông tin chỉ dùng để chủ nhân chào đón bạn và nhắc lịch lễ trước ngày. Không chia sẻ cho người khác.</p>
+
+      <p class="foot-note">Trân trọng kính mời <b>Quý thầy cô, gia đình và bạn bè</b><br>đến dự lễ tốt nghiệp cùng <b data-c="name">LÊ HOÀNG</b>.<br>Sự hiện diện của quý khách là niềm vinh hạnh lớn lao.</p>
+      <div class="nametag">HELLO, my name is <b data-c="shortName">Sin</b></div>
     </div>
-    <div id="rsvpSummary" role="status">
-      <div style="font-size:10px;font-weight:900;letter-spacing:.26em;opacity:.6">PHIẾU ĐĂNG KÝ DANH DỰ</div>
-      <div id="rsvpSummaryBody" style="font-weight:700;font-size:15px;line-height:1.65;margin-top:6px"></div>
-      <div class="stamp on" style="font-size:12px;padding:3px 9px">Đã ghi danh</div>
-    </div>
-    <button class="btn" id="rsvpNext" style="display:none;margin-top:16px">Vào trang lễ →</button>
   </section>
-
-  <!-- S6 : TRANG LỄ -->
-  <section class="screen" id="s6">
-    <canvas id="confetti"></canvas>
-    <div class="kicker" style="color:var(--red);justify-content:center">Trang cuối · Lời mời dự lễ</div>
-    <div class="gate-line" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-    <h2 style="text-align:center;font-size:clamp(27px,8vw,36px);margin-top:6px">Vuốt tung mũ lên trời!</h2>
-    <p id="capSub" style="text-align:center;font-size:13px;opacity:.7;margin-top:5px">Hoặc bấm nút bên dưới — mũ bay tới đâu, ngày lễ hiện ra tới đó.</p>
-    <div id="capZone">
-      <svg id="trail" viewBox="0 0 420 190" preserveAspectRatio="none"><path d="M210 178 C 150 120, 130 95, 205 62 C 270 34, 300 40, 292 18"/></svg>
-      <svg id="cap" viewBox="0 0 200 120" title="Mũ cử nhân">
-        <path d="M100 18 192 52 100 86 8 52Z" fill="#17130c"/>
-        <path d="M52 66v26c0 14 21 25 48 25s48-11 48-25V66l-48 20Z" fill="#241d12"/>
-        <rect x="96" y="48" width="7" height="34" fill="#c9a227"/>
-        <circle cx="99" cy="88" r="8" fill="#c9a227"/>
-        <path d="M99 88c10 4 16 12 16 24" stroke="#c9a227" stroke-width="5" fill="none" stroke-linecap="round"/>
-      </svg>
-    </div>
-    <div style="text-align:center"><button class="btn red" id="tossBtn" style="width:auto;padding:13px 26px">🎓 Tung mũ!</button></div>
-
-    <div class="visa">
-      <div style="font-size:10px;font-weight:900;letter-spacing:.26em;opacity:.6">VISA DỰ LỄ · nhập cảnh hợp lệ</div>
-      <div style="font-weight:900;font-size:17px;margin-top:5px">Cấp cho: <span id="guestName" style="color:var(--blue)">Quý khách</span></div>
-      <div class="stamp on" style="right:8px;top:6px;font-size:12px;padding:3px 9px">Đã duyệt</div>
-    </div>
-
-    <div class="count" id="countdown">
-      <div class="cell"><div class="n" data-u="d">--</div><div class="l">Ngày</div></div>
-      <div class="cell"><div class="n" data-u="h">--</div><div class="l">Giờ</div></div>
-      <div class="cell"><div class="n" data-u="m">--</div><div class="l">Phút</div></div>
-      <div class="cell"><div class="n" data-u="s">--</div><div class="l">Giây</div></div>
-    </div>
-    <p id="cdLabel" style="text-align:center;font-size:12px;font-weight:900;letter-spacing:.22em;margin-top:9px;opacity:.65">ĐẾM NGƯỢC TỚI GIỜ LỄ · T-MINUS</p>
-
-    <div class="info-cards">
-      <div class="icard">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#17130c" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
-        <div><div class="t">Ngày hội tụ</div><div class="v" data-c="dateLabel">—</div><div class="s" data-c="timeLabel">—</div></div>
-      </div>
-      <div class="icard">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#17130c" stroke-width="2"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
-        <div><div class="t">Giờ lành · Địa điểm</div><div class="v" data-c="venueName">—</div><div class="s" data-c="venueAddress">—</div></div>
-      </div>
-    </div>
-
-    <iframe id="mapFrame" title="Bản đồ địa điểm lễ tốt nghiệp" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-    <div style="text-align:center"><a class="maplink" id="mapLink" href="#" target="_blank" rel="noopener">📍 Chỉ đường đến lễ tốt nghiệp ↗</a></div>
-
-    <p class="foot-note">Trân trọng kính mời <b>Quý thầy cô, gia đình và bạn bè</b><br>đến dự lễ tốt nghiệp cùng <b data-c="name">—</b>.<br>Sự hiện diện của quý khách là niềm vinh hạnh lớn lao.</p>
-    <div class="nametag" style="margin-bottom:8px">HELLO, my name is<b data-c="shortName">—</b></div>
-  </section>
-
-  <!-- ADMIN : trang chủ nhân (mở bằng #admin, không có nút dẫn ra ngoài) -->
-  <section class="screen" id="adminScreen" aria-label="Trang quản lý đăng ký">
-    <div class="kicker" style="color:var(--red)">Chỉ chủ nhân thiệp</div>
-    <h2 style="font-size:27px;margin:10px 0 4px">Danh sách đăng ký</h2>
-    <p style="font-size:13px;opacity:.75;line-height:1.6">Các phiếu khách đã gửi trên trình duyệt này. Muốn xem phiếu từ máy khác, dán dữ liệu JSON vào ô nhập bên dưới.</p>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px">
-      <div style="background:var(--ink);color:var(--paper);border-radius:12px;padding:13px;text-align:center"><div id="admTotal" style="font-family:Oswald;font-size:28px;color:var(--gold);line-height:1">0</div><div style="font-size:9.5px;font-weight:900;letter-spacing:.16em;opacity:.75;margin-top:5px">TỔNG PHIẾU</div></div>
-      <div style="background:var(--ink);color:var(--paper);border-radius:12px;padding:13px;text-align:center"><div id="admYes" style="font-family:Oswald;font-size:28px;color:var(--gold);line-height:1">0</div><div style="font-size:9.5px;font-weight:900;letter-spacing:.16em;opacity:.75;margin-top:5px">CHẮC CHẮN ĐẾN</div></div>
-      <div style="background:var(--ink);color:var(--paper);border-radius:12px;padding:13px;text-align:center"><div id="admPeople" style="font-family:Oswald;font-size:28px;color:var(--gold);line-height:1">0</div><div style="font-size:9.5px;font-weight:900;letter-spacing:.16em;opacity:.75;margin-top:5px">TỔNG NGƯỜI</div></div>
-      <div style="background:var(--ink);color:var(--paper);border-radius:12px;padding:13px;text-align:center"><div id="admMaybe" style="font-family:Oswald;font-size:28px;color:var(--gold);line-height:1">0</div><div style="font-size:9.5px;font-weight:900;letter-spacing:.16em;opacity:.75;margin-top:5px">CHƯA CHẮC</div></div>
-    </div>
-    <div id="admList" style="margin-top:16px"></div>
-    <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:16px">
-      <button class="btn alt" id="admCsv" style="width:auto;padding:12px 16px;font-size:14px">⤓ Xuất CSV</button>
-      <button class="btn alt" id="admJson" style="width:auto;padding:12px 16px;font-size:14px">⤓ Xuất JSON</button>
-      <button class="btn red" id="admClear" style="width:auto;padding:12px 16px;font-size:14px">Xoá toàn bộ</button>
-    </div>
-    <div class="f-field">
-      <label for="admImport">Nhập dữ liệu từ máy khác (dán JSON)</label>
-      <textarea id="admImport" rows="3" placeholder='[{"name":"...","rel":"...","attend":"Chắc chắn sẽ đến","plus":"0"}]'></textarea>
-      <div class="f-err" id="admImportErr">Đoạn đã dán chưa phải JSON hợp lệ.</div>
-    </div>
-    <button class="btn alt" id="admImportBtn" style="margin-top:12px">Nhập &amp; gộp</button>
-    <p id="admMsg" style="font-size:13px;font-weight:700;margin-top:9px;min-height:18px" role="status"></p>
-    <button class="skip-link" id="admBack" style="margin-top:6px">← Về thiệp mời</button>
-  </section>
-
-  <audio id="voicePlayer" preload="auto"></audio>
-  <div id="clipModal" hidden role="dialog" aria-modal="true" aria-label="Xem clip kỷ niệm">
-    <div class="cm-backdrop" id="cmBackdrop"></div>
-    <figure class="cm-box">
-      <video id="cmVideo" controls playsinline></video>
-      <figcaption id="cmTitle"></figcaption>
-      <button id="cmClose">✕ Đóng</button>
-    </figure>
-  </div>
 </main>
 
-<script>
-/* ============================================================
-   CONFIG — SỬA MỌI THÔNG TIN QUAN TRỌNG TẠI ĐÂY
-   ============================================================ */
-const CONFIG = {
-  name:        "LÊ HOÀNG",
-  shortName:   "Sin",
-  mssv:        "",
-  school:      "HUTECH — Khu E",
-  course:      "Khóa 2022",
-  ceremonyISO: "2027-01-15T07:30:00+07:00",   // giờ bắt đầu lễ chính
-  dateLabel:   "Thứ Sáu · 15 / 01 / 2027",
-  timeLabel:   "Lễ chính 07:30 · Chụp hình kỷ niệm 09:00",
-  venueName:   "HUTECH — Khu E",
-  venueAddress:"Đại học Công nghệ TP.HCM (HUTECH) — Khu E",
-  mapsQuery:   "HUTECH Khu E"
-};
-const $ = s => document.querySelector(s);
-const $$ = s => [...document.querySelectorAll(s)];
+<div id="clipModal" hidden role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+  <div class="cm-backdrop" id="cmBackdrop" aria-hidden="true"></div>
+  <figure class="cm-box" id="cmBox">
+    <video id="cmVideo" controls playsinline preload="none" tabindex="0"></video>
+    <figcaption><span class="cm-kicker">Clip kỷ niệm</span><span id="cmTitle"></span></figcaption>
+    <button type="button" id="cmClose">✕ Đóng</button>
+  </figure>
+</div>
 
-/* nạp CONFIG vào trang */
-$$("[data-c]").forEach(el => { const k = el.dataset.c; if (CONFIG[k]) el.textContent = CONFIG[k]; });
-$("#glitchName").dataset.text = CONFIG.name;
-$("#glitchName").textContent = CONFIG.name;
-const guest = new URLSearchParams(location.search).get("khach") || new URLSearchParams(location.search).get("guest");
-if (guest) $("#guestName").textContent = guest;
-$("#mapLink").href  = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(CONFIG.mapsQuery);
-
-/* ---------- chuyển trang / progress / quay lại ---------- */
-const screens = $$(".screen"), bars = $$("#progress i");
-let currentStep = 0, maxStep = 0, mapLoaded = false;
-const MAP_SRC = "https://www.google.com/maps?q=" + encodeURIComponent(CONFIG.mapsQuery) + "&output=embed";
-function loadMapOnce(){ if (mapLoaded) return; mapLoaded = true; $("#mapFrame").src = MAP_SRC; }
-const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const WIPE_LABELS = ["", "MỞ HỒ SƠ", "VALI KỶ NIỆM", "MÁY THỜI GIAN", "BOSS CUỐI", "ĐĂNG KÝ DANH DỰ", "CỔNG LỄ MỞ", "KỶ NIỆM SỐNG"];
-let wipeBusy = false;
-function go(n){ // n: 0..5 — tiến tới thì chuyển cảnh cửa trập, quay lại thì chuyển ngay
-  if (wipeBusy) return;
-  if (n > currentStep && !REDUCED){
-    wipeBusy = true;
-    $("#wipeTxt").textContent = WIPE_LABELS[n] || "ĐANG MỞ…";
-    const w = $("#wipe"); w.classList.add("show");
-    setTimeout(()=>{ switchScreen(n); setTimeout(()=>{ w.classList.remove("show"); wipeBusy = false; }, 120); }, 460);
-    return;
-  }
-  switchScreen(n);
-}
-function switchScreen(n){
-  currentStep = n; maxStep = Math.max(maxStep, n);
-  const vid = $("#flyVideo");
-  if (n !== 3 && vid && !vid.paused && !vid.ended){
-    vid.pause();
-    const b = $("#tlPlay");
-    if (b && !window.__flyDone){ b.disabled = false; b.textContent = "▶ Bay tiếp (9 giây)"; }
-  }
-  try{ if (window.__stopBossGame && n !== 4) window.__stopBossGame(); }catch(_){}
-  $("#story").classList.toggle("wide-full", n === 3 || n === 4 || n === 7);
-  document.querySelectorAll(".clip-card video").forEach(v=>{ if (n === 7) v.play().catch(()=>{}); else v.pause(); });
-  document.querySelectorAll(".fly-clip video").forEach(v=>{ if (n === 3) v.play().catch(()=>{}); else v.pause(); });
-  if (n !== 3) document.querySelectorAll(".fin-card video").forEach(v=>v.pause());
-  if (n === 3){
-    const v = $("#flyVideo");
-    if (v){ if (v.ended){ try{ v.currentTime = 0; }catch(_){} } v.play().catch(()=>{}); }
-  }
-  if (n !== 4) exitBattleFull();
-  screens.forEach((s,i)=>s.classList.toggle("active", i===n));
-  bars.forEach((b,i)=>{ b.className = i<n ? "done" : (i===n ? "now" : ""); });
-  $("#backBtn").style.display = n > 0 ? "block" : "none";
-  $("#story").scrollTop = 0; screens[n].scrollTop = 0;
-  const h = screens[n].querySelector("h1,h2");
-  if (h){ h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); }
-  if (n===6){ loadMapOnce(); gateEntry(); }
-}
-$("#backBtn").addEventListener("click", ()=>{ if (currentStep > 0) go(currentStep - 1); });
-bars.forEach((b,i)=>b.addEventListener("click", ()=>{ if (i <= maxStep) go(i); }));
-$("#quickBtn").addEventListener("click", ()=>go(6));
-
-/* ---------- âm thanh tổng hợp (không cần file nhạc) ---------- */
-let audioCtx = null, soundOn = true;
-function ac(){
-  if (!audioCtx){ try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return null; } }
-  if (audioCtx.state === "suspended") audioCtx.resume();
-  return audioCtx;
-}
-document.addEventListener("pointerdown", ()=>{ ac(); });
-function tone(fa, fb, dur, type, gain, delay){
-  if (!soundOn) return; const c = ac(); if (!c) return;
-  const t = c.currentTime + (delay || 0);
-  const o = c.createOscillator(), g = c.createGain();
-  o.type = type || "sine";
-  o.frequency.setValueAtTime(fa, t);
-  o.frequency.exponentialRampToValueAtTime(Math.max(fb, 1), t + dur);
-  g.gain.setValueAtTime(gain || .12, t);
-  g.gain.exponentialRampToValueAtTime(.001, t + dur);
-  o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .02);
-}
-function noiseBurst(dur, gain, freq, delay){
-  if (!soundOn) return; const c = ac(); if (!c) return;
-  const t = c.currentTime + (delay || 0);
-  const len = Math.floor(c.sampleRate * dur);
-  const buf = c.createBuffer(1, len, c.sampleRate);
-  const d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
-  const src = c.createBufferSource(); src.buffer = buf;
-  const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = freq || 900;
-  const g = c.createGain(); g.gain.setValueAtTime(gain || .15, t);
-  g.gain.exponentialRampToValueAtTime(.001, t + dur);
-  src.connect(f).connect(g).connect(c.destination); src.start(t);
-}
-const sfxStamp = ()=>{ tone(110, 38, .22, "sine", .35); noiseBurst(.12, .12, 500); };
-const sfxScan  = ()=>{ tone(420, 1250, .4, "sine", .07); };
-const sfxPop   = ()=>{ noiseBurst(.25, .22, 1400); tone(220, 55, .3, "square", .1); };
-const sfxFanfare = ()=>{ [523,659,784,1047].forEach((f,i)=>tone(f, f, .3, "triangle", .13, i*.09)); noiseBurst(.35, .05, 3200, .08); };
-$("#soundBtn").addEventListener("click", ()=>{
-  soundOn = !soundOn;
-  $("#soundBtn").textContent = soundOn ? "ÂM: BẬT" : "ÂM: TẮT";
-  if (soundOn) sfxScan();
-});
-
-/* ---------- bụi vàng bay khắp trang ---------- */
-const ambC = $("#ambient"), ambX = ambC.getContext("2d");
-let ambParts = [];
-function sizeAmbient(){
-  const r = $("#story").getBoundingClientRect();
-  ambC.width = r.width; ambC.height = r.height;
-  ambParts = Array.from({length: 42}, ()=>({
-    x: Math.random()*ambC.width, y: Math.random()*ambC.height,
-    r: .8 + Math.random()*2, s: .18 + Math.random()*.4,
-    ph: Math.random()*6.28, a: .25 + Math.random()*.55
-  }));
-}
-sizeAmbient(); addEventListener("resize", sizeAmbient);
-if (!REDUCED){
-  (function ambLoop(ts){
-    ambX.clearRect(0, 0, ambC.width, ambC.height);
-    for (const p of ambParts){
-      p.y -= p.s; p.x += Math.sin(ts/900 + p.ph) * .3;
-      if (p.y < -4){ p.y = ambC.height + 4; p.x = Math.random()*ambC.width; }
-      const tw = .55 + .45 * Math.sin(ts/480 + p.ph*3);
-      ambX.globalAlpha = Math.max(p.a * tw, .04);
-      ambX.fillStyle = "#c9a227";
-      ambX.beginPath(); ambX.arc(p.x, p.y, p.r, 0, 6.29); ambX.fill();
-    }
-    ambX.globalAlpha = 1;
-    requestAnimationFrame(ambLoop);
-  })(0);
-}
-
-/* ---------- thẻ hồ sơ nghiêng 3D theo con trỏ ---------- */
-const dCard = $("#dossierCard");
-dCard.addEventListener("pointermove", e=>{
-  if (e.pointerType === "touch") return;
-  const r = dCard.getBoundingClientRect();
-  const px = (e.clientX - r.left)/r.width - .5, py = (e.clientY - r.top)/r.height - .5;
-  dCard.style.transition = "transform .12s ease-out";
-  dCard.style.transform = `perspective(900px) rotateX(${(-py*9).toFixed(2)}deg) rotateY(${(px*11).toFixed(2)}deg)`;
-});
-dCard.addEventListener("pointerleave", ()=>{ dCard.style.transition = "transform .45s ease-out"; dCard.style.transform = ""; });
-
-/* ---------- S1: quét vân tay (chạm NHANH hay giữ lâu đều quét được) ---------- */
-const fingerBtn = $("#fingerBtn"), fingerWrap = $("#fingerWrap"), ring = $("#fingerRing");
-let holdStart = null, holdRAF = null, unlocked = false, finishing = false, curP = 0;
-const HOLD_MS = 1200;
-function setScanP(p){ curP = p; ring.style.setProperty("--p", p); $("#fingerHint").textContent = "ĐANG QUÉT… " + Math.round(p*100) + "%"; }
-function holdTick(){
-  if (!holdStart) return;
-  const p = Math.min((performance.now()-holdStart)/HOLD_MS, 1);
-  setScanP(p);
-  if (p >= 1){ finishScan(); return; }
-  holdRAF = requestAnimationFrame(holdTick);
-}
-function finishScan(){
-  if (unlocked || finishing) return; finishing = true;
-  holdStart = null; cancelAnimationFrame(holdRAF);
-  fingerWrap.classList.add("scanning");
-  const t0 = performance.now(), p0 = curP;
-  (function anim(){
-    const k = Math.min((performance.now()-t0)/300, 1);
-    setScanP(p0 + (1-p0)*k);
-    if (k < 1) requestAnimationFrame(anim); else unlock();
-  })();
-}
-function holdBegin(e){
-  if (unlocked || finishing || holdStart) return;
-  e.preventDefault();
-  try{ fingerBtn.setPointerCapture(e.pointerId); }catch(_){}
-  holdStart = performance.now(); fingerWrap.classList.add("scanning"); holdTick();
-}
-function holdUp(){ finishScan(); } /* buông tay (kể cả chỉ chạm nhanh) -> máy tự quét nốt */
-function holdCancel(e){
-  if (!holdStart) return;
-  if (performance.now() - holdStart > 200) finishScan();
-  else { holdStart = null; cancelAnimationFrame(holdRAF); setScanP(0); fingerWrap.classList.remove("scanning"); $("#fingerHint").textContent = "CHẠM HOẶC GIỮ ĐỂ QUÉT"; }
-}
-function unlock(){
-  unlocked = true; cancelAnimationFrame(holdRAF); sfxScan();
-  setScanP(1);
-  $("#fingerHint").textContent = "✓ ĐÃ MỞ KHÓA SINH TRẮC HỌC";
-  fingerBtn.style.borderColor = "#5dff8a"; fingerBtn.style.color = "#5dff8a";
-  setTimeout(()=>go(1), 650);
-}
-fingerBtn.addEventListener("pointerdown", holdBegin);
-fingerWrap.addEventListener("pointerdown", holdBegin);
-fingerBtn.addEventListener("pointerup", holdUp);
-fingerWrap.addEventListener("pointerup", holdUp);
-fingerBtn.addEventListener("pointercancel", holdCancel);
-fingerBtn.addEventListener("click", ()=>{ finishScan(); }); /* phím Enter/Space và bấm chuột đều qua đây */
-
-/* ---------- S2: hồ sơ ---------- */
-function openBar(b){ b.classList.add("open"); $("#glitchName").classList.add("reveal"); }
-$$("[data-bar]").forEach(b=>{
-  b.addEventListener("click", ()=>openBar(b));
-  b.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openBar(b); } });
-});
-$("#verifyBtn").addEventListener("click", ()=>{
-  const card = $("#dossierCard");
-  sfxStamp();
-  $("#stampVerify").classList.add("on");
-  card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
-  $("#verifyBtn").disabled = true; $("#verifyBtn").textContent = "✓ Đã xác thực — chuyển hồ sơ…";
-  setTimeout(()=>go(2), 800);
-});
-
-/* ---------- S3: vali ---------- */
-const suitcase = $("#suitcase"), handle = $("#zipHandle");
-let drag = null, caseDone = false;
-function setOpen(p){
-  p = Math.max(0, Math.min(1, p));
-  document.querySelector(".case-zone").style.setProperty("--open", p);
-  handle.style.left = (8 + p*196) + "px";
-  if (p > .25) $("#caseHint").textContent = "Kéo tiếp… vali sắp mở!";
-  if (p >= .95 && !caseDone){ caseDone = true; openCase(); }
-}
-function openCase(){
-  sfxStamp();
-  suitcase.classList.add("opened");
-  suitcase.style.transition = "none";
-  $("#stampBich").classList.add("on");
-  $("#caseHint").textContent = "🎉 BỊCH! Kỷ niệm bay ra đầy vali!";
-  $("#caseNext").disabled = false;
-  handle.style.left = "204px";
-}
-let dragMoved = false;
-function autoOpenCase(){
-  if (caseDone) return;
-  const from = parseFloat(document.querySelector(".case-zone").style.getPropertyValue("--open"))||0;
-  const t0 = performance.now();
-  (function anim(){ const k=Math.min((performance.now()-t0)/700,1); setOpen(from+(1-from)*k); if(k<1&&!caseDone) requestAnimationFrame(anim); })();
-}
-handle.addEventListener("pointerdown", e=>{ drag = {x:e.clientX, p:parseFloat(document.querySelector(".case-zone").style.getPropertyValue("--open"))||0}; dragMoved = false; try{ handle.setPointerCapture(e.pointerId); }catch(_){} e.preventDefault(); });
-handle.addEventListener("pointermove", e=>{ if(!drag) return; if (Math.abs(e.clientX-drag.x) > 12) dragMoved = true; setOpen(drag.p + (e.clientX-drag.x)/210); });
-handle.addEventListener("pointerup", ()=>{ drag=null; /* giữ nguyên độ mở dở dang, không tự đóng lại */ });
-handle.addEventListener("click", ()=>{ if (dragMoved){ dragMoved = false; return; } autoOpenCase(); });
-handle.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); autoOpenCase(); } });
-$("#caseNext").addEventListener("click", ()=>go(3));
-
-/* ---------- S4: video ảnh bay 10 giây (đáp xong đúng lúc video hết) ---------- */
-const flyVideo = $("#flyVideo"), tlNum = $("#tlNum"), tlBarFill = $("#tlBar i");
-if (window.innerWidth >= window.innerHeight) flyVideo.poster = "assets/bay-poster-wide.jpg?v=20261222l";
-let flyDone = false;
-flyVideo.addEventListener("timeupdate", ()=>{
-  if (flyDone) return;
-  const dur = flyVideo.duration || 10, p = Math.min(flyVideo.currentTime / dur, 1);
-  tlNum.textContent = Math.floor(1460 * p).toLocaleString("vi-VN");
-  tlBarFill.style.width = (p * 100) + "%";
-  if (!flyDone && flyVideo.duration && flyVideo.currentTime >= flyVideo.duration - .35) finishFly();
-});
-flyVideo.addEventListener("playing", ()=>{
-  $("#s4").classList.remove("finale-on");
-  $("#finaleClips").classList.remove("show");
-  document.querySelectorAll(".fin-card video").forEach(v=>v.pause());
-  $("#flyOverlay").classList.add("playing");
-  if (!flyDone){ const b = $("#tlPlay"); b.disabled = true; b.textContent = "⏳ Ảnh đang bay chậm…"; }
-});
-flyVideo.addEventListener("pause", ()=>{
-  $("#flyOverlay").classList.remove("playing");
-  if (!flyDone && !flyVideo.ended){
-    const b = $("#tlPlay"); b.disabled = false;
-    b.textContent = flyVideo.currentTime > .2 ? "▶ Bay tiếp (9 giây)" : "▶ Thả toàn bộ ảnh bay (9 giây)";
-  }
-});
-function finishFly(){
-  if (flyDone) return;
-  $("#flyOverlay").classList.remove("playing");
-  flyDone = true;
-  try{ flyVideo.pause(); }catch(_){}
-  $("#s4").classList.add("finale-on");
-  $("#finaleClips").classList.add("show");
-  document.querySelectorAll(".fin-card video").forEach(v=>v.play().catch(()=>{}));
-  tlNum.textContent = (1460).toLocaleString("vi-VN"); tlBarFill.style.width = "100%";
-  const btn = $("#tlPlay"); btn.disabled = false;
-  btn.textContent = "✓ Bay xong 4 năm — gặp boss cuối →";
-}
-flyVideo.addEventListener("ended", finishFly);
-$("#tlPlay").addEventListener("click", ()=>{
-  if (flyDone) return go(4);
-  const btn = $("#tlPlay"); btn.disabled = true; btn.textContent = "⏳ Ảnh đang bay chậm…";
-  flyVideo.play().catch(()=>{ btn.disabled = false; btn.textContent = "▶ Thử thả ảnh bay lại"; });
-});
-
-/* ---------- S4: khung clip nổi — chạm để xem to ---------- */
-const clipModal = $("#clipModal"), cmVideo = $("#cmVideo");
-function closeClipModal(){
-  cmVideo.pause(); cmVideo.removeAttribute("src"); cmVideo.load();
-  clipModal.hidden = true;
-}
-document.querySelectorAll(".fly-clip").forEach(btn=>{
-  btn.addEventListener("click", ()=>{
-    cmVideo.src = btn.dataset.full;
-    cmVideo.poster = btn.querySelector("video").poster;
-    $("#cmTitle").textContent = btn.dataset.title;
-    clipModal.hidden = false;
-    cmVideo.play().catch(()=>{});
-  });
-});
-document.querySelectorAll(".fin-card").forEach(btn=>{
-  btn.addEventListener("click", ()=>{
-    cmVideo.src = btn.dataset.full;
-    cmVideo.poster = btn.querySelector("video").poster;
-    $("#cmTitle").textContent = btn.dataset.title;
-    clipModal.hidden = false;
-    cmVideo.play().catch(()=>{});
-  });
-});
-$("#cmClose").addEventListener("click", closeClipModal);
-$("#cmBackdrop").addEventListener("click", closeClipModal);
-document.addEventListener("keydown", e=>{ if (e.key === "Escape" && !clipModal.hidden) closeClipModal(); });
-
-/* ---------- S5: GAME đánh boss trả lời câu hỏi ---------- */
-const bCv = $("#starCanvas"), btx = bCv.getContext("2d");
-const QUESTIONS = [
-  { q: "Chuyến dã ngoại trong vali kỷ niệm: cả nhóm đã đi đâu?", move:"ĐÁ LĂN NÚI", opts: [ {t:"Đi biển tắm nắng", ok:false}, {t:"Leo núi ngắm cảnh", ok:true}, {t:"Về quê thăm họ hàng", ok:false} ] },
-  { q: "Ngành học của nhân vật là gì?", move:"CODE BÃO", opts: [ {t:"Kiến trúc", ok:false}, {t:"Ngôn ngữ Anh", ok:false}, {t:"Công nghệ thông tin", ok:true} ] },
-  { q: "Đồ án trên màn hình laptop của nhân vật là về...?", move:"QUÉT MẶT", opts: [ {t:"Nhận diện khuôn mặt", ok:true}, {t:"Chấm công vân tay", ok:false}, {t:"Dịch ngôn ngữ tự động", ok:false} ] },
-  { q: "Môn thể thao nhân vật chơi trong ảnh vali kỷ niệm?", move:"NÉM BÓNG 3 ĐIỂM", opts: [ {t:"Bóng đá", ok:false}, {t:"Cầu lông", ok:false}, {t:"Bóng rổ", ok:true} ] },
-  { q: "Món đồ gắn liền với nhân vật trong mọi bức ảnh là gì?", move:"TIA LAZE KÍNH CẬN", opts: [ {t:"Mũ lưỡi trai", ok:false}, {t:"Tai nghe chụp tai", ok:false}, {t:"Cặp kính cận", ok:true} ] }
-];
-let BW = 0, BH = 0, bStars = [];
-let battling = false, won = false, attacking = false, attackAnim = null, introAnim = null;
-let talkingUntil = 0, talkTimer = null;
-try{ if (window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = ()=>speechSynthesis.getVoices(); } }catch(_){}
-let bossHP = 40, hearts = 3, qIdx = 0, combo = 0, qTimeLeft = 15, lastBattleTs = 0;
-const enragedShown = new Set();
-let bossShake = 0, playerShake = 0, bossFlash = 0, playerFlash = 0, bossDeadAt = 0;
-let stage = 0, bossMax = 40, bossEnterAt = 0;
-let bSparks = [], bFloats = [];
-let rings = [];
-function fitBattle(){
-  const r = bCv.getBoundingClientRect();
-  if (!r.width || (BW === r.width && BH === r.height)) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  BW = r.width; BH = r.height;
-  bCv.width = BW * dpr; bCv.height = BH * dpr;
-  btx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  bStars = Array.from({length: 44}, ()=>({x: Math.random()*BW, y: Math.random()*BH, r: .7 + Math.random()*1.5, ph: Math.random()*6.28}));
-}
-function spawnRing(x, y){ rings.push({x, y, t0: performance.now()}); }
-function burstAt(x, y, n, color){
-  for (let i = 0; i < n; i++){
-    const a = Math.random() * 6.28, sp = 50 + Math.random() * 170;
-    bSparks.push({x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 50, life: 1, sz: 2 + Math.random()*3.2, c: color || "#f2b63d"});
-  }
-}
-function drawPlayer(x, y, t, lunge){
-  const bob = Math.sin(t * 2.2) * 3;
-  btx.save(); btx.translate(x + lunge, y + bob);
-  /* bóng đổ */
-  btx.fillStyle = "rgba(0,0,0,.4)"; btx.beginPath(); btx.ellipse(0, 6, 30, 7, 0, 0, 6.29); btx.fill();
-  /* áo choàng cử nhân */
-  const gown = btx.createLinearGradient(0, -56, 0, 0);
-  gown.addColorStop(0, "#26315e"); gown.addColorStop(1, "#141a33");
-  btx.fillStyle = gown; btx.strokeStyle = "#c9a227"; btx.lineWidth = 1.6;
-  btx.beginPath();
-  btx.moveTo(-13, -54); btx.lineTo(13, -54); btx.lineTo(26, 2); btx.lineTo(-26, 2); btx.closePath();
-  btx.fill(); btx.stroke();
-  btx.beginPath(); btx.moveTo(-7, -54); btx.lineTo(7, -54); btx.lineTo(3, -30); btx.lineTo(-3, -30); btx.closePath();
-  btx.fillStyle = "#fffdf4"; btx.fill();
-  /* đầu + tóc + kính */
-  btx.beginPath(); btx.arc(0, -66, 15, 0, 6.29); btx.fillStyle = "#f2c79b"; btx.fill();
-  btx.beginPath(); btx.arc(0, -70, 15, Math.PI * 1.05, Math.PI * 1.95); btx.lineTo(15, -66); btx.arc(0, -68, 15, 0, Math.PI, true); btx.fillStyle = "#17130c"; btx.fill();
-  btx.strokeStyle = "#17130c"; btx.lineWidth = 1.8;
-  btx.beginPath(); btx.arc(-6, -66, 5.2, 0, 6.29); btx.stroke();
-  btx.beginPath(); btx.arc(6, -66, 5.2, 0, 6.29); btx.stroke();
-  btx.beginPath(); btx.moveTo(-1, -66); btx.lineTo(1, -66); btx.stroke();
-  if (attacking && attackAnim && attackAnim.from === "player"){
-    btx.strokeStyle = "rgba(255,255,255,.9)"; btx.lineWidth = 2;
-    btx.beginPath(); btx.moveTo(-10, -71); btx.lineTo(-3, -61); btx.moveTo(4, -71); btx.lineTo(11, -61); btx.stroke();
-  }
-  /* mũ cử nhân */
-  btx.save(); btx.rotate(-.1);
-  btx.beginPath(); btx.moveTo(0, -98); btx.lineTo(30, -86); btx.lineTo(0, -74); btx.lineTo(-30, -86); btx.closePath();
-  btx.fillStyle = "#17130c"; btx.fill(); btx.strokeStyle = "#c9a227"; btx.lineWidth = 1.6; btx.stroke();
-  btx.strokeStyle = "#f2b63d"; btx.lineWidth = 2.6; btx.beginPath();
-  const tx = 15 + Math.sin(t * 6) * 4;
-  btx.moveTo(4, -86); btx.quadraticCurveTo(16, -78, tx, -64); btx.stroke();
-  btx.fillStyle = "#f2b63d"; btx.beginPath(); btx.arc(tx, -62, 3.6, 0, 6.29); btx.fill();
-  btx.restore();
-  /* bằng cuộn trên tay */
-  const raise = Math.max(
-    attacking && attackAnim && attackAnim.from === "player" ? Math.sin(Math.min((performance.now() - attackAnim.t0) / 600, 1) * Math.PI) : 0,
-    introAnim && introAnim.kind === "fail" ? Math.sin(Math.min((performance.now() - introAnim.t0) / 1100, 1) * Math.PI) : 0
-  );
-  btx.save(); btx.translate(24, -40 - raise * 16); btx.rotate(-.5 - raise * .8);
-  btx.fillStyle = "#fffdf4"; btx.fillRect(-4, -16, 9, 32);
-  btx.strokeStyle = "#c9a227"; btx.lineWidth = 1.4; btx.strokeRect(-4, -16, 9, 32);
-  btx.fillStyle = "#e94f3d"; btx.fillRect(-4, 6, 9, 5);
-  btx.restore();
-  btx.restore();
-}
-const BOSSES = [
-  { name: "THẦY VŨ THANH HIỀN", short: "THẦY HIỀN", max: 40,
-    quote: "\"Muốn qua ải của thầy thì phải trả lời đúng đấy!\" — Trả lời đúng gây sát thương, sai 3 lần là thua.",
-    special: { kind: "rule", name: "LUẬT LÀ LUẬT", line: "Luật là luật!" }, enrage: "Luật là luật — lần này trừ điểm thật!" },
-  { name: "THẦY PHAN ĐỨC TRÍ", short: "THẦY TRÍ", max: 40,
-    quote: "\"Trang trọng đấy... nhưng đề của thầy hôm nay khó hơn đấy em.\" — Cố lên, sắp tới boss cuối rồi!",
-    special: { kind: "choice", name: "LỰA CHỌN CỦA BẠN", line: "Đó là sự lựa chọn của các bạn..." }, enrage: "Đó là sự lựa chọn của các bạn... lần này!" },
-  { name: "THẦY WOLF", short: "THẦY WOLF", max: 20,
-    quote: "\"Sói già rừng thông đây. Ải cuối cùng — qua được thì cổng lễ mở!\"",
-    special: { kind: "fail", name: "RỚT MÔN", line: "Rớt môn!" }, enrage: "Gừ... rớt môn thật đấy!" }
-];
-function rrPath(x, y, w, h, r){
-  btx.beginPath(); btx.roundRect(x, y, w, h, r);
-}
-function drawChibiFigure(variant, t){
-  /* gốc tọa độ: giữa chân, hướng lên trên là âm y. Tổng cao ~196px */
-  const skin = "#f5c6a8", skinD = "#e0a07d", ink = "#2a1c14";
-  const legCols = ["#31353c", "#2e4a8f", "#274a75"][variant];
-  const torsoCols = ["#bcd6f2", "#2e4a8f", "#66705e"];
-  /* giày */
-  btx.fillStyle = variant === 2 ? "#f2f2f2" : "#1e2026";
-  btx.beginPath(); btx.ellipse(-17, -4, 17, 7, 0, 0, 6.29); btx.fill();
-  btx.beginPath(); btx.ellipse(17, -4, 17, 7, 0, 0, 6.29); btx.fill();
-  if (variant === 2){
-    btx.fillStyle = "#5aa2e8";
-    btx.fillRect(-30, -8, 24, 4); btx.fillRect(7, -8, 24, 4);
-  }
-  /* quần */
-  btx.fillStyle = legCols;
-  rrPath(-27, -76, 22, 68, 8); btx.fill();
-  rrPath(5, -76, 22, 68, 8); btx.fill();
-  if (variant === 2){ /* túi quần jeans */
-    btx.strokeStyle = "rgba(0,0,0,.35)"; btx.lineWidth = 2;
-    btx.beginPath(); btx.moveTo(-24, -66); btx.lineTo(-9, -62); btx.moveTo(9, -62); btx.lineTo(24, -66); btx.stroke();
-  }
-  /* tay sau thân (bên trái người xem) */
-  btx.lineCap = "round"; btx.lineJoin = "round";
-  if (variant === 0){ /* thầy Hiền: tay phải giơ dấu V */
-    btx.strokeStyle = torsoCols[0]; btx.lineWidth = 13;
-    btx.beginPath(); btx.moveTo(-28, -118); btx.quadraticCurveTo(-52, -128, -56, -146); btx.stroke();
-    btx.strokeStyle = skin; btx.lineWidth = 6;
-    btx.beginPath(); btx.moveTo(-58, -148); btx.lineTo(-64, -164); btx.moveTo(-52, -150); btx.lineTo(-48, -166); btx.stroke();
-    btx.fillStyle = skin; btx.beginPath(); btx.arc(-55, -146, 8, 0, 6.29); btx.fill();
-  } else if (variant === 1){ /* thầy Trí: hai tay chắp trước bụng */
-    btx.strokeStyle = torsoCols[1]; btx.lineWidth = 13;
-    btx.beginPath(); btx.moveTo(-30, -116); btx.quadraticCurveTo(-36, -94, -8, -84); btx.stroke();
-    btx.beginPath(); btx.moveTo(30, -116); btx.quadraticCurveTo(36, -94, 8, -84); btx.stroke();
-    btx.fillStyle = skin;
-    btx.beginPath(); btx.arc(-5, -82, 7.5, 0, 6.29); btx.fill();
-    btx.beginPath(); btx.arc(5, -82, 7.5, 0, 6.29); btx.fill();
-  } else { /* thầy Wolf: tay đút túi */
-    btx.strokeStyle = torsoCols[2]; btx.lineWidth = 13;
-    btx.beginPath(); btx.moveTo(-30, -116); btx.quadraticCurveTo(-38, -96, -22, -74); btx.stroke();
-    btx.beginPath(); btx.moveTo(30, -116); btx.quadraticCurveTo(38, -96, 22, -74); btx.stroke();
-    btx.fillStyle = skin;
-    btx.beginPath(); btx.arc(-20, -72, 6.5, 0, 6.29); btx.fill();
-    btx.beginPath(); btx.arc(20, -72, 6.5, 0, 6.29); btx.fill();
-  }
-  /* thân */
-  const tg = btx.createLinearGradient(0, -126, 0, -72);
-  tg.addColorStop(0, torsoCols[variant]); tg.addColorStop(1, variant === 0 ? "#98b7de" : variant === 1 ? "#223863" : "#4d5747");
-  btx.fillStyle = tg;
-  rrPath(-32, -126, 64, 56, 14); btx.fill();
-  btx.strokeStyle = "rgba(20,14,10,.85)"; btx.lineWidth = 2.4; btx.stroke();
-  if (variant === 2){ /* mũ áo khoác + khóa kéo + quai ba lô */
-    btx.strokeStyle = "#454f3e"; btx.lineWidth = 7;
-    btx.beginPath(); btx.arc(0, -122, 19, Math.PI * 1.08, Math.PI * 1.92); btx.stroke();
-    btx.strokeStyle = "#22271f"; btx.lineWidth = 2.6;
-    btx.beginPath(); btx.moveTo(0, -120); btx.lineTo(0, -76); btx.stroke();
-    btx.fillStyle = "#fffdf4";
-    btx.beginPath(); btx.moveTo(-7, -124); btx.lineTo(7, -124); btx.lineTo(0, -110); btx.closePath(); btx.fill();
-    btx.fillStyle = "#2b4a8f";
-    btx.fillRect(-27, -122, 9, 42); btx.fillRect(18, -122, 9, 42);
-  } else {
-    /* cổ áo trắng + cà vạt */
-    btx.fillStyle = "#fffdf4";
-    btx.beginPath(); btx.moveTo(-13, -126); btx.lineTo(0, -108); btx.lineTo(13, -126); btx.lineTo(6, -132); btx.lineTo(-6, -132); btx.closePath(); btx.fill();
-    const tieCol = variant === 0 ? "#d8222a" : "#33507e";
-    btx.fillStyle = tieCol;
-    btx.beginPath(); btx.moveTo(-5.5, -124); btx.lineTo(5.5, -124); btx.lineTo(8, -92); btx.lineTo(0, -84); btx.lineTo(-8, -92); btx.closePath(); btx.fill();
-    btx.save();
-    btx.beginPath(); btx.moveTo(-5.5, -124); btx.lineTo(5.5, -124); btx.lineTo(8, -92); btx.lineTo(0, -84); btx.lineTo(-8, -92); btx.closePath(); btx.clip();
-    btx.strokeStyle = variant === 0 ? "#cfd0da" : "#dfe9f5"; btx.lineWidth = 3.4;
-    for (let i = -2; i <= 2; i++){ btx.beginPath(); btx.moveTo(-12, -108 + i * 9); btx.lineTo(12, -118 + i * 9); btx.stroke(); }
-    btx.restore();
-    if (variant === 0){ /* túi ngực áo sơ mi */
-      btx.strokeStyle = "#7d9cc4"; btx.lineWidth = 1.8;
-      btx.strokeRect(14, -112, 15, 13);
-    }
-  }
-  if (variant !== 2){ /* thắt lưng */
-    btx.fillStyle = "#322d2b"; btx.fillRect(-32, -76, 64, 9);
-    btx.fillStyle = "#cbd5e1"; btx.fillRect(-6, -77, 12, 11);
-    btx.fillStyle = "#322d2b"; btx.fillRect(-2.5, -74.5, 5, 6);
-  }
-  /* đầu to chibi */
-  const hy = -156;
-  btx.fillStyle = skinD;
-  btx.beginPath(); btx.arc(-37, hy + 6, 8, 0, 6.29); btx.fill();
-  btx.beginPath(); btx.arc(37, hy + 6, 8, 0, 6.29); btx.fill();
-  const hg = btx.createRadialGradient(-12, hy - 14, 6, 0, hy, 44);
-  hg.addColorStop(0, "#fde8d8"); hg.addColorStop(1, skin);
-  btx.fillStyle = hg;
-  btx.beginPath(); btx.ellipse(0, hy, 38, 36, 0, 0, 6.29); btx.fill();
-  btx.strokeStyle = "rgba(74,50,40,.85)"; btx.lineWidth = 2.6; btx.stroke();
-  if (variant === 0){ /* đầu trọc bóng loáng */
-    btx.fillStyle = "rgba(255,255,255,.75)";
-    btx.beginPath(); btx.ellipse(-14, hy - 22, 15, 7, -.4, 0, 6.29); btx.fill();
-    btx.beginPath(); btx.ellipse(-24, hy - 12, 7, 3.4, -.7, 0, 6.29); btx.fill();
-    btx.strokeStyle = "rgba(203,144,114,.8)"; btx.lineWidth = 2;
-    btx.beginPath(); btx.moveTo(-16, hy - 16); btx.quadraticCurveTo(0, hy - 21, 16, hy - 16); btx.stroke();
-  } else {
-    /* tóc đen */
-    btx.fillStyle = "#241a14";
-    btx.beginPath(); btx.ellipse(0, hy - 24, 37, 18, 0, Math.PI, 6.29); btx.fill();
-    btx.beginPath(); btx.ellipse(0, hy - 26, 37, 15, 0, Math.PI, 6.29); btx.fill();
-    if (variant === 1){ /* rẽ ngôi lệch */
-      btx.fillStyle = skin;
-      btx.beginPath(); btx.ellipse(0, hy - 30, 12, 4.5, .25, 0, 6.29); btx.fill();
-    }
-  }
-  /* má hồng */
-  btx.fillStyle = "rgba(244,123,123,.5)";
-  btx.beginPath(); btx.ellipse(-23, hy + 15, 8.5, 5, 0, 0, 6.29); btx.fill();
-  btx.beginPath(); btx.ellipse(23, hy + 15, 8.5, 5, 0, 0, 6.29); btx.fill();
-  /* lông mày: thường nghiêm nghị, nổi giận thì sắc và đỏ hơn */
-  const enraged = bossHP > 0 && bossHP <= bossMax * .5;
-  btx.strokeStyle = enraged ? "#7a1f16" : "#3a2517"; btx.lineWidth = enraged ? 5.5 : 4; btx.lineCap = "round";
-  btx.beginPath(); btx.moveTo(-24, hy - (enraged ? 17 : 13)); btx.lineTo(-7, hy - (enraged ? 5 : 8)); btx.stroke();
-  btx.beginPath(); btx.moveTo(24, hy - (enraged ? 17 : 13)); btx.lineTo(7, hy - (enraged ? 5 : 8)); btx.stroke();
-  /* mắt to long lanh; vừa trúng đòn thì hóa mắt X choáng */
-  const hurtNow = bossFlash && performance.now() - bossFlash < 450;
-  for (const ex of [-14, 14]){
-    if (hurtNow){
-      btx.strokeStyle = "#7a1f16"; btx.lineWidth = 3.4; btx.lineCap = "round";
-      btx.beginPath();
-      btx.moveTo(ex - 6, hy - 5); btx.lineTo(ex + 6, hy + 7);
-      btx.moveTo(ex + 6, hy - 5); btx.lineTo(ex - 6, hy + 7);
-      btx.stroke();
-      continue;
-    }
-    btx.fillStyle = "#fff";
-    btx.beginPath(); btx.ellipse(ex, hy + 1, 9.5, 11, 0, 0, 6.29); btx.fill();
-    btx.strokeStyle = "rgba(58,34,21,.85)"; btx.lineWidth = 1.6; btx.stroke();
-    btx.fillStyle = enraged ? "#c22e1a" : "#5a331d";
-    btx.beginPath(); btx.arc(ex - 2.5, hy + 2, 6, 0, 6.29); btx.fill();
-    btx.fillStyle = "#231208";
-    btx.beginPath(); btx.arc(ex - 2.5, hy + 2.5, 3.4, 0, 6.29); btx.fill();
-    btx.fillStyle = "#fff";
-    btx.beginPath(); btx.arc(ex - 4.5, hy - 1.5, 2.4, 0, 6.29); btx.fill();
-  }
-  /* kính */
-  if (variant === 0){
-    btx.strokeStyle = "#9aa4b2"; btx.lineWidth = 3;
-    rrPath(-25, hy - 10, 22, 19, 6); btx.stroke();
-    rrPath(3, hy - 10, 22, 19, 6); btx.stroke();
-    btx.beginPath(); btx.moveTo(-3, hy - 3); btx.quadraticCurveTo(0, hy - 7, 3, hy - 3); btx.stroke();
-    btx.fillStyle = "rgba(230,244,255,.35)";
-    rrPath(-25, hy - 10, 22, 19, 6); btx.fill();
-    rrPath(3, hy - 10, 22, 19, 6); btx.fill();
-  } else if (variant === 1){
-    btx.strokeStyle = "#17130c"; btx.lineWidth = 3;
-    btx.beginPath(); btx.arc(-14, hy + 1, 11, 0, 6.29); btx.stroke();
-    btx.beginPath(); btx.arc(14, hy + 1, 11, 0, 6.29); btx.stroke();
-    btx.beginPath(); btx.moveTo(-3, hy - 1); btx.lineTo(3, hy - 1); btx.stroke();
-  }
-  /* mũi + miệng quyết tâm */
-  btx.strokeStyle = "#bf7e5c"; btx.lineWidth = 2.2;
-  btx.beginPath(); btx.moveTo(-3.4, hy + 12); btx.quadraticCurveTo(0, hy + 15.5, 3.4, hy + 12); btx.stroke();
-  const bossAtk = attacking && attackAnim && attackAnim.from === "boss";
-  const talkingNow = talkingUntil && performance.now() < talkingUntil;
-  btx.strokeStyle = "#6c3c28"; btx.lineWidth = 2.8;
-  if (talkingNow){
-    const oh = 4.5 + 3.5 * Math.abs(Math.sin(performance.now() / 75));
-    btx.fillStyle = "#a83a44";
-    btx.beginPath(); btx.ellipse(0, hy + 24, 9.5, oh, 0, 0, 6.29); btx.fill();
-    btx.strokeStyle = "#4a3228"; btx.lineWidth = 2; btx.stroke();
-  } else if (bossAtk){
-    btx.fillStyle = "#c94f56";
-    btx.beginPath(); btx.ellipse(0, hy + 24, 9, 7, 0, 0, 6.29); btx.fill();
-    btx.strokeStyle = "#4a3228"; btx.lineWidth = 2; btx.stroke();
-  } else {
-    btx.beginPath(); btx.moveTo(-11, hy + 23);
-    for (let i = 1; i <= 4; i++) btx.lineTo(-11 + i * 5.5, hy + 23 + (i % 2 ? 3.6 : 0));
-    btx.stroke();
-  }
-}
-function drawBoss(x, y, t, lunge){
-  /* y = mặt đất dưới chân boss */
-  const now = performance.now();
-  const eK = bossEnterAt ? Math.min((now - bossEnterAt) / 700, 1) : 1;
-  const easeOut = 1 - Math.pow(1 - eK, 3);
-  const enterX = (1 - easeOut) * 300;
-  const deadK = bossDeadAt ? Math.min((now - bossDeadAt) / 700, 1) : 0;
-  const bob = Math.sin(t * 1.7) * 3 * (1 - deadK);
-  btx.save();
-  btx.fillStyle = "rgba(0,0,0,.45)";
-  btx.beginPath(); btx.ellipse(x + enterX, y + 8, 58, 11, 0, 0, 6.29); btx.fill();
-  btx.translate(x + enterX + lunge, y + bob);
-  const rotK = deadK <= 0 ? 0 : 1 + 2.3 * Math.pow(deadK - 1, 3) + 1.3 * Math.pow(deadK - 1, 2);
-  btx.rotate(Math.min(rotK, 1.12) * 1.3);
-  const fitF = Math.min(1.35, Math.max(.45, (BH - 235) / 205));
-  const sc = (1 + (attacking && attackAnim && attackAnim.from === "boss" ? Math.sin(Math.min((now - attackAnim.t0) / 600, 1) * Math.PI) * .05 : 0)) * fitF;
-  btx.scale(sc, sc);
-  /* giấy bay hai bên */
-  for (const [ox, oy, rr] of [[-86, -150, Math.sin(t * 2.4) * .3], [88, -118, Math.cos(t * 2.1) * .3]]){
-    btx.save(); btx.translate(ox, oy); btx.rotate(rr);
-    btx.fillStyle = "#fffdf4"; btx.fillRect(-11, -14, 22, 28);
-    btx.strokeStyle = "rgba(23,19,12,.6)"; btx.lineWidth = 1.2;
-    for (let l = -8; l <= 8; l += 6){ btx.beginPath(); btx.moveTo(-7, l); btx.lineTo(7, l); btx.stroke(); }
-    btx.restore();
-  }
-  drawChibiFigure(stage, t);
-  /* chớp trắng khi trúng đòn */
-  if (bossFlash && now - bossFlash < 220){
-    btx.globalAlpha = .45 * (1 - (now - bossFlash) / 220);
-    btx.fillStyle = "#fff";
-    btx.beginPath(); btx.ellipse(0, -100, 56, 98, 0, 0, 6.29); btx.fill();
-    btx.globalAlpha = 1;
-  }
-  /* bảng tên thầy */
-  const label = BOSSES[stage].short;
-  btx.font = "700 14px Oswald, sans-serif";
-  const tw = Math.max(btx.measureText(label).width + 26, 120);
-  btx.fillStyle = "#e94f3d";
-  btx.beginPath(); btx.roundRect(-tw / 2, -32, tw, 27, 8); btx.fill();
-  btx.strokeStyle = "#17130c"; btx.lineWidth = 2; btx.stroke();
-  btx.fillStyle = "#fff"; btx.textAlign = "center"; btx.textBaseline = "middle";
-  btx.fillText(label, 0, -18);
-  btx.restore();
-}
-function drawBattle(now){
-  fitBattle();
-  if (!BW) return;
-  const act = document.querySelector(".screen.active");
-  if (!act || act.id !== "s5") return;
-  const bdt = lastBattleTs ? Math.min((now - lastBattleTs) / 1000, .05) : .016;
-  lastBattleTs = now;
-  if (battling && !attacking && !won && !introAnim){
-    qTimeLeft -= bdt;
-    const tf = $("#qTimerFill");
-    if (tf) tf.style.width = Math.max(qTimeLeft / 15 * 100, 0) + "%";
-    if (qTimeLeft <= 0){
-      $$("#quizOpts .choice").forEach(c=>c.disabled = true);
-      bossHitPlayer();
-    }
-  }
-  const t = now / 1000;
-  const groundY = BH - 208;
-  let shakeX = 0, shakeY = 0;
-  if (bossShake > .02 || playerShake > .02){
-    shakeX = Math.sin(now * .09) * 7 * Math.max(bossShake, playerShake);
-    shakeY = Math.cos(now * .11) * 5 * Math.max(bossShake, playerShake);
-    bossShake *= .88; playerShake *= .88;
-  }
-  const bg = btx.createLinearGradient(0, 0, 0, BH);
-  bg.addColorStop(0, "#3a2c50"); bg.addColorStop(1, "#17130c");
-  btx.fillStyle = bg; btx.fillRect(0, 0, BW, BH);
-  btx.fillStyle = "rgba(255,255,255,.16)";
-  btx.beginPath(); btx.moveTo(BW * .2, 0); btx.lineTo(BW * .34, groundY); btx.lineTo(BW * .06, groundY); btx.closePath(); btx.fill();
-  btx.beginPath(); btx.moveTo(BW * .8, 0); btx.lineTo(BW * .94, groundY); btx.lineTo(BW * .66, groundY); btx.closePath(); btx.fill();
-  btx.fillStyle = "#fff";
-  for (const b of bStars){ btx.globalAlpha = .3 + .3 * Math.sin(t * 2 + b.ph); btx.beginPath(); btx.arc(b.x, b.y, b.r, 0, 6.29); btx.fill(); }
-  btx.globalAlpha = 1;
-  btx.strokeStyle = "rgba(255,255,255,.10)"; btx.lineWidth = 1;
-  btx.beginPath(); btx.moveTo(0, groundY + 6); btx.lineTo(BW, groundY + 6); btx.stroke();
-  let dodgeX = 0, dodgeY = 0;
-  if (introAnim){
-    const ik = Math.min((now - introAnim.t0) / 1100, 1);
-    const sw = Math.sin(ik * Math.PI);
-    dodgeX = introAnim.kind === "choice" ? sw * 14 : -sw * 16;
-    dodgeY = introAnim.kind === "choice" ? sw * 8 : 0;
-    if (ik >= 1 && !introAnim.done){
-      introAnim.done = true;
-      burstAt(BW * .2 + dodgeX, groundY - 60, 12, "#9adcff");
-      bFloats.push({x: BW * .2 + dodgeX, y: groundY - 128, txt: "HỤT!", life: 1, col: "#9adcff"});
-      tone(320, 140, .2, "sine", .06);
-    }
-  }
-  const px = BW * .2 + dodgeX + shakeX * playerShake * 8, bx = BW * .74 + shakeX * bossShake * 8;
-  let pLunge = 0, bLunge = 0;
-  if (attackAnim){
-    const k = Math.min((now - attackAnim.t0) / 600, 1);
-    if (attackAnim.from === "player") pLunge = Math.sin(k * Math.PI) * 20;
-    else bLunge = -Math.sin(k * Math.PI) * 16;
-  } else if (introAnim){
-    bLunge = -Math.sin(Math.min((now - introAnim.t0) / 1100, 1) * Math.PI) * 22;
-  }
-  /* đạn tấn công */
-  if (attackAnim){
-    const k = Math.min((now - attackAnim.t0) / 600, 1);
-    const sx = attackAnim.from === "player" ? px + 30 : bx - 90;
-    const sy = groundY - 70;
-    const txp = attackAnim.from === "player" ? bx - 30 : px + 10;
-    const typ = attackAnim.from === "player" ? groundY - 100 : groundY - 66;
-    const arcH = (attackAnim.from === "player" && attackAnim.kind === 3) ? 115 : 55;
-    const x = sx + (txp - sx) * k, y = sy + (typ - sy) * k - Math.sin(k * Math.PI) * arcH;
-    if (attackAnim.from === "player"){
-      const kind = attackAnim.kind || 0;
-      if (kind === 2){ /* QUÉT MẶT: tia quét + khung khóa mục tiêu quanh đầu boss */
-        const ex = px + 12, ey = groundY - 66;
-        const grad = btx.createLinearGradient(ex, ey, bx - 40, groundY - 60);
-        grad.addColorStop(0, "rgba(80,255,220,.02)"); grad.addColorStop(1, "rgba(80,255,220,.4)");
-        btx.fillStyle = grad;
-        btx.beginPath(); btx.moveTo(ex, ey - 5); btx.lineTo(ex, ey + 5); btx.lineTo(bx - 36, groundY - 18); btx.lineTo(bx - 36, groundY - 104); btx.closePath(); btx.fill();
-        btx.strokeStyle = "#50ffd8"; btx.lineWidth = 2.4;
-        btx.beginPath(); btx.moveTo(bx - 96 + k * 130, groundY - 118); btx.lineTo(bx - 96 + k * 130, groundY - 14); btx.stroke();
-        btx.strokeStyle = "#f2b63d"; btx.lineWidth = 4;
-        const cx0 = bx - 78, cy0 = groundY - 122, cw = 156, ch2 = 116, L = 24;
-        for (const [cornerX, cornerY, dx, dy] of [[cx0,cy0,1,1],[cx0+cw,cy0,-1,1],[cx0,cy0+ch2,1,-1],[cx0+cw,cy0+ch2,-1,-1]]){
-          btx.beginPath(); btx.moveTo(cornerX + dx * L, cornerY); btx.lineTo(cornerX, cornerY); btx.lineTo(cornerX, cornerY + dy * L); btx.stroke();
-        }
-      } else if (kind === 4){ /* TIA LAZE KÍNH CẬN: chớp giật từ mắt kính tới boss */
-        const ex = px + 10, ey = groundY - 66, tx2 = bx - 52, ty2 = groundY - 62;
-        const fl = .55 + .45 * Math.sin(now / 28);
-        for (const [wd, col, al] of [[6, "#ff3131", .55 * fl], [2.2, "#fff", .95 * fl]]){
-          btx.globalAlpha = al; btx.strokeStyle = col; btx.lineWidth = wd; btx.lineJoin = "round";
-          btx.beginPath(); btx.moveTo(ex, ey);
-          for (let i = 1; i <= 7; i++){
-            const f = i / 8, off = (i % 2 ? -1 : 1) * 13 * Math.sin(now / 45 + i);
-            btx.lineTo(ex + (tx2 - ex) * f, ey + (ty2 - ey) * f + off);
-          }
-          btx.stroke();
-        }
-        btx.globalAlpha = 1;
-      } else if (kind === 0){ /* ĐÁ LĂN NÚI */
-        btx.save(); btx.translate(x, y); btx.rotate(now / 85);
-        btx.shadowColor = "rgba(160,120,70,.8)"; btx.shadowBlur = 14;
-        const rg = btx.createRadialGradient(-7, -8, 3, 0, 0, 23);
-        rg.addColorStop(0, "#c9b18c"); rg.addColorStop(1, "#6f5a3e");
-        btx.fillStyle = rg; btx.beginPath(); btx.arc(0, 0, 21, 0, 6.29); btx.fill();
-        btx.shadowBlur = 0; btx.strokeStyle = "rgba(40,28,14,.65)"; btx.lineWidth = 2;
-        btx.beginPath(); btx.moveTo(-14, -6); btx.lineTo(-3, 2); btx.lineTo(-9, 13); btx.moveTo(6, -15); btx.lineTo(11, -4); btx.lineTo(4, 8); btx.stroke();
-        btx.restore();
-      } else if (kind === 1){ /* CODE BÃO: bão thẻ <> {} bug */
-        const labels = ["<>", "{}", "bug"];
-        labels.forEach((lab, i)=>{
-          btx.save(); btx.translate(x - i * 34, y + Math.sin(now / 90 + i * 2) * 10); btx.rotate(now / 300 + i);
-          btx.shadowColor = "rgba(80,200,255,.8)"; btx.shadowBlur = 10;
-          btx.fillStyle = "#eaf7ff"; btx.fillRect(-19, -12, 38, 24);
-          btx.shadowBlur = 0; btx.strokeStyle = "#17130c"; btx.lineWidth = 1.8; btx.strokeRect(-19, -12, 38, 24);
-          btx.fillStyle = "#17130c"; btx.font = "700 13px Oswald, sans-serif"; btx.textAlign = "center"; btx.textBaseline = "middle";
-          btx.fillText(lab, 0, 1);
-          btx.restore();
-        });
-      } else { /* NÉM BÓNG 3 ĐIỂM */
-        btx.save(); btx.translate(x, y); btx.rotate(now / 110);
-        btx.shadowColor = "rgba(232,118,44,.85)"; btx.shadowBlur = 14;
-        btx.fillStyle = "#e8762c"; btx.beginPath(); btx.arc(0, 0, 17, 0, 6.29); btx.fill();
-        btx.shadowBlur = 0; btx.strokeStyle = "#5a2c08"; btx.lineWidth = 2;
-        btx.beginPath(); btx.moveTo(-17, 0); btx.lineTo(17, 0); btx.moveTo(0, -17); btx.lineTo(0, 17);
-        btx.moveTo(-12, -12); btx.quadraticCurveTo(0, 0, -12, 12); btx.moveTo(12, -12); btx.quadraticCurveTo(0, 0, 12, 12);
-        btx.stroke(); btx.strokeStyle = "#7a3c10"; btx.beginPath(); btx.arc(0, 0, 17, 0, 6.29); btx.stroke();
-        btx.restore();
-      }
-    } else {
-      btx.save(); btx.translate(x, y); btx.rotate(now / 160);
-      btx.shadowColor = "#e94f3d"; btx.shadowBlur = 12;
-      btx.fillStyle = "#ffd9d2"; btx.fillRect(-20, -13, 40, 26);
-      btx.shadowBlur = 0; btx.strokeStyle = "#e94f3d"; btx.lineWidth = 2; btx.strokeRect(-20, -13, 40, 26);
-      btx.fillStyle = "#e94f3d"; btx.font = "900 11px Oswald, sans-serif"; btx.textAlign = "center"; btx.textBaseline = "middle";
-      btx.fillText("DEADLINE", 0, 1);
-      btx.restore();
-    }
-    if (k >= 1 && !attackAnim.hit){
-      attackAnim.hit = true;
-      if (attackAnim.from === "player"){
-        bossShake = attackAnim.crit ? 1.5 : 1; bossFlash = now;
-        burstAt(bx - 20, groundY - 100, attackAnim.crit ? 38 : 24, "#f2b63d");
-        spawnRing(bx - 20, groundY - 100);
-        bFloats.push({x: bx - 20, y: groundY - 158, txt: (attackAnim.crit ? "CHÍ MẠNG -" : "-") + (attackAnim.dmg || 20) + " HP", life: 1, col: "#ffe9a3"});
-        tone(880, 440, .18, "square", .09); noiseBurst(.15, .15, 1200);
-      } else {
-        playerShake = 1; playerFlash = now;
-        burstAt(px + 14, groundY - 60, 20, "#ff8f7d");
-        bFloats.push({x: px + 16, y: groundY - 118, txt: "-1 TIM", life: 1, col: "#ff8f8f"});
-        tone(220, 60, .28, "sawtooth", .12);
-      }
-      const after = attackAnim.after; attackAnim = null; attacking = false;
-      if (after) setTimeout(after, 480);
-    }
-  }
-  /* đòn đặc biệt khi boss xuất hiện */
-  if (introAnim){
-    const ik = Math.min((now - introAnim.t0) / 1100, 1);
-    const isx = bx - 80, isy = groundY - 98;
-    if (introAnim.kind === "rule"){
-      for (let i = 0; i < 5; i++){
-        const pr = Math.max(0, Math.min(ik * 1.3 - i * .08, 1));
-        const X = isx + ((px + (i - 2) * 17) - isx) * pr;
-        const Y = isy + ((groundY - 72 + (i % 2) * 24) - isy) * pr - Math.sin(pr * Math.PI) * 42;
-        btx.save(); btx.translate(X, Y); btx.rotate(now / 260 + i);
-        btx.fillStyle = "#fffdf4"; btx.fillRect(-16, -20, 32, 40);
-        btx.strokeStyle = "#17130c"; btx.lineWidth = 1.8; btx.strokeRect(-16, -20, 32, 40);
-        btx.strokeStyle = "rgba(23,19,12,.55)"; btx.lineWidth = 1.4;
-        for (let l = -12; l <= 4; l += 7){ btx.beginPath(); btx.moveTo(-10, l); btx.lineTo(10, l); btx.stroke(); }
-        btx.fillStyle = "#e94f3d"; btx.font = "900 9px Oswald, sans-serif"; btx.textAlign = "center";
-        btx.fillText("LUẬT", 0, 15);
-        btx.restore();
-      }
-    } else if (introAnim.kind === "choice"){
-      for (let i = 0; i < 3; i++){
-        const pr = Math.max(0, Math.min(ik * 1.25 - i * .12, 1));
-        const X = isx + ((px + (i - 1) * 34) - isx) * pr;
-        const Y = isy + ((groundY - 66 + (i - 1) * 18) - isy) * pr - Math.sin(pr * Math.PI) * 46;
-        btx.save(); btx.translate(X, Y); btx.rotate(now / 220 + i * 1.3);
-        btx.fillStyle = "#fffdf4"; btx.fillRect(-17, -21, 34, 42);
-        btx.strokeStyle = "#17130c"; btx.lineWidth = 1.8; btx.strokeRect(-17, -21, 34, 42);
-        btx.strokeStyle = "#e94f3d"; btx.lineWidth = 2.8;
-        btx.beginPath(); btx.moveTo(-9, 0); btx.lineTo(-2, 8); btx.lineTo(10, -9); btx.stroke();
-        btx.restore();
-      }
-    } else { /* fail: tờ giấy điểm F khổng lồ */
-      const X = isx + ((px + 26) - isx) * ik;
-      const Y = isy + ((groundY - 68) - isy) * ik - Math.sin(ik * Math.PI) * 72;
-      btx.save(); btx.translate(X, Y); btx.rotate(now / 180);
-      btx.shadowColor = "rgba(233,79,61,.85)"; btx.shadowBlur = 16;
-      btx.fillStyle = "#ffd9d2"; btx.fillRect(-33, -42, 66, 84);
-      btx.shadowBlur = 0; btx.strokeStyle = "#e94f3d"; btx.lineWidth = 3.4; btx.strokeRect(-33, -42, 66, 84);
-      btx.fillStyle = "#e94f3d"; btx.font = "700 52px Oswald, sans-serif"; btx.textAlign = "center"; btx.textBaseline = "middle";
-      btx.fillText("F", 0, -6);
-      btx.font = "900 13px Oswald, sans-serif";
-      btx.fillText("RỚT MÔN", 0, 27);
-      btx.restore();
-    }
-  }
-  const pScale = Math.min(1.35, Math.max(.45, (BH - 235) / 205));
-  btx.save(); btx.translate(px, groundY + dodgeY); btx.scale(pScale, pScale); btx.translate(-px, -(groundY + dodgeY));
-  drawPlayer(px, groundY + dodgeY, t, pLunge);
-  btx.restore();
-  drawBoss(bx, groundY - 4, t, bLunge);
-  if (introAnim){
-    const vg = btx.createRadialGradient(bx, groundY - 110, 110, bx, groundY - 110, 480);
-    vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.48)");
-    btx.fillStyle = vg; btx.fillRect(0, 0, BW, BH);
-  }
-  if (bossFlash && now - bossFlash < 220){ btx.globalAlpha = .45 * (1 - (now - bossFlash) / 220); btx.fillStyle = "#fff"; btx.beginPath(); btx.arc(bx, groundY - 70, 86, 0, 6.29); btx.fill(); btx.globalAlpha = 1; }
-  if (playerFlash && now - playerFlash < 220){ btx.globalAlpha = .4 * (1 - (now - playerFlash) / 220); btx.fillStyle = "#ff3131"; btx.beginPath(); btx.arc(px, groundY - 52, 44, 0, 6.29); btx.fill(); btx.globalAlpha = 1; }
-  /* hạt + chữ bay */
-  btx.globalCompositeOperation = "lighter";
-  for (let i = bSparks.length - 1; i >= 0; i--){
-    const p = bSparks[i];
-    p.x += p.vx * .016; p.y += p.vy * .016; p.vy += 240 * .016; p.life -= .016 * 1.5;
-    if (p.life <= 0){ bSparks.splice(i, 1); continue; }
-    btx.globalAlpha = Math.max(p.life, 0); btx.fillStyle = p.c;
-    btx.beginPath(); btx.arc(p.x, p.y, p.sz, 0, 6.29); btx.fill();
-  }
-  btx.globalCompositeOperation = "source-over"; btx.globalAlpha = 1;
-  btx.textAlign = "center"; btx.font = "700 20px Oswald, sans-serif";
-  for (let i = rings.length - 1; i >= 0; i--){
-    const rg = rings[i];
-    const rk = (now - rg.t0) / 550;
-    if (rk >= 1){ rings.splice(i, 1); continue; }
-    btx.globalAlpha = .85 * (1 - rk);
-    btx.strokeStyle = "#ffd257"; btx.lineWidth = 4 - 2 * rk;
-    btx.beginPath(); btx.arc(rg.x, rg.y, 12 + rk * 105, 0, 6.29); btx.stroke();
-  }
-  btx.globalAlpha = 1;
-  for (let i = bFloats.length - 1; i >= 0; i--){
-    const f = bFloats[i]; f.y -= 42 * .016; f.life -= .016 * 1.05;
-    if (f.life <= 0){ bFloats.splice(i, 1); continue; }
-    btx.globalAlpha = Math.max(f.life, 0); btx.fillStyle = f.col;
-    btx.fillText(f.txt, f.x, f.y);
-  }
-  btx.globalAlpha = 1;
-}
-(function battleLoop(now){ drawBattle(now || 0); requestAnimationFrame(battleLoop); })(0);
-function updBossTitle(){
-  $("#bossName").textContent = "BOSS " + (stage + 1) + "/3 · " + BOSSES[stage].name;
-  $("#bossQuote").textContent = enragedShown.has(stage) ? BOSSES[stage].enrage : BOSSES[stage].quote;
-}
-function updBoss(){
-  $("#bossHpFill").style.width = Math.max(bossHP / bossMax * 100, 0) + "%";
-  $("#hpTxt").textContent = Math.max(bossHP, 0) + " HP";
-  $("#hearts").textContent = "♥".repeat(Math.max(hearts, 0)) + "♡".repeat(3 - Math.max(hearts, 0));
-  $$(".segbar i").forEach((el, i)=>el.classList.toggle("off", i >= hearts));
-  $("#comboTxt").textContent = combo >= 2 ? "COMBO x" + combo : "";
-  if (bossHP > 0 && bossHP <= bossMax / 2 && !enragedShown.has(stage)){
-    enragedShown.add(stage);
-    updBossTitle();
-    bFloats.push({x: BW * .74, y: BH - 330, txt: "BOSS NỔI GIẬN!", life: 1.4, col: "#ff9a8a"});
-    tone(180, 90, .3, "sawtooth", .1);
-  }
-}
-function renderQuestion(){
-  const q = QUESTIONS[qIdx];
-  $("#quizQ").textContent = "Câu " + (qIdx + 1) + "/" + QUESTIONS.length + " — " + q.q;
-  qTimeLeft = 15; $("#qTimerFill").style.width = "100%";
-  const box = $("#quizOpts"); box.innerHTML = "";
-  q.opts.forEach((o, i)=>{
-    const b = document.createElement("button");
-    b.className = "choice";
-    b.innerHTML = '<span class="key">' + "ABC"[i] + "</span><span><b></b></span>";
-    b.querySelector("b").textContent = o.t;
-    b.addEventListener("click", ()=>answer(b, o));
-    box.appendChild(b);
-  });
-}
-function startAttack(from, after, kind, dmg, crit){
-  attacking = true; attackAnim = {from, t0: performance.now(), hit: false, after, kind: kind || 0, dmg: dmg || 20, crit: !!crit};
-}
-function bossHitPlayer(onDone){
-  combo = 0;
-  startAttack("boss", ()=>{
-    hearts--; updBoss();
-    if (hearts <= 0){ setTimeout(gameOver, 550); }
-    else if (onDone) onDone();
-    else renderQuestion();
-  });
-}
-function triggerBossIntro(){
-  if (!battling || won || introAnim) return;
-  const b = BOSSES[stage];
-  introAnim = {kind: b.special.kind, t0: performance.now(), done: false};
-  const line = b.special.line;
-  const speechEl = $("#bossSpeechText");
-  speechEl.textContent = "";
-  $("#bossSpeech").classList.add("show");
-  if (talkTimer) clearInterval(talkTimer);
-  let ci = 0;
-  talkTimer = setInterval(()=>{
-    ci++;
-    speechEl.textContent = "“" + line.slice(0, ci) + "”";
-    if (ci >= line.length) clearInterval(talkTimer);
-  }, 70);
-  talkingUntil = performance.now() + Math.min(line.length * 95 + 500, 2300);
-  tone(320, 90, .5, "sawtooth", .07); noiseBurst(.45, .1, 1600);
-  const vp = $("#voicePlayer");
-  if (soundOn && vp){
-    try{
-      vp.pause(); vp.currentTime = 0;
-      vp.src = ["assets/voice-hien.mp3?v=20261222l", "assets/voice-tri.mp3?v=20261222l", "assets/voice-wolf.mp3?v=20261222l"][stage] || "";
-      vp.playbackRate = 1;
-      vp.play().catch(()=>{});
-    }catch(_){}
-  }
-  setTimeout(()=>{
-    introAnim = null;
-    $("#bossSpeech").classList.remove("show");
-    $("#quizOpts").classList.remove("locked");
-  }, 1600);
-}
-function answer(btn, opt){
-  if (!battling || attacking) return;
-  $$("#quizOpts .choice").forEach(c=>c.disabled = true);
-  if (opt.ok){
-    btn.classList.add("right");
-    bFloats.push({x: BW * .2 + 34, y: BH - 150, txt: QUESTIONS[qIdx].move + "!", life: 1.1, col: "#ffe9a3"});
-    tone(520, 880, .16, "triangle", .09);
-    combo++;
-    const crit = combo % 3 === 0;
-    const dmg = crit ? 30 : 20;
-    startAttack("player", ()=>{
-      bossHP -= dmg;
-      if (crit){
-        tone(660, 1320, .3, "triangle", .14); noiseBurst(.2, .16, 2400);
-        if (hearts < 3){ hearts++; bFloats.push({x: BW * .2 + 20, y: BH - 330, txt: "+1 TIM", life: 1.2, col: "#ff9a8a"}); }
-      }
-      updBoss();
-      if (bossHP <= 0){
-        bossDeadAt = performance.now();
-        spawnRing(BW * .74, BH - 308);
-        burstAt(BW * .74, BH - 308, 36, "#ffd257");
-        if (stage < 2){
-          setTimeout(()=>{
-            stage++; bossMax = BOSSES[stage].max; bossHP = bossMax; bossDeadAt = 0; bossEnterAt = performance.now();
-            updBossTitle(); updBoss();
-            bFloats.push({x: BW / 2, y: 78, txt: BOSSES[stage].short + " XUẤT HIỆN!", life: 1.5, col: "#ffe9a3"});
-            tone(440, 880, .3, "triangle", .1);
-            qIdx++; renderQuestion();
-            $("#quizOpts").classList.add("locked");
-            setTimeout(triggerBossIntro, 750);
-          }, 800);
-        } else setTimeout(()=>winBattle(false), 650);
-      }
-      else { qIdx++; renderQuestion(); }
-    }, qIdx, dmg, crit);
-  } else {
-    btn.classList.add("wrong");
-    bossHitPlayer();
-  }
-}
-function winBattle(skipped){
-  won = true; battling = false; bossDeadAt = performance.now(); introAnim = null;
-  try{ const vp2 = $("#voicePlayer"); if (vp2){ vp2.pause(); vp2.currentTime = 0; } }catch(_){}
-  combo = 0; updBoss();
-  if (BW){ spawnRing(BW / 2, BH / 2); burstAt(BW / 2, BH / 2, 40, "#ffd257"); }
-  $("#bossSpeech").classList.remove("show"); $("#quizOpts").classList.remove("locked");
-  document.querySelector("#s5").classList.remove("battling");
-  $("#bossNext").disabled = false;
-  $("#starStart").style.display = "none";
-  $("#quizOpts").innerHTML = "";
-  $("#quizQ").textContent = skipped ? "Bỏ qua trận đấu — tới trang đăng ký nhé!" : "Cả 3 thầy đều gục ngã!";
-  $("#bossResult").textContent = skipped ? "Đã bỏ qua trò chơi — cổng vào lễ đã mở!" : (hearts >= 3 ? "🎉 Hạ cả 3 thầy tuyệt đối — không mất tim nào! Cổng đăng ký đã mở!" : "🎉 Hạ cả 3 thầy! Cổng đăng ký đã mở!");
-  sfxFanfare();
-}
-function gameOver(){
-  battling = false; attacking = false; combo = 0; updBoss();
-  try{ const vp2 = $("#voicePlayer"); if (vp2){ vp2.pause(); vp2.currentTime = 0; } }catch(_){}
-  document.querySelector("#s5").classList.remove("battling");
-  $("#quizOpts").innerHTML = "";
-  $("#quizQ").textContent = "Boss vẫn đứng đó, cười nham hiểm…";
-  $("#bossResult").textContent = "💀 Hết tim rồi! Bấm ĐÁNH LẠI để trả thù boss nhé!";
-  const b = $("#starStart"); b.textContent = "↻ ĐÁNH LẠI TỪ ĐẦU"; b.style.display = "";
-  tone(200, 50, .5, "sawtooth", .1);
-}
-function enterBattleFull(){
-  const st = $("#story");
-  if (document.fullscreenElement || st.classList.contains("immersive")) return;
-  const req = st.requestFullscreen && st.requestFullscreen.bind(st);
-  if (req){
-    try{
-      const p = req();
-      if (p && p.catch) p.catch(()=>st.classList.add("immersive"));
-    }catch(_){ st.classList.add("immersive"); }
-  } else st.classList.add("immersive");
-}
-function exitBattleFull(){
-  const st = $("#story");
-  st.classList.remove("immersive");
-  if (document.fullscreenElement){
-    try{ const p = document.exitFullscreen(); if (p && p.catch) p.catch(()=>{}); }catch(_){}
-  }
-}
-document.addEventListener("fullscreenchange", ()=>{
-  if (!document.fullscreenElement) $("#story").classList.remove("immersive");
-});
-function startBattle(){
-  if (document.activeElement) document.activeElement.blur();
-  enterBattleFull();
-  requestAnimationFrame(()=>{ const s5 = $("#s5"); if (s5) s5.scrollTop = 0; });
-  fitBattle();
-  stage = 0; bossMax = BOSSES[0].max; bossHP = bossMax; bossEnterAt = performance.now();
-  hearts = 3; qIdx = 0; combo = 0; qTimeLeft = 15; enragedShown.clear(); won = false; battling = true; attacking = false; attackAnim = null; bossDeadAt = 0;
-  updBossTitle();
-  bossShake = playerShake = 0; bossFlash = playerFlash = 0;
-  bSparks = []; bFloats = [];
-  $("#bossNext").disabled = true;
-  $("#bossResult").textContent = "";
-  $("#starStart").style.display = "none";
-  document.querySelector("#s5").classList.add("battling");
-  updBoss(); renderQuestion();
-  $("#quizOpts").classList.add("locked");
-  setTimeout(triggerBossIntro, 800);
-}
-$("#starStart").addEventListener("click", startBattle);
-$("#skipGame").addEventListener("click", ()=>{ bossskip(); });
-function bossskip(){ if (!won) winBattle(true); }
-window.__stopBossGame = ()=>{
-  document.querySelector("#s5").classList.remove("battling");
-  introAnim = null; $("#bossSpeech").classList.remove("show"); $("#quizOpts").classList.remove("locked");
-  try{ const vp2 = $("#voicePlayer"); if (vp2){ vp2.pause(); vp2.currentTime = 0; } }catch(_){}
-  if (!won){
-    battling = false; attacking = false; attackAnim = null;
-    stage = 0; bossMax = BOSSES[0].max; bossHP = bossMax; bossDeadAt = 0; bossEnterAt = 0;
-    hearts = 3; qIdx = 0; combo = 0; qTimeLeft = 15; enragedShown.clear(); updBossTitle();
-    $("#bossNext").disabled = true;
-    $("#bossResult").textContent = "";
-    $("#quizQ").textContent = "Bấm VÀO TRẬN để bắt đầu — boss đang chờ!";
-    $("#quizOpts").innerHTML = "";
-    const b = $("#starStart"); b.style.display = ""; b.textContent = "⚔ VÀO TRẬN";
-    updBoss();
-  }
-};
-$("#bossNext").addEventListener("click", ()=>go(5));
-
-/* ---------- S7: đăng ký danh dự (RSVP) ---------- */
-const SAVE_KEY = "totnghiep_rsvp";
-function esc(s){ const d = document.createElement("div"); d.textContent = s || ""; return d.innerHTML; }
-function applyRsvpGuest(d){ if (d && d.name) $("#guestName").textContent = d.name; }
-try{
-  const saved0 = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
-  if (saved0){
-    applyRsvpGuest(saved0);
-    if (saved0.name) $("#rsvpName").value = saved0.name;
-    if (saved0.phone) $("#rsvpPhone").value = saved0.phone;
-    if (saved0.email) $("#rsvpEmail").value = saved0.email;
-    if (saved0.rel) $("#rsvpRel").value = saved0.rel;
-    if (saved0.plus) $("#rsvpPlus").value = saved0.plus;
-    if (saved0.msg) $("#rsvpMsg").value = saved0.msg;
-  }
-}catch(_){}
-const khachQ = new URLSearchParams(location.search).get("khach") || new URLSearchParams(location.search).get("guest");
-if (khachQ && !$("#rsvpName").value) $("#rsvpName").value = khachQ;
-$("#rsvpForm").addEventListener("submit", e=>{ e.preventDefault(); handleRsvp(); });
-$("#rsvpSubmit").addEventListener("click", ()=>handleRsvp());
-function handleRsvp(){
-  const name = $("#rsvpName").value.trim();
-  const fName = $("#fName");
-  if (!name){ fName.classList.add("err"); $("#rsvpName").focus(); return; }
-  fName.classList.remove("err");
-  const email = $("#rsvpEmail").value.trim();
-  const fEmail = $("#fEmail");
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ fEmail.classList.add("err"); $("#rsvpEmail").focus(); return; }
-  fEmail.classList.remove("err");
-  const data = {
-    name,
-    phone: $("#rsvpPhone").value.trim(),
-    email,
-    rel: $("#rsvpRel").value,
-    attend: (document.querySelector('input[name="rsvpAttend"]:checked') || {}).value || "Chắc chắn sẽ đến",
-    plus: $("#rsvpPlus").value,
-    msg: $("#rsvpMsg").value.trim(),
-    at: new Date().toISOString()
-  };
-  fEmail.classList.toggle("warn", data.attend.includes("Chắc chắn") && !email);
-  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(data)); }catch(_){}
-  try{
-    const lk = "totnghiep_rsvp_list";
-    const arr = JSON.parse(localStorage.getItem(lk) || "[]");
-    arr.push(data);
-    localStorage.setItem(lk, JSON.stringify(arr));
-  }catch(_){}
-  applyRsvpGuest(data);
-  sfxStamp();
-  const lines = [
-    "<b>" + esc(data.name) + "</b> — " + esc(data.rel),
-    "Tham dự: <b>" + esc(data.attend) + "</b>" + (data.plus !== "0" ? " · đi kèm <b>+" + esc(data.plus) + "</b> người" : " · đi một mình"),
-  ];
-  if (data.phone) lines.push("SĐT: " + esc(data.phone));
-  if (data.email) lines.push("Gmail: " + esc(data.email) + (data.attend.includes("Chắc chắn") ? " — sẽ được nhắc lịch lễ" : ""));
-  if (data.msg) lines.push("“" + esc(data.msg) + "”");
-  $("#rsvpSummaryBody").innerHTML = lines.join("<br>");
-  const sum = $("#rsvpSummary"); sum.style.display = "block";
-  sum.classList.remove("shake"); void sum.offsetWidth; sum.classList.add("shake");
-  $("#rsvpSubmit").textContent = "✓ Đã ghi danh";
-  const nx = $("#rsvpNext"); nx.style.display = ""; nx.focus({preventScroll:true});
-}
-$("#rsvpNext").addEventListener("click", ()=>go(6));
-const msgTa = $("#rsvpMsg");
-function growMsg(){
-  msgTa.style.height = "auto";
-  msgTa.style.height = Math.min(msgTa.scrollHeight, 260) + "px";
-  $("#msgCount").textContent = msgTa.value.length + "/500 ký tự";
-}
-msgTa.addEventListener("input", growMsg);
-document.querySelectorAll(".msg-chip").forEach(ch=>ch.addEventListener("click", ()=>{
-  const add = ch.dataset.text;
-  msgTa.value = (msgTa.value.trim() ? msgTa.value.replace(/\s+$/, "") + " " : "") + add;
-  growMsg(); msgTa.focus();
-  msgTa.setSelectionRange(msgTa.value.length, msgTa.value.length);
-}));
-growMsg();
-$$('input[name="rsvpAttend"]').forEach(r=>r.addEventListener("change", ()=>{
-  const att = (document.querySelector('input[name="rsvpAttend"]:checked') || {}).value || "";
-  $("#fEmail").classList.toggle("warn", att.includes("Chắc chắn") && !$("#rsvpEmail").value.trim());
-}));
-$("#rsvpEmail").addEventListener("input", ()=>{ $("#fEmail").classList.remove("warn"); $("#fEmail").classList.remove("err"); });
-
-/* ---------- S6: cổng lễ + tung mũ + confetti ---------- */
-const cap = $("#cap"); let tossed = false;
-function gateEntry(){ /* gate lines chạy sẵn bằng CSS */ }
-function toss(){
-  if (tossed) return; tossed = true; sfxFanfare();
-  cap.classList.add("fly");
-  $("#trail").classList.add("go");
-  burstConfetti(170, false);
-  $("#tossBtn").textContent = "🎓 Đã tung mũ!";
-}
-$("#tossBtn").addEventListener("click", toss);
-let capDrag = null;
-cap.addEventListener("pointerdown", e=>{ capDrag = {y:e.clientY}; cap.classList.add("dragging"); try{ cap.setPointerCapture(e.pointerId); }catch(_){} });
-cap.addEventListener("pointermove", e=>{
-  if(!capDrag) return;
-  const dy = Math.min(e.clientY - capDrag.y, 0);
-  cap.style.transform = `translateY(${dy}px) rotate(${dy*0.6}deg)`;
-  if (dy < -90){ capDrag = null; cap.style.transform = ""; toss(); }
-});
-cap.addEventListener("pointerup", ()=>{ capDrag = null; cap.classList.remove("dragging"); if(!tossed) cap.style.transform=""; });
-
-/* pháo giấy canvas (tái dùng cho boss + finale) */
-const cv = $("#confetti"), ctx = cv.getContext("2d");
-function sizeCanvas(){ const r = $("#story").getBoundingClientRect(); cv.width = r.width; cv.height = r.height; }
-sizeCanvas(); addEventListener("resize", sizeCanvas);
-let parts = [], confRAF = null;
-function burstConfetti(n, small){
-  const colors = ["#e94f3d","#2438ff","#c9a227","#2e7d4f","#f2b63d","#e98ab0"];
-  for (let i=0;i<n;i++) parts.push({
-    x: cv.width/2 + (Math.random()-.5)*60, y: small ? cv.height*.42 : cv.height*.34,
-    vx:(Math.random()-.5)*11, vy:-(Math.random()*9+5), g:.22+Math.random()*.12,
-    s:Math.random()*7+4, r:Math.random()*Math.PI, vr:(Math.random()-.5)*.3,
-    c:colors[i%colors.length], life:1
-  });
-  if (!confRAF) confTick();
-}
-function confTick(){
-  ctx.clearRect(0,0,cv.width,cv.height);
-  parts = parts.filter(p=>p.life>0 && p.y < cv.height+30);
-  for (const p of parts){
-    p.x+=p.vx; p.y+=p.vy; p.vy+=p.g; p.vx*=.99; p.r+=p.vr; p.life-=.004;
-    ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.globalAlpha = Math.max(p.life,0);
-    ctx.fillStyle = p.c; ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); ctx.restore();
-  }
-  if (parts.length) confRAF = requestAnimationFrame(confTick);
-  else { confRAF = null; ctx.clearRect(0,0,cv.width,cv.height); }
-}
-
-/* ---------- ADMIN: trang chủ nhân (#admin) ---------- */
-function loadRsvpAll(){
-  let arr = [];
-  try{ arr = JSON.parse(localStorage.getItem("totnghiep_rsvp_list") || "[]"); }catch(_){ arr = []; }
-  if (!Array.isArray(arr)) arr = [];
-  try{
-    const one = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
-    if (one && one.name && !arr.some(x => x.name === one.name && x.at === one.at)) arr.push(one);
-  }catch(_){}
-  return arr.filter(x => x && x.name);
-}
-function saveRsvpAll(arr){ try{ localStorage.setItem("totnghiep_rsvp_list", JSON.stringify(arr)); }catch(_){} }
-function renderAdmin(){
-  const data = loadRsvpAll();
-  const yes = data.filter(x => String(x.attend).includes("Chắc chắn"));
-  $("#admTotal").textContent = data.length;
-  $("#admYes").textContent = yes.length;
-  $("#admMaybe").textContent = data.length - yes.length;
-  $("#admPeople").textContent = data.reduce((s,x)=> s + (String(x.attend).includes("Chắc chắn") ? 1 + (parseInt(x.plus || 0, 10) || 0) : 0), 0);
-  const box = $("#admList");
-  if (!data.length){
-    box.innerHTML = '<div class="adm-empty">Chưa có phiếu nào trên trình duyệt này.<br>Khách điền ở trang "Đăng ký danh dự" sẽ hiện tại đây.</div>';
-    return;
-  }
-  box.innerHTML = "";
-  data.forEach((x, i)=>{
-    const row = document.createElement("div");
-    row.className = "adm-row";
-    const del = document.createElement("button");
-    del.className = "adm-del"; del.textContent = "✕"; del.setAttribute("aria-label", "Xoá phiếu " + x.name);
-    del.addEventListener("click", ()=>{ const d = loadRsvpAll(); d.splice(i, 1); saveRsvpAll(d); renderAdmin(); });
-    const nm = document.createElement("div"); nm.className = "adm-name"; nm.textContent = (i + 1) + ". " + x.name;
-    const mt = document.createElement("div"); mt.className = "adm-meta";
-    const dt = x.at ? new Date(x.at) : null;
-    mt.textContent = (x.rel || "—") + " · " + (x.attend || "—") + (x.plus && x.plus !== "0" ? " · đi kèm +" + x.plus : "")
-      + (x.phone ? " · SĐT " + x.phone : "") + (x.email ? " · ✉ " + x.email : "") + (dt && !isNaN(dt) ? " · " + dt.toLocaleString("vi-VN") : "");
-    const ms = document.createElement("div"); ms.className = "adm-meta"; ms.textContent = x.msg ? "“" + x.msg + "”" : "";
-    row.append(del, nm, mt); if (x.msg) row.appendChild(ms);
-    box.appendChild(row);
-  });
-}
-function downloadText(name, text, type){
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([text], {type}));
-  a.download = name; a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href), 800);
-}
-$("#admCsv").addEventListener("click", ()=>{
-  const data = loadRsvpAll();
-  const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
-  const rows = [["STT","Họ tên","Quan hệ","Xác nhận tham dự","Người đi kèm","Số điện thoại","Lời nhắn","Thời gian gửi"]];
-  data.forEach((x, i)=>rows.push([i + 1, x.name, x.rel || "", x.attend || "", x.plus || 0, x.phone || "", x.msg || "", x.at || ""]));
-  downloadText("danh-sach-du-le.csv", "\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n"), "text/csv;charset=utf-8");
-});
-$("#admJson").addEventListener("click", ()=>downloadText("danh-sach-du-le.json", JSON.stringify(loadRsvpAll(), null, 2), "application/json"));
-$("#admClear").addEventListener("click", ()=>{
-  if (!loadRsvpAll().length) return;
-  if (!confirm("Xoá toàn bộ danh sách đăng ký trên trình duyệt này?")) return;
-  saveRsvpAll([]); try{ localStorage.removeItem(SAVE_KEY); }catch(_){}
-  renderAdmin();
-});
-$("#admImportBtn").addEventListener("click", ()=>{
-  const box = $("#admImport"), err = $("#admImportErr"), msg = $("#admMsg");
-  let parsed;
-  try{ parsed = JSON.parse(box.value.trim()); }
-  catch(_){ err.style.display = "block"; msg.textContent = ""; return; }
-  err.style.display = "none";
-  const incoming = Array.isArray(parsed) ? parsed : [parsed];
-  const data = loadRsvpAll();
-  const seen = new Set(data.map(x => x.name + "|" + (x.at || "")));
-  let added = 0;
-  for (const x of incoming){
-    if (!x || !x.name) continue;
-    const k = x.name + "|" + (x.at || "");
-    if (seen.has(k)) continue;
-    seen.add(k); data.push(x); added++;
-  }
-  saveRsvpAll(data); renderAdmin();
-  msg.textContent = "Đã nhập thêm " + added + " phiếu. Tổng hiện có " + data.length + " phiếu.";
-  box.value = "";
-});
-function openAdmin(){
-  $("#story").classList.remove("wide-full");
-  screens.forEach(s=>s.classList.remove("active"));
-  $("#adminScreen").classList.add("active");
-  $("#backBtn").style.display = "none";
-  renderAdmin();
-}
-$("#admBack").addEventListener("click", ()=>{ history.replaceState(null, "", location.pathname); switchScreen(0); });
-if (location.hash === "#admin" || new URLSearchParams(location.search).has("admin")) openAdmin();
-
-/* ---------- đếm ngược ---------- */
-function tickCount(){
-  const diff = new Date(CONFIG.ceremonyISO) - new Date();
-  const set = (u,v)=>document.querySelector(`#countdown [data-u="${u}"]`).textContent = String(Math.max(v,0)).padStart(2,"0");
-  if (diff <= 0){ ["d","h","m","s"].forEach(u=>set(u,0)); const l=$("#cdLabel"); if(l) l.textContent = "LỄ ĐÃ DIỄN RA — CẢM ƠN QUÝ KHÁCH ĐÃ ĐẾN DỰ"; return; }
-  set("d", Math.floor(diff/864e5)); set("h", Math.floor(diff/36e5)%24);
-  set("m", Math.floor(diff/6e4)%60);  set("s", Math.floor(diff/1e3)%60);
-}
-tickCount(); setInterval(tickCount, 1000);
-</script>
+<script src="js/config.js?v=20261228"></script>
+<script src="js/rsvp-core.js?v=20261228"></script>
+<script src="js/sfx.js?v=20261228"></script>
+<script src="js/boss.js?v=20261228"></script>
+<script src="js/app.js?v=20261228"></script>
 </body>
 </html>
