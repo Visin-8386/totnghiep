@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#173F2A">
+<title>Lạc đường rồi · Thiệp mời tốt nghiệp Lê Hoàng</title>
+<!-- Trang 404 tự chứa (CSS nội bộ) để hiển thị đúng dù bị gọi từ đường dẫn sâu nào.
+     Link về trang chính dùng đường dẫn gốc /totnghiep/ — đổi thành / nếu dùng tên miền riêng. -->
+<link rel="icon" type="image/svg+xml" href="/totnghiep/assets/favicon.svg">
+<style>
+  :root{--ink:#181209;--paper:#F6F1E3;--card:#FFFDF4;--red:#C23423;--red-dark:#9E2A1C;--green-deep:#173F2A;--gold-bright:#FFD257;--gold-ink:#6F5310;--muted:#5B5142;--focus:#FFD257}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{min-height:100%}
+  body{
+    font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);line-height:1.6;
+    display:flex;align-items:center;justify-content:center;min-height:100dvh;padding:24px 14px 40px;
+    background:
+      radial-gradient(ellipse 70% 40% at 50% 0%,rgba(255,255,255,.10),transparent 70%),
+      repeating-linear-gradient(0deg,transparent 0 47px,rgba(255,255,255,.06) 47px 48px),
+      repeating-linear-gradient(90deg,transparent 0 47px,rgba(255,255,255,.06) 47px 48px),
+      linear-gradient(160deg,#2E7D4F,#20573A 55%,var(--green-deep));
+  }
+  .card{
+    position:relative;width:min(620px,100%);background:var(--paper);border:2px solid var(--ink);border-radius:20px;
+    padding:30px 26px 28px;box-shadow:10px 12px 0 rgba(4,20,10,.4),0 26px 60px rgba(0,0,0,.35);text-align:center;
+  }
+  .card::before{
+    content:"";position:absolute;inset:8px;border:1.5px dashed rgba(24,18,9,.32);border-radius:13px;pointer-events:none;
+  }
+  .code{
+    display:inline-block;font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:12px;letter-spacing:.2em;
+    color:var(--gold-bright);background:var(--ink);border-radius:8px;padding:6px 14px;text-transform:uppercase;
+  }
+  h1{
+    margin-top:14px;font-family:"Arial Narrow","Oswald","Be Vietnam Pro",system-ui,sans-serif;font-weight:800;
+    text-transform:uppercase;letter-spacing:.01em;font-size:clamp(34px,8vw,56px);line-height:1.02;color:var(--ink);
+  }
+  h1 em{font-style:normal;color:var(--red-dark)}
+  p{margin:12px auto 0;max-width:46ch;font-size:15px;color:var(--muted)}
+  p b{color:var(--ink)}
+  .stamp{
+    display:inline-block;margin-top:14px;font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:11.5px;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--red-dark);border:2px solid var(--red-dark);border-radius:7px;
+    padding:4px 12px;transform:rotate(-3deg);background:var(--card);
+  }
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin-top:22px;padding:12px 26px;
+    border:2px solid var(--ink);border-radius:12px;background:var(--red);color:#fff;text-decoration:none;
+    font-family:"Arial Narrow","Oswald",system-ui,sans-serif;font-weight:800;font-size:18px;letter-spacing:.07em;
+    text-transform:uppercase;box-shadow:4px 5px 0 rgba(24,18,9,.28);
+  }
+  .btn:hover{background:var(--red-dark)}
+  .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(24,18,9,.28)}
+  .btn:focus-visible{outline:3px solid #1450C8;outline-offset:3px}
+  .tiny{margin-top:18px;font-size:12px;color:var(--muted);line-height:1.6}
+  @media (max-width:420px){.card{padding:24px 16px 22px}.btn{width:100%}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="card">
+  <span class="code">Lỗi 404 · Không tìm thấy trang</span>
+  <h1>Lạc đường<br><em>rồi!</em></h1>
+  <p>Địa chỉ bạn mở không tồn tại hoặc đã được dời đi. Nhưng buổi lễ tốt nghiệp thì vẫn đang chờ — <b>07:30, Thứ Sáu 15/01/2027, HUTECH Khu E</b>.</p>
+  <div class="stamp">Hồ sơ thất lạc</div><br>
+  <a class="btn" href="/totnghiep/">← Về trang thiệp mời</a>
+  <p class="tiny">Nếu bạn được mời dự lễ tốt nghiệp của <b>Lê Hoàng</b>, hãy quay về trang chính để xác nhận tham dự và xem lời mời, bản đồ, đồng hồ đếm ngược.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# Trang quản trị admin.html đã có <meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+# và không được liệt kê ở bất kỳ đâu trên thiệp. Tệp này chỉ là lớp bảo vệ bổ sung.
+#
+# Lưu ý: với GitHub Pages dạng project site (https://<user>.github.io/totnghiep/), robots.txt
+# phải nằm ở gốc miền (https://<user>.github.io/robots.txt) mới được crawler áp dụng; tệp này
+# nằm trong repo nên sẽ có hiệu lực khi dùng tên miền riêng hoặc khi đặt site ở gốc miền.
+# Khi đó hãy đổi đường dẫn bên dưới cho đúng (vd "/admin.html").
+
+User-agent: *
+Allow: /
+Disallow: /totnghiep/admin.html

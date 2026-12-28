@@ -1,0 +1,190 @@
+# Thiệp mời tốt nghiệp — Lê Hoàng (15.01.2027)
+
+Thiệp mời tốt nghiệp tương tác 7 bước + trang quản trị danh sách khách xác nhận tham dự. Chạy hoàn toàn tĩnh trên GitHub Pages, **không cần build**, không framework, thư viện ngoài hay backend bắt buộc.
+
+- Thiệp: <https://visin-8386.github.io/totnghiep/>
+- Quản trị (không đặt link công khai): `https://visin-8386.github.io/totnghiep/admin.html` — cần mã quản trị mới đọc/ghi được máy chủ.
+
+---
+
+## 1. Có gì trong thiệp?
+
+| Bước | Nội dung | Ghi chú |
+|---|---|---|
+| 1 · Mở hồ sơ | Quét vân tay (chạm/giữ, hoặc bấm) để mở khóa | Nút **Xem nhanh thông tin lễ →** mở thẳng trang lễ; **← Quay lại** luôn đưa về bước 1 |
+| 2 · Hồ sơ đối tượng | Lật hai thanh che, đóng dấu xác thực | Mỗi lần quay lại được làm mới |
+| 3 · Vali kỷ niệm | Kéo/ bấm cần kéo khóa để mở vali | Hỗ trợ bàn phím, cảm ứng, chuột |
+| 4 · Tua máy thời gian | Ảnh bay 4 năm thanh xuân (video nhẹ, không tự phát) + 15 clip kỷ niệm | Clip chỉ tải khi bấm xem trong modal; đóng modal trả focus |
+| 5 · Đấu trường | Game hỏi đáp 3 giám thị hư cấu (Thầy Chữ Nghiêm, Cô Số Học, Sếp Deadline) | Có thể bỏ qua; thắng/thua đều đi tiếp |
+| 6 · Đăng ký danh dự | Form RSVP (tên, SĐT, Gmail, quan hệ, tham dự, đi kèm, lời nhắn) | **Xem mục 3** — cần cấu hình máy chủ mới gửi thật tới chủ nhân |
+| 7 · Trang lễ | Tung mũ, confetti, visa in tên khách, đếm ngược, bản đồ Google, lời mời | Bản đồ chỉ tải khi bấm **Xem bản đồ** |
+
+- Điều hướng: thanh tiến trình 7 bước (bàn phím được), **← Quay lại**, hash `#mo-ho-so`, `#ho-so`, `#vali`, `#ky-niem`, `#dau-truong`, `#dang-ky`, `#le`. `#admin` hoặc `?admin` tự chuyển sang `admin.html`.
+- Cá nhân hóa: thêm `?khach=C%C3%B4%20Lan` vào link để in đúng tên khách trên visa (ưu tiên hơn phiếu đã lưu trên trình duyệt). Ví dụ: `…/?khach=C%C3%B4%20Lan#le`.
+- Tôn trọng `prefers-reduced-motion`: tắt hạt bụi nền, confetti, chuyển cảnh, hiệu ứng game; không autoplay.
+- Toàn bộ nhân vật trong game là **hư cấu**, không dùng hình ảnh/giọng nói của người thật. Dữ liệu khách chỉ nằm trong Google Sheet của chủ nhân (khi đã cấu hình).
+
+## 2. Cấu trúc thư mục
+
+```
+index.html              # Thiệp mời (7 bước)
+admin.html              # Trang chủ nhân: xem/xuất/xoá danh sách đăng ký
+404.html                # Trang 404 tùy chỉnh của GitHub Pages (tự chứa)
+robots.txt              # Chặn admin.html khỏi công cụ tìm kiếm
+.nojekyll               # Giữ nguyên file/thư mục bắt đầu bằng “_” khi deploy Pages
+css/
+  app.css               # Khung thiệp, điều khiển, bước 1–3, RSVP
+  screens.css           # Bước 4–7, modal clip, responsive, reduced-motion
+  admin.css             # Giao diện trang quản trị
+js/
+  config.js             # ★ CẤU HÌNH: tên, ngày, địa điểm, endpoint RSVP, version
+  rsvp-core.js          # Dùng chung app + admin: localStorage, gọi Apps Script, CSV
+  sfx.js                # Hiệu ứng âm thanh tổng hợp bằng Web Audio
+  boss.js               # Game “Đấu trường tốt nghiệp” (canvas)
+  app.js                # Điều phối 7 bước + RSVP + trang lễ
+  admin.js              # Logic trang quản trị
+backend/
+  Code.gs               # ★ Mã Google Apps Script nhận phiếu (dán vào Apps Script)
+assets/
+  bay-ky-niem.mp4 / bay-ky-niem-wide.mp4   # Video ảnh bay (dọc / ngang) ~1,5 MB
+  bay-poster.jpg / bay-poster-wide.jpg     # Poster tương ứng
+  clips/clip00–14.jpg                      # Ảnh thu nhỏ (400×300)
+  full/clip00–14.mp4                       # 15 clip (chỉ tải khi mở modal)
+  photos/…                                 # Ảnh tĩnh dùng trong thiệp
+  favicon.svg, apple-touch-icon.png, og-cover.jpg
+```
+Thư mục `_work/` (nháp, media gốc) và `Chưa có tiêu đề-1-001/` nằm trong `.gitignore`, không được đẩy lên.
+
+## 3. Chạy thử trên máy
+
+```powershell
+cd D:\totnghiep
+python -m http.server 8765
+```
+
+- Thiệp: <http://localhost:8765/>
+- Quản trị: <http://localhost:8765/admin.html>
+
+Có thể mở trực tiếp `index.html` bằng `file://` để xem thiệp (script thường, không dùng ES module), nhưng nên chạy qua HTTP để kiểm tra RSVP, localStorage và gọi Apps Script ổn định như trên GitHub Pages.
+
+## 4. Tùy biến nội dung — `js/config.js`
+
+Mọi thông tin quan trọng nằm trong `window.SITE_CONFIG`:
+
+| Trường | Ý nghĩa |
+|---|---|
+| `version` | Chuỗi phiên bản tài nguyên (vd `"20261228"`). Dùng để chống cache cho video/poster do `app.js` ghép `?v=`. **Mỗi lần sửa CSS/JS/media, tăng số này** trong `config.js` và thay `?v=20261228` trong `index.html`, `admin.html` |
+| `name`, `shortName` | Họ tên đầy đủ (in hoa) và tên ngắn trên nametag |
+| `school`, `course` | Trường/khu và khóa học |
+| `ceremonyISO` | Giờ bắt đầu lễ, ISO 8601 có múi giờ, vd `"2027-01-15T07:30:00+07:00"` — dùng cho đồng hồ đếm ngược |
+| `dateLabel`, `timeLabel` | Chuỗi hiển thị ngày/giờ trên thiệp |
+| `venueName`, `venueAddress`, `mapsQuery` | Địa điểm và từ khóa tìm trên Google Maps |
+| `mrzLines` | 2 dòng MRZ trang trí ở bước 2 |
+| `rsvp.endpoint` | URL Google Apps Script Web App (kết thúc `/exec`). **Để trống** = chế độ xem trước (chỉ lưu máy khách) |
+| `rsvp.maxGuests` | Số người đi kèm tối đa hiển thị trong form (mặc định 3). Nếu đổi, sửa cả `MAX_GUESTS` trong `backend/Code.gs` và các `<option>` của `#rsvpPlus` trong `index.html` |
+
+Ngoài ra khi đổi tên/ngày/website hãy cập nhật:
+- `<title>`, `<meta name="description">`, thẻ Open Graph/Twitter, `<link rel="canonical">`, `og:url`, `og:image` trong `index.html`.
+- Ảnh chia sẻ `assets/og-cover.jpg` (1200×630), favicon, ảnh trong `assets/photos/`, poster/clip.
+- Link tuyệt đối `/totnghiep/…` trong `404.html` và `robots.txt` nếu đổi tên repo hoặc dùng tên miền riêng.
+
+## 5. Bật nhận xác nhận thật (Google Sheet + Apps Script)
+
+Khi `rsvp.endpoint` còn trống, form chỉ lưu trên trình duyệt của khách và **nói rõ là chưa gửi tới chủ nhân** (cả trước khi điền lẫn sau khi gửi). Muốn phiếu thật sự về tay chủ nhân, làm một lần các bước sau (khoảng 5 phút):
+
+1. Tạo một **Google Sheet mới** trên tài khoản Google của chủ nhân (đặt tên tùy ý). Không cần tạo cột trước.
+2. Trong Sheet: **Tiện ích mở rộng (Extensions) → Apps Script**.
+3. Xoá nội dung mặc định trong trình soạn code, dán toàn bộ nội dung [`backend/Code.gs`](backend/Code.gs) rồi lưu (Ctrl+S).
+4. Trong `Code.gs`, sửa dòng:
+   ```js
+   var ADMIN_TOKEN = "DOI-MA-QUAN-TRI-DAI-VA-NGAU-NHIEN";
+   ```
+   thành một chuỗi ngẫu nhiên dài (từ 20–40 ký tự, chữ + số). **Không** dùng giá trị mẫu, **không** đặt mã này trong `js/config.js` hay bất kỳ file nào của trang. Có thể đổi `SHEET_NAME` (mặc định `"RSVP"`); để trống `SPREADSHEET_ID` khi tạo script từ chính Sheet đó.
+5. Bấm **Triển khai (Deploy) → Triển khai mới (New deployment)** → biểu tượng bánh răng → chọn **Ứng dụng web (Web app)**:
+   - **Execute as**: *Me (Tôi)*
+   - **Who has access**: *Anyone (Bất kỳ ai)*
+   - Bấm **Deploy** → **Authorize access** → chọn tài khoản → **Advanced → Go to … (unsafe) → Allow** (cảnh báo này là bình thường với script cá nhân chưa qua kiểm duyệt của Google).
+6. Sao chép **Web app URL** (kết thúc bằng `/exec`). Mở thử URL đó trong trình duyệt: phải thấy JSON `{"ok":true,"service":"totnghiep-rsvp",…}`. Nếu bấm vào mà Google báo lỗi đăng nhập/quyền, làm lại bước 5 với *Who has access = Anyone*.
+7. Dán URL vào `js/config.js`:
+   ```js
+   rsvp: {
+     endpoint: "https://script.google.com/macros/s/AKfycb.../exec",
+     maxGuests: 3
+   }
+   ```
+   Tăng `version`, cập nhật `?v=` trong `index.html`/`admin.html`, rồi đưa lên mạng (hoặc thử local trước).
+8. Kiểm tra thật:
+   - Mở thiệp → đến bước **Đăng ký danh dự** → điền và gửi một phiếu thử. Sau khi gửi phải thấy dòng **“Phiếu đã được ghi nhận tới chủ nhân”** và **không** còn cảnh báo “chỉ lưu trên trình duyệt này”.
+   - Mở Google Sheet: tab **RSVP** xuất hiện với hàng tiêu đề và phiếu vừa gửi.
+   - Mở `admin.html` → nhập `ADMIN_TOKEN` → **Kết nối & tải danh sách máy chủ** → thấy phiếu thử. Xong, có thể xoá phiếu thử ngay trong trang quản trị.
+   - Bấm **Sửa thông tin** trên thiệp (cùng trình duyệt) rồi gửi lại: phiếu được **cập nhật** (không nhân đôi) trên cả máy khách lẫn Google Sheet.
+
+> **Quan trọng:** mỗi lần sửa `Code.gs` (kể cả đổi `ADMIN_TOKEN`), phải vào **Deploy → Manage deployments → biểu tượng bút chì → Version: New version → Deploy**. URL `/exec` cũ vẫn trỏ tới phiên bản cũ nếu chỉ bấm Save.
+
+### Máy chủ làm gì?
+- `submit` (công khai, đúng nhu cầu khách gửi phiếu): kiểm tra dữ liệu phía máy chủ (họ tên ≤ 80, SĐT 9–15 số, Gmail hợp lệ, lời nhắn ≤ 500, số người đi kèm ≤ `MAX_GUESTS`), **upsert theo `id`** (gửi lại thì cập nhật đúng dòng cũ, giữ thời gian gửi ban đầu), bẫy bot `website`, khoá ghi (`LockService`) để tránh ghi đè khi nhiều khách gửi cùng lúc, chống **formula injection** (ký tự `= + - @` đầu ô được vô hiệu hoá, định dạng ô văn bản thuần).
+- `list` / `delete` (chỉ dành cho chủ nhân): bắt buộc `ADMIN_TOKEN` đúng, so sánh không thoát sớm. Thiếu token hoặc token trùng giá trị mẫu/quá ngắn đều bị từ chối.
+- Không có mật khẩu hay khoá bí mật nào trong HTML/JS tĩnh.
+
+## 6. Trang quản trị `admin.html`
+
+- Mở `admin.html` (trên máy chủ hoặc GitHub Pages). Trang có `noindex,nofollow`, không được liệt kê ở đâu; ai biết URL vẫn chỉ xem được bản lưu cục bộ của chính họ, muốn lấy danh sách máy chủ phải có `ADMIN_TOKEN`.
+- **Kết nối máy chủ**: nhập mã quản trị → **Kết nối & tải danh sách máy chủ** → hiện toàn bộ phiếu trên Google Sheet; nhãn nguồn chuyển sang “máy chủ (Google Sheet)”. Mã chỉ lưu trong `sessionStorage` của tab (đóng tab là mất); nút **Quên mã** xoá mã và quay về danh sách cục bộ.
+- **Chưa nhập mã / chưa cấu hình máy chủ**: trang hiển thị phiếu lưu trong `localStorage` của đúng trình duyệt đang mở. Lưu ý trung thực: nếu khách gửi phiếu trên điện thoại của họ và máy chủ chưa được cấu hình, phiếu **không** tự tới máy bạn — chỉ lưu trên máy khách đó.
+- **Bảng / thẻ**: bảng đầy đủ trên màn hình ≥ 961px, thẻ xếp dọc dễ đọc trên điện thoại. Tìm kiếm không phân biệt dấu (tên, SĐT, Gmail, lời nhắn…) và lọc theo xác nhận.
+- **Xuất CSV**: UTF-8 có BOM, đủ 10 cột (STT, Họ tên, Quan hệ, Xác nhận tham dự, Người đi kèm, Số điện thoại, **Gmail**, Lời nhắn, Thời gian gửi, Mã phiếu), mở trực tiếp bằng Excel; ô bắt đầu bằng ký tự công thức được chống injection. **Xuất JSON**: bản sao lưu đầy đủ để nhập lại.
+- **Xoá từng phiếu / Xoá toàn bộ**: luôn hỏi xác nhận. Ở chế độ máy chủ, thao tác **xoá thẳng dòng trên Google Sheet, không hoàn tác** — hãy xuất CSV trước nếu cần. “Xoá toàn bộ” xoá lần lượt từng phiếu rồi đồng bộ lại danh sách thật từ máy chủ; nếu lỗi giữa chừng sẽ báo đã xoá bao nhiêu và hiển thị đúng những phiếu còn lại.
+- **Nhập JSON**: gộp vào danh sách **trên trình duyệt này** (thay thế phiếu trùng mã hoặc trùng tên + liên hệ), không gửi lên máy chủ; tiện khi chuyển dữ liệu giữa các máy hoặc khôi phục bản sao lưu.
+- Xuất CSV/JSON luôn xuất **toàn bộ nguồn đang xem**, không phụ thuộc ô tìm kiếm hay bộ lọc.
+
+## 7. Đưa lên GitHub Pages
+
+Repo `Visin-8386/totnghiep` đã bật GitHub Pages: **Settings → Pages → Build and deployment: Deploy from a branch → `main` → `/ (root)`**. Có `.nojekyll` nên mọi file được phục vụ nguyên trạng.
+
+Quy trình cập nhật thường ngày:
+1. Sửa file (nhớ tăng `version` nếu đổi CSS/JS/media).
+2. Chạy thử local (mục 3), đặc biệt kiểm tra RSVP + `admin.html` nếu có sửa form/máy chủ.
+3. `git add`, `git commit`, `git push origin main`.
+4. Đợi 1–2 phút (tab **Actions** trong repo hiện *pages build and deployment*), mở <https://visin-8386.github.io/totnghiep/> và `…/admin.html`, bấm Ctrl+F5 để tránh cache.
+
+Nếu tạo repo mới: push code → **Settings → Pages** → Deploy from a branch → `main` / `/ (root)` → Save. URL dạng `https://<tài-khoản>.github.io/<tên-repo>/`. Khi đó sửa lại các đường dẫn tuyệt đối trong `index.html` (canonical, OG), `404.html` và `robots.txt`.
+
+**Tên miền riêng:** thêm custom domain trong Settings → Pages, trỏ DNS về GitHub Pages, rồi cập nhật các URL tuyệt đối ở trên. Nhớ đổi `/totnghiep/` trong `404.html` thành `/` nếu đặt ở gốc miền.
+
+## 8. Checklist kiểm thử trước khi phát hành
+
+- [ ] Mở bằng điện thoại + máy tính: S1 quét/giữ hoặc bấm → S2 lật 2 thanh + đóng dấu → S3 kéo khóa → S4 bấm **Thả ảnh bay**, thử **Tạm dừng**, **Bỏ qua** → hiện 15 clip; bấm 1 clip mở modal, Tab/Esc điều khiển được, đóng modal focus trở lại thẻ clip.
+- [ ] **← Quay lại** / thanh tiến trình ở mọi bước; từ S1 bấm **Xem nhanh thông tin lễ →** rồi **← Quay lại** phải về S1. Quay lại S2/S3 phải làm mới. Vào lại S4 sau khi đã xem phải hiện đúng 15 clip, **không tự phát** video.
+- [ ] S5: **Vào trận**, trả lời đúng/sai, thử cả thắng/thua, **Bỏ qua**; bật `prefers-reduced-motion` trong DevTools → hiệu ứng tĩnh, không confetti/bụi.
+- [ ] S6: gửi thiếu tên/SĐT/Gmail sai → báo lỗi đúng ô; gửi hợp lệ → phiếu hiện tóm tắt; **Sửa thông tin** → gửi lại không nhân đôi; bấm gửi hai lần liên tiếp không tạo 2 phiếu. Với `?khach=Cô Lan` visa in “Cô Lan” dù máy đã lưu phiếu tên khác.
+- [ ] Chế độ chưa có endpoint: **trước khi điền** và **sau khi gửi** đều thấy ghi chú “chưa gửi tới chủ nhân”.
+- [ ] Chế độ đã có endpoint: phiếu xuất hiện trên Google Sheet; admin tải được; xoá 1 phiếu/xoá tất cả; xuất CSV mở Excel đúng cột Gmail; nhập JSON hoạt động.
+- [ ] Console trình duyệt không có lỗi CSP/CORS; Google Maps chỉ tải khi bấm **Xem bản đồ**.
+- [ ] Kiểm tra nhanh tương phản chữ/nút (đã đạt WCAG AA theo bảng màu trong `css/app.css`, `css/admin.css`).
+
+## 9. Xử lý sự cố thường gặp
+
+| Hiện tượng | Nguyên nhân thường gặp | Cách xử lý |
+|---|---|---|
+| Trang ghi “Chế độ xem trước…” hoặc admin ghi “chưa cấu hình máy chủ” | `rsvp.endpoint` trong `js/config.js` còn trống hoặc dán sai URL | Dán URL Web App kết thúc `/exec`, tăng `version`, tải lại không dùng cache |
+| Gửi phiếu báo “Không kết nối được máy chủ…” | URL sai/chưa deploy, quyền *Anyone* chưa chọn, chưa cấp quyền, mạng chặn, hoặc CSP chưa cho phép domain | Kiểm tra URL `/exec` mở bằng trình duyệt thấy JSON; làm lại bước 5 mục 5; CSP `connect-src` trong `index.html`/`admin.html` phải có `https://script.google.com https://script.googleusercontent.com` (thêm domain khác nếu bạn dùng nơi khác) |
+| Admin báo “Mã quản trị không đúng.” | Nhập sai `ADMIN_TOKEN` (hoặc còn khoảng trắng) | Nhập đúng mã trong `Code.gs`; quên mã thì đổi `ADMIN_TOKEN` rồi tạo **New version** |
+| “Máy chủ chưa cấu hình ADMIN_TOKEN…” / “ADMIN_TOKEN quá ngắn…” | Chưa đổi giá trị mẫu hoặc mã dưới 12 ký tự | Đặt chuỗi ngẫu nhiên ≥ 20 ký tự, tạo **New version** |
+| Sửa `Code.gs` xong nhưng máy chủ vẫn chạy code cũ | Chưa tạo phiên bản triển khai mới | Deploy → Manage deployments → bút chì → Version: **New version** → Deploy |
+| “Trang tính RSVP không đúng mẫu cột.” | Tab `RSVP` đang có dữ liệu/cột khác mẫu | Đổi `SHEET_NAME` sang tên tab mới, hoặc xoá tab cũ để script tự tạo lại (nhớ sao lưu dữ liệu cũ) |
+| “Không tìm thấy Google Sheet…” / lỗi quyền với Sheet | Script độc lập không gắn với Sheet nào | Tạo Apps Script từ **Extensions** của chính Sheet đó, hoặc điền `SPREADSHEET_ID` (phần giữa `/d/…/edit`) |
+| Khách gửi phiếu nhưng admin không thấy | Khách gửi lúc endpoint còn trống (chỉ lưu máy khách), hoặc admin đang xem bản cục bộ trong khi phiếu đã lên máy chủ | Cấu hình endpoint; trong admin nhập mã và bấm tải máy chủ |
+| Video ảnh bay không phát | Thiếu file media, hoặc trình duyệt chặn phát tự động | Kiểm tra `assets/bay-ky-niem*.mp4`; người xem cần bấm nút **Thả ảnh bay** (chủ ý, không autoplay) |
+| Bản đồ trống | Chưa bấm **Xem bản đồ**, mạng chặn Google, hoặc CSP `frame-src` thiếu domain | Bấm nút tải bản đồ; kiểm tra `frame-src https://www.google.com https://maps.google.com` trong `index.html` |
+| Không tải được file CSV/JSON | Trình duyệt chặn blob download hoặc ở chế độ riêng tư hạn chế | Thử lại trên Chrome/Edge/Firefox thường, không dùng chế độ ẩn danh nghiêm ngặt |
+
+## 10. Ghi chú kỹ thuật & bảo mật
+
+- **Không inline script**, không `onclick=…`, không framework. CSP đặt bằng `<meta http-equiv="Content-Security-Policy">` ở `index.html` và `admin.html`; mọi mã nguồn là file riêng cùng gốc.
+- **Chống XSS**: cả trang thiệp lẫn admin chỉ dùng `textContent`/DOM API khi hiển thị dữ liệu người dùng; admin không dùng `innerHTML`.
+- **Chống CSV injection**: `RsvpCore.buildCsv` thêm dấu `'` trước ô bắt đầu bằng `= + - @`, và server cũng vô hiệu hoá các ô như vậy khi ghi Google Sheet.
+- **Riêng tư**: nội dung khách nhập (tên, SĐT, Gmail, lời nhắn) chỉ được gửi tới Apps Script của chủ nhân khi đã cấu hình; không có analytics, không nhúng mạng xã hội, không dùng media/giọng nói của người thật. Google Maps là iframe chỉ tải sau khi người xem bấm.
+- **Khóa localStorage** (dùng chung `rsvp-core.js`): `totnghiep_rsvp_list` (danh sách phiếu trên máy khách), `totnghiep_rsvp` (phiếu gần nhất để điền sẵn), `totnghiep_rsvp_migrated_v2` (đánh dấu đã chuyển dữ liệu cũ); `sessionStorage`: `totnghiep_admin_token` (chỉ ở trang admin).
+- **Giới hạn dữ liệu**: họ tên ≤ 80 ký tự, SĐT 9–15 chữ số (≤ 24 ký tự), Gmail ≤ 120, lời nhắn ≤ 500, đi kèm ≤ 3; máy chủ kiểm tra lại toàn bộ.
+- **Hiệu năng**: ảnh thu nhỏ clip là `<img>` tĩnh; video ảnh bay `preload="none"`, chỉ gắn nguồn khi cần; video clip trong modal chỉ gắn `src` khi mở; canvas nền/game tạm dừng khi rời bước hoặc ẩn tab; tôn trọng `prefers-reduced-motion`.
+- **Bản quyền**: mã nguồn và media trong repo phục vụ thiệp mời tốt nghiệp cá nhân của Lê Hoàng; vui lòng không dùng lại hình ảnh/clip khi chưa được phép.

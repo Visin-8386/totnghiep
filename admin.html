@@ -3,160 +3,165 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Trang chủ nhân — Danh sách đăng ký dự lễ</title>
-<style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{font-family:system-ui,"Segoe UI",sans-serif;color:#17130c;background:linear-gradient(160deg,#358a58,#256b45 55%,#1d5636);min-height:100vh;padding:22px 14px 48px}
-  .wrap{max-width:980px;margin:0 auto}
-  .card{background:#f7f1de;border:2px solid #17130c;border-radius:14px;box-shadow:6px 8px 0 rgba(0,0,0,.3);padding:22px 20px}
-  .kicker{font-size:11px;font-weight:900;letter-spacing:.24em;color:#e94f3d;text-transform:uppercase}
-  h1{font-size:28px;margin:8px 0 4px;text-transform:uppercase}
-  .sub{font-size:13.5px;opacity:.75;line-height:1.6;max-width:640px}
-  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
-  .stat{background:#17130c;color:#f7f1de;border-radius:12px;padding:14px;text-align:center}
-  .stat .n{font-size:30px;font-weight:900;color:#c9a227;line-height:1}
-  .stat .l{font-size:10.5px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;opacity:.75;margin-top:6px}
-  .bar{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
-  button{border:2px solid #17130c;background:#17130c;color:#f7f1de;border-radius:9px;padding:11px 16px;font-weight:900;font-size:13.5px;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.3)}
-  button.alt{background:#fffdf4;color:#17130c}
-  button.danger{background:#e94f3d;color:#fff}
-  button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(0,0,0,.3)}
-  button:focus-visible{outline:3px solid #c9a227;outline-offset:2px}
-  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
-  th,td{border-bottom:1.5px solid rgba(23,19,12,.18);padding:10px 8px;text-align:left;vertical-align:top}
-  th{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.6}
-  tr:last-child td{border-bottom:none}
-  .attend-yes{color:#2e7d4f;font-weight:900}
-  .attend-maybe{color:#b35c33;font-weight:900}
-  .del{background:none;border:none;color:#e94f3d;box-shadow:none;padding:4px 8px;font-size:16px}
-  .empty{border:2px dashed rgba(23,19,12,.4);border-radius:12px;padding:26px 18px;text-align:center;font-weight:700;opacity:.75;line-height:1.7;margin-top:14px}
-  textarea{width:100%;min-height:86px;border:2px solid #17130c;border-radius:10px;background:#fffdf4;padding:12px;font-family:inherit;font-size:13.5px}
-  .hint{font-size:12.5px;opacity:.7;line-height:1.6;margin-top:8px}
-  .row2{display:grid;grid-template-columns:1fr;gap:0}
-  @media(max-width:640px){ th:nth-child(6),td:nth-child(6),th:nth-child(8),td:nth-child(8){display:none} }
-</style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="referrer" content="no-referrer">
+<title>Quản trị danh sách dự lễ · Lê Hoàng</title>
+<meta name="theme-color" content="#173F2A">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261228">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin.css?v=20261228">
 </head>
 <body>
-<div class="wrap">
-  <div class="card">
-    <div class="kicker">Chỉ dành cho chủ nhân thiệp</div>
-    <h1>Danh sách đăng ký dự lễ</h1>
-    <p class="sub">Trang này đọc các phiếu khách đã đăng ký và lưu ngay trên trình duyệt này (localStorage). Hãy mở trang này bằng đúng trình duyệt/máy nơi khách đã điền phiếu, hoặc dùng mục <b>Nhập dữ liệu</b> bên dưới để gộp phiếu từ máy khác.</p>
+<a class="skip-link" href="#main">Bỏ qua tới nội dung</a>
 
-    <div class="stats">
-      <div class="stat"><div class="n" id="stTotal">0</div><div class="l">Tổng phiếu</div></div>
-      <div class="stat"><div class="n" id="stYes">0</div><div class="l">Chắc chắn đến</div></div>
-      <div class="stat"><div class="n" id="stPeople">0</div><div class="l">Tổng người (gồm đi kèm)</div></div>
-      <div class="stat"><div class="n" id="stMaybe">0</div><div class="l">Chưa chắc chắn</div></div>
+<main class="wrap" id="main">
+
+  <header class="hero">
+    <div class="hero-copy">
+      <div class="kicker">Chỉ dành cho chủ nhân thiệp</div>
+      <h1>Danh sách đăng ký dự lễ</h1>
+      <p class="sub">Theo dõi ai đã xác nhận tham dự lễ tốt nghiệp. Khi máy chủ nhận phiếu đã được cấu hình, nhập mã quản trị để tải toàn bộ danh sách từ Google Sheet; nếu chưa cấu hình, trang chỉ đọc được phiếu lưu trên trình duyệt này.</p>
+    </div>
+    <a class="btn ghost-light hero-back" href="index.html">← Về trang thiệp</a>
+  </header>
+
+  <noscript>
+    <div class="noscript-banner" role="alert">
+      <strong>Trang quản trị cần JavaScript để hoạt động.</strong>
+      Vui lòng bật JavaScript rồi tải lại trang. Không có mã quản trị thì không xem được danh sách trên máy chủ.
+    </div>
+  </noscript>
+
+  <!-- ============ KẾT NỐI MÁY CHỦ ============ -->
+  <section class="panel auth-panel" aria-labelledby="authTitle">
+    <div class="panel-head">
+      <div>
+        <div class="kicker kicker-dark">Kết nối dữ liệu</div>
+        <h2 id="authTitle">Máy chủ xác nhận</h2>
+      </div>
+    </div>
+    <p class="hint" id="endpointState">Đang kiểm tra cấu hình máy chủ…</p>
+
+    <form id="authForm" novalidate hidden>
+      <div class="auth-grid">
+        <div class="field">
+          <label for="adminToken">Mã quản trị (ADMIN_TOKEN trong Apps Script)</label>
+          <input id="adminToken" name="adminToken" type="password" autocomplete="current-password" spellcheck="false" autocapitalize="off" maxlength="200" aria-describedby="tokenHint">
+        </div>
+        <div class="auth-actions">
+          <button type="submit" class="btn gold" id="btnConnect">Kết nối &amp; tải danh sách</button>
+          <button type="button" class="btn alt" id="btnLogout" title="Xoá mã khỏi tab này và quay về danh sách lưu trên trình duyệt" hidden>Quên mã</button>
+        </div>
+      </div>
+      <p class="form-error" id="authError" role="alert" hidden></p>
+      <p class="hint" id="tokenHint">Mã chỉ lưu tạm trong <code>sessionStorage</code> của tab này — đóng tab là mất. Mã quản trị nằm trong Apps Script, không nằm trong file tĩnh của trang.</p>
+    </form>
+  </section>
+
+  <!-- ============ NGUỒN DỮ LIỆU ============ -->
+  <p class="source-badge" id="sourceBadge" data-mode="local">Đang đọc danh sách…</p>
+
+  <!-- ============ THỐNG KÊ ============ -->
+  <section class="stats" aria-label="Thống kê nhanh">
+    <div class="stat"><div class="n" id="stTotal">0</div><div class="l">Tổng phiếu</div></div>
+    <div class="stat"><div class="n" id="stYes">0</div><div class="l">Chắc chắn đến</div></div>
+    <div class="stat"><div class="n" id="stPeople">0</div><div class="l">Người sẽ đến (gồm đi kèm)</div></div>
+    <div class="stat"><div class="n" id="stMaybe">0</div><div class="l">Chưa chắc / báo lại</div></div>
+  </section>
+
+  <!-- ============ DANH SÁCH ============ -->
+  <section class="panel list-panel" aria-labelledby="listTitle">
+    <div class="panel-head">
+      <div>
+        <div class="kicker kicker-dark">Hồ sơ danh dự</div>
+        <h2 id="listTitle" tabindex="-1">Danh sách phiếu</h2>
+      </div>
+      <span class="count-pill" id="resultCount">0 phiếu</span>
     </div>
 
-    <div class="bar">
-      <button id="btnCsv">⤓ Xuất CSV (mở bằng Excel)</button>
-      <button id="btnJson" class="alt">⤓ Xuất JSON</button>
-      <button id="btnClear" class="danger">Xoá toàn bộ</button>
+    <div class="filters">
+      <div class="field">
+        <label for="searchInput">Tìm kiếm</label>
+        <input id="searchInput" type="search" placeholder="Tên, SĐT, Gmail, lời nhắn…" autocomplete="off" spellcheck="false" aria-controls="listRegion">
+      </div>
+      <div class="field">
+        <label for="attendFilter">Xác nhận</label>
+        <select id="attendFilter">
+          <option value="all">Tất cả</option>
+          <option value="yes">Chắc chắn đến</option>
+          <option value="maybe">Chưa chắc / báo lại</option>
+        </select>
+      </div>
     </div>
 
-    <div id="listWrap"></div>
+    <div class="toolbar" role="group" aria-label="Xuất và xoá danh sách">
+      <div class="tool-group">
+        <button type="button" class="btn primary small" id="btnCsv">⤓ Xuất CSV (Excel)</button>
+        <button type="button" class="btn alt small" id="btnJson">⤓ Xuất JSON</button>
+        <button type="button" class="btn alt small" id="btnReload">↻ Tải lại</button>
+      </div>
+      <button type="button" class="btn danger-outline small" id="btnClear" title="Xoá toàn bộ phiếu của nguồn đang xem">Xoá toàn bộ</button>
+    </div>
 
-    <h2 style="font-size:17px;margin:26px 0 8px">Nhập dữ liệu từ máy khác</h2>
-    <p class="hint">Dán một đoạn JSON (mảng phiếu hoặc một phiếu đơn) rồi bấm Nhập — các phiếu trùng tên + thời điểm sẽ tự bỏ qua.</p>
-    <textarea id="importBox" placeholder='[{"name":"Cô Lan","rel":"Thầy cô","attend":"Chắc chắn sẽ đến","plus":"1","phone":"090...","msg":"...","at":"2026-..."}]'></textarea>
-    <div class="bar"><button id="btnImport" class="alt">Nhập &amp; gộp vào danh sách</button></div>
-    <p class="hint" id="importMsg" role="status"></p>
-  </div>
-</div>
+    <div id="listRegion" class="list-region">
+      <div id="emptyState" class="empty" hidden></div>
 
-<script>
-const LIST_KEY = "totnghiep_rsvp_list";
-const ONE_KEY = "totnghiep_rsvp";
-function loadAll(){
-  let arr = [];
-  try{ arr = JSON.parse(localStorage.getItem(LIST_KEY) || "[]"); }catch(_){ arr = []; }
-  if (!Array.isArray(arr)) arr = [];
-  if (!arr.length){
-    try{
-      const one = JSON.parse(localStorage.getItem(ONE_KEY) || "null");
-      if (one && one.name) arr = [one];
-    }catch(_){}
-  }
-  return arr.filter(x => x && x.name);
-}
-function saveAll(arr){ try{ localStorage.setItem(LIST_KEY, JSON.stringify(arr)); }catch(_){} }
-function esc(s){ const d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
-function fmtDate(iso){
-  const d = new Date(iso || "");
-  return isNaN(d) ? "—" : d.toLocaleString("vi-VN");
-}
-let data = loadAll();
-function render(){
-  const yes = data.filter(x => String(x.attend).includes("Chắc chắn"));
-  const maybe = data.length - yes.length;
-  const people = data.reduce((s, x) => s + (String(x.attend).includes("Chắc chắn") ? 1 + (parseInt(x.plus || 0, 10) || 0) : 0), 0);
-  document.getElementById("stTotal").textContent = data.length;
-  document.getElementById("stYes").textContent = yes.length;
-  document.getElementById("stPeople").textContent = people;
-  document.getElementById("stMaybe").textContent = maybe;
-  const wrap = document.getElementById("listWrap");
-  if (!data.length){
-    wrap.innerHTML = '<div class="empty">Chưa có phiếu đăng ký nào trên trình duyệt này.<br>Khách điền phiếu ở trang "Đăng ký danh dự" sẽ hiện tại đây.</div>';
-    return;
-  }
-  let h = '<table><thead><tr><th>#</th><th>Tên khách</th><th>Quan hệ</th><th>Xác nhận</th><th>Đi kèm</th><th>SĐT</th><th>Gmail</th><th>Lời nhắn</th><th>Thời gian</th><th></th></tr></thead><tbody>';
-  data.forEach((x, i)=>{
-    const isYes = String(x.attend).includes("Chắc chắn");
-    h += "<tr><td>" + (i + 1) + "</td><td><b>" + esc(x.name) + "</b></td><td>" + esc(x.rel || "—") + "</td>"
-      + '<td class="' + (isYes ? "attend-yes" : "attend-maybe") + '">' + esc(x.attend || "—") + "</td>"
-      + "<td>" + esc(x.plus === "0" || !x.plus ? "—" : "+" + x.plus) + "</td><td>" + esc(x.phone || "—") + "</td><td>" + esc(x.email || "—") + "</td>"
-      + "<td>" + esc(x.msg || "—") + "</td><td>" + fmtDate(x.at) + "</td>"
-      + '<td><button class="del" data-del="' + i + '" aria-label="Xoá phiếu ' + esc(x.name) + '">✕</button></td></tr>';
-  });
-  h += "</tbody></table>";
-  wrap.innerHTML = h;
-  wrap.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", ()=>{
-    data.splice(parseInt(b.dataset.del, 10), 1);
-    saveAll(data); render();
-  }));
-}
-function download(name, text, type){
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([text], {type}));
-  a.download = name; a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href), 800);
-}
-document.getElementById("btnCsv").addEventListener("click", ()=>{
-  const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
-  const rows = [["STT","Họ tên","Quan hệ","Xác nhận tham dự","Người đi kèm","Số điện thoại","Gmail","Lời nhắn","Thời gian gửi"]];
-  data.forEach((x, i)=>rows.push([i + 1, x.name, x.rel || "", x.attend || "", x.plus || 0, x.phone || "", x.email || "", x.msg || "", fmtDate(x.at)]));
-  download("danh-sach-du-le.csv", "\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n"), "text/csv;charset=utf-8");
-});
-document.getElementById("btnJson").addEventListener("click", ()=>{
-  download("danh-sach-du-le.json", JSON.stringify(data, null, 2), "application/json");
-});
-document.getElementById("btnClear").addEventListener("click", ()=>{
-  if (!data.length) return;
-  if (!confirm("Xoá toàn bộ danh sách đăng ký trên trình duyệt này?")) return;
-  data = []; saveAll(data); render();
-});
-document.getElementById("btnImport").addEventListener("click", ()=>{
-  const box = document.getElementById("importBox");
-  const msg = document.getElementById("importMsg");
-  let parsed;
-  try{ parsed = JSON.parse(box.value.trim()); }
-  catch(_){ msg.textContent = "Dữ liệu dán vào không phải JSON hợp lệ — kiểm tra lại đoạn đã dán."; return; }
-  const incoming = Array.isArray(parsed) ? parsed : [parsed];
-  const key = x => String(x.name || "") + "|" + String(x.at || "");
-  const seen = new Set(data.map(key));
-  let added = 0;
-  for (const x of incoming){
-    if (!x || !x.name) continue;
-    if (seen.has(key(x))) continue;
-    seen.add(key(x)); data.push(x); added++;
-  }
-  saveAll(data); render();
-  msg.textContent = "Đã nhập thêm " + added + " phiếu mới. Tổng danh sách hiện có " + data.length + " phiếu.";
-  box.value = "";
-});
-render();
-</script>
+      <div id="tableWrap" class="table-wrap" hidden>
+        <table>
+          <caption class="sr-only">Danh sách phiếu đăng ký dự lễ</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="c-num">STT</th>
+              <th scope="col">Họ tên</th>
+              <th scope="col">Quan hệ</th>
+              <th scope="col">Xác nhận</th>
+              <th scope="col">Đi kèm</th>
+              <th scope="col">SĐT</th>
+              <th scope="col">Gmail</th>
+              <th scope="col">Lời nhắn</th>
+              <th scope="col">Thời gian gửi</th>
+              <th scope="col" class="c-act">Xoá</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+      <div id="cardsWrap" class="cards-wrap" hidden>
+        <ul id="cardList" class="cards" aria-label="Danh sách phiếu đăng ký dự lễ"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ NHẬP JSON ============ -->
+  <details class="panel import-panel">
+    <summary>Nhập JSON từ máy khác / bản sao lưu</summary>
+    <div class="details-body">
+      <p class="hint">Dán mảng JSON (lấy từ nút “Xuất JSON” ở trên) hoặc một phiếu đơn để gộp vào danh sách lưu trên trình duyệt này. Phiếu trùng mã hoặc trùng tên + liên hệ sẽ được cập nhật thay vì nhân đôi. Thao tác này <b>không gửi lên máy chủ</b>.</p>
+      <div class="field">
+        <label for="importBox">Dữ liệu JSON cần nhập</label>
+        <textarea id="importBox" rows="6" spellcheck="false" autocomplete="off" placeholder='[{"name":"Cô Lan","rel":"Thầy cô","attend":"Chắc chắn sẽ đến","plus":"1","phone":"090...","email":"...","msg":"...","at":"2026-..."}]'></textarea>
+      </div>
+      <div class="import-actions">
+        <button type="button" class="btn alt" id="btnImport">Nhập &amp; gộp vào danh sách trình duyệt</button>
+      </div>
+      <p class="msg" id="importMsg" role="status" aria-live="polite"></p>
+    </div>
+  </details>
+
+  <footer class="foot">
+    Dữ liệu đăng ký là thông tin cá nhân — chỉ chủ nhân thiệp nên xem. Trang này được đánh dấu <code>noindex</code> và yêu cầu mã quản trị để đọc/ghi máy chủ.<br>
+    <a href="index.html">← Về trang thiệp mời</a>
+  </footer>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="js/config.js?v=20261228"></script>
+<script src="js/rsvp-core.js?v=20261228"></script>
+<script src="js/admin.js?v=20261228"></script>
 </body>
 </html>
