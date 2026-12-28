@@ -18,7 +18,7 @@
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const pad2 = n => String(n).padStart(2, "0");
-  const SV = String(CFG.version || "20261228"); // phiên bản tài nguyên (cache-busting)
+  const SV = String(CFG.version || "20261229"); // phiên bản tài nguyên (cache-busting)
   const asset = p => p + "?v=" + SV;
 
   /* ---------- phần tử chung ---------- */
@@ -78,12 +78,8 @@
       mapLink.target = "_blank";
       mapLink.rel = "noopener noreferrer";
     }
-    const s4DaysEl = $(".s4-days[data-days]");
-    if (s4DaysEl) {
-      if (typeof CFG.days === "number" && isFinite(CFG.days) && CFG.days > 0) {
-        s4DaysEl.textContent = Math.round(CFG.days).toLocaleString("vi-VN");
-      }
-      FLY_DAYS = parseInt(String(s4DaysEl.textContent || "").replace(/\D+/g, ""), 10) || 1460;
+    if (typeof CFG.days === "number" && isFinite(CFG.days) && CFG.days > 0) {
+      FLY_DAYS = Math.round(CFG.days);
     }
   }
 
@@ -159,6 +155,10 @@
     Sfx.setEnabled(on);
     applySoundUI();
     if (on) { Sfx.warm(); Sfx.scan(); }
+    else {
+      const vp = $("#voicePlayer");
+      if (vp) { try { vp.pause(); vp.currentTime = 0; } catch (err) { /* bỏ qua */ } }
+    }
   });
   document.addEventListener("pointerdown", () => Sfx.warm(), { passive: true });
   document.addEventListener("keydown", () => Sfx.warm());
@@ -560,144 +560,204 @@
   s3Next.addEventListener("click", () => { if (!s3Next.disabled) go(3); });
 
   /* ============================================================
-     BƯỚC 4 · TUA MÁY THỜI GIAN (trình phát kỷ niệm)
+     BƯỚC 4 · TUA MÁY THỜI GIAN (video ảnh bay + 15 clip nổi)
      ============================================================ */
   const s4Sec = $("#ky-niem"), flyVideo = $("#flyVideo");
   const tlNum = $("#tlNum"), tlBar = $("#tlBar"), tlBarFill = $("#tlBarFill");
-  const tlPlay = $("#tlPlay"), tlPause = $("#tlPause"), tlSkip = $("#tlSkip");
-  const finaleClips = $("#finaleClips"), finaleHead = $("#finaleHead"), bossGo = $("#bossGo");
-  const flyStatus = $("#flyStatus");
+  const tlPlay = $("#tlPlay"), flyOverlay = $("#flyOverlay");
+  const finaleClips = $("#finaleClips"), finaleHead = $("#finaleHead"), flyStatus = $("#flyStatus");
 
-  let s4State = "idle", s4Done = false, s4Pending = false;
+  let s4Done = false;
+  const FLY_POSTER_WIDE = asset("assets/bay-poster-wide.jpg");
+  const FLY_POSTER_TALL = asset("assets/bay-poster.jpg");
 
-  function s4EnsureMedia(force) {
-    const land = window.innerWidth >= window.innerHeight;
-    const wantSrc = asset(land ? "assets/bay-ky-niem-wide.mp4" : "assets/bay-ky-niem.mp4");
-    const wantPoster = asset(land ? "assets/bay-poster-wide.jpg" : "assets/bay-poster.jpg");
-    if (flyVideo.getAttribute("poster") !== wantPoster) flyVideo.setAttribute("poster", wantPoster);
-    if (force || flyVideo.getAttribute("src") !== wantSrc) {
-      flyVideo.setAttribute("src", wantSrc);
-      // Chỉ gọi load() khi cần tải lại khỏi lỗi; gán src với preload="none" không tải video sớm.
-      if (force) { try { flyVideo.load(); } catch (err) { /* bỏ qua */ } }
+  function s4SetState(st) {
+    s4Sec.dataset.state = st;
+  }
+  function syncFlyPoster() {
+    const want = window.innerWidth >= window.innerHeight ? FLY_POSTER_WIDE : FLY_POSTER_TALL;
+    if (flyVideo.getAttribute("poster") !== want) flyVideo.setAttribute("poster", want);
+  }
+  function showFinale(show) {
+    s4Sec.classList.toggle("finale-on", show);
+    finaleClips.classList.toggle("show", show);
+    if (show) {
+      finaleClips.removeAttribute("inert");
+      finaleClips.removeAttribute("aria-hidden");
+    } else {
+      finaleClips.setAttribute("inert", "");
+      finaleClips.setAttribute("aria-hidden", "true");
+    }
+    // Hai khung clip góc dưới bị ẩn khi hiện 9 clip cuối — bỏ khỏi thứ tự Tab và cây trợ năng.
+    $$(".fc-bl, .fc-br", s4Sec).forEach(b => {
+      if (show) {
+        b.setAttribute("inert", "");
+        b.setAttribute("aria-hidden", "true");
+      } else {
+        b.removeAttribute("inert");
+        b.removeAttribute("aria-hidden");
+      }
+    });
+    const cnt = $("#tlCount", flyOverlay);
+    if (cnt) {
+      if (show) cnt.setAttribute("aria-hidden", "true");
+      else cnt.removeAttribute("aria-hidden");
     }
   }
-  function s4Sync() {
-    if (s4Done) s4State = "done";
-    s4Sec.dataset.state = s4State;
-    const playing = s4State === "playing" && !s4Done;
-    tlPlay.hidden = s4Done || playing;
-    tlPause.hidden = s4Done || !playing;
-    tlPlay.disabled = s4Pending || playing || s4Done;
-    tlPlay.textContent = s4Pending
-      ? "⏳ Đang tải ảnh…"
-      : (s4State === "paused" ? "▶ Bay tiếp (9 giây)" : "▶ Thả ảnh bay (9 giây)");
-    tlPause.disabled = false;
-    finaleClips.hidden = !s4Done;
+  function playFlyClips() {
+    $$(".fly-clip video", s4Sec).forEach(v => {
+      try {
+        const p = v.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      } catch (err) { /* bỏ qua */ }
+    });
+  }
+  function pauseS4Clips() {
+    $$(".fly-clip video, .fin-card video", s4Sec).forEach(v => {
+      try { v.pause(); } catch (err) { /* bỏ qua */ }
+    });
+  }
+  function finishFly() {
+    if (s4Done) return;
+    s4Done = true;
+    flyOverlay.classList.remove("playing");
+    try { flyVideo.pause(); } catch (err) { /* bỏ qua */ }
+    showFinale(true);
+    s4SetState("done");
+    $$(".fin-card video", finaleClips).forEach(v => {
+      try {
+        const p = v.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      } catch (err) { /* bỏ qua */ }
+    });
+    tlNum.textContent = FLY_DAYS.toLocaleString("vi-VN");
+    tlBarFill.style.width = "100%";
+    tlBar.setAttribute("aria-valuenow", "100");
+    tlPlay.disabled = false;
+    tlPlay.textContent = "✓ Bay xong 4 năm — gặp boss cuối →";
+    flyStatus.textContent = "Đã bay xong 4 năm thanh xuân. 15 clip kỷ niệm đã sẵn sàng.";
+    if (currentStep === 3 && !clipOpen) {
+      try { finaleHead.focus({ preventScroll: true }); } catch (err) { /* bỏ qua */ }
+    }
+    Sfx.scan();
+  }
+  function enterS4() {
+    syncFlyPoster();
     if (s4Done) {
-      tlNum.textContent = FLY_DAYS.toLocaleString("vi-VN");
-      tlBarFill.style.width = "100%";
-      tlBar.setAttribute("aria-valuenow", "100");
+      showFinale(true);
+      flyOverlay.classList.remove("playing");
+      try { flyVideo.pause(); } catch (err) { /* bỏ qua */ }
+      s4SetState("done");
+      tlPlay.disabled = false;
+      tlPlay.textContent = "✓ Bay xong 4 năm — gặp boss cuối →";
+      playFlyClips();
+      $$(".fin-card video", finaleClips).forEach(v => {
+        if (v.paused) {
+          try {
+            const p = v.play();
+            if (p && typeof p.catch === "function") p.catch(() => {});
+          } catch (err) { /* bỏ qua */ }
+        }
+      });
+      return;
+    }
+    playFlyClips();
+    if (flyVideo.ended) { try { flyVideo.currentTime = 0; } catch (err) { /* bỏ qua */ } }
+    // preload="none": chỉ tải video ảnh bay khi thật sự vào bước 4 (không tải sớm lúc mở thiệp).
+    try { if (flyVideo.networkState === 0) flyVideo.load(); } catch (err) { /* bỏ qua */ }
+    let p;
+    try { p = flyVideo.play(); } catch (err) { p = null; }
+    if (p && typeof p.then === "function") {
+      p.catch(() => {
+        if (s4Done || currentStep !== 3 || !flyVideo.paused) return;
+        const t = flyVideo.currentTime || 0;
+        s4SetState(t > 0.2 ? "paused" : "idle");
+        tlPlay.disabled = false;
+        tlPlay.textContent = t > 0.2 ? "▶ Bay tiếp (9 giây)" : "▶ Thả toàn bộ ảnh bay (9 giây)";
+        flyStatus.textContent = "Không tự phát được video ảnh bay. Bấm nút để thả ảnh bay.";
+      });
+    } else if (!p && flyVideo.paused) {
+      s4SetState("idle");
+      tlPlay.disabled = false;
+      tlPlay.textContent = "▶ Thả toàn bộ ảnh bay (9 giây)";
     }
   }
-  function s4Progress() {
+  function leaveS4() {
+    if (!flyVideo.paused) { try { flyVideo.pause(); } catch (err) { /* bỏ qua */ } }
+    pauseS4Clips();
+    if (s4Done) {
+      flyOverlay.classList.remove("playing");
+      s4SetState("done");
+      return;
+    }
+    if (!flyVideo.ended) {
+      const t = flyVideo.currentTime || 0;
+      s4SetState(t > 0.2 ? "paused" : "idle");
+      tlPlay.disabled = false;
+      tlPlay.textContent = t > 0.2 ? "▶ Bay tiếp (9 giây)" : "▶ Thả toàn bộ ảnh bay (9 giây)";
+    }
+  }
+  flyVideo.addEventListener("timeupdate", () => {
     if (s4Done) return;
     const dur = flyVideo.duration;
     if (!isFinite(dur) || dur <= 0) return;
-    const p = clamp(flyVideo.currentTime / dur, 0, 1);
+    const p = Math.min(flyVideo.currentTime / dur, 1);
     tlNum.textContent = Math.floor(FLY_DAYS * p).toLocaleString("vi-VN");
-    tlBarFill.style.width = (p * 100).toFixed(1) + "%";
+    tlBarFill.style.width = (p * 100) + "%";
     tlBar.setAttribute("aria-valuenow", String(Math.round(p * 100)));
-    if (dur - flyVideo.currentTime <= 0.3) finishFly(false);
-  }
-  function finishFly(skipped) {
-    if (s4Done) return;
-    s4Done = true; s4Pending = false; s4State = "done";
-    try { flyVideo.pause(); } catch (err) { /* bỏ qua */ }
-    s4Sync();
-    flyStatus.textContent = skipped
-      ? "Đã bỏ qua cảnh ảnh bay. 15 clip kỷ niệm đã sẵn sàng."
-      : "Đã bay xong 4 năm thanh xuân. 15 clip kỷ niệm đã sẵn sàng.";
-    Sfx.scan();
-    if (currentStep === 3) {
-      try { finaleHead.focus({ preventScroll: true }); } catch (err) { /* bỏ qua */ }
-    }
-  }
-  function enterS4() {
-    s4EnsureMedia(false);
-    if (s4Done) { s4Sync(); return; }
-    s4Pending = false;
-    if (!flyVideo.paused) s4State = "playing";
-    else if (flyVideo.currentTime > 0.15 && !flyVideo.ended) s4State = "paused";
-    else s4State = "idle";
-    s4Sync();
-  }
-  function leaveS4() {
-    s4Pending = false;
-    if (s4Done) { s4Sync(); return; }
-    if (!flyVideo.paused) {
-      try { flyVideo.pause(); } catch (err) { /* bỏ qua */ }
-    }
-    if (s4State === "playing") s4State = flyVideo.currentTime > 0.15 ? "paused" : "idle";
-    s4Sync();
-  }
-  flyVideo.addEventListener("timeupdate", () => { s4Progress(); });
+    if (flyVideo.currentTime >= dur - 0.35) finishFly();
+  });
   flyVideo.addEventListener("playing", () => {
-    s4Pending = false;
-    if (currentStep !== 3) {
-      if (!s4Done) { try { flyVideo.pause(); } catch (err) { /* bỏ qua */ } }
-      return;
-    }
     if (s4Done) return;
-    s4State = "playing";
-    s4Sync();
+    showFinale(false);
+    flyOverlay.classList.add("playing");
+    s4SetState("playing");
+    tlPlay.disabled = true;
+    tlPlay.textContent = "⏳ Ảnh đang bay chậm…";
     flyStatus.textContent = "Đang phát ảnh bay 4 năm thanh xuân.";
   });
   flyVideo.addEventListener("pause", () => {
-    if (s4Done) { s4Sync(); return; }
-    if (flyVideo.ended) return;
-    s4Pending = false;
-    if (s4State === "playing") s4State = flyVideo.currentTime > 0.15 ? "paused" : "idle";
-    s4Sync();
+    flyOverlay.classList.remove("playing");
+    if (s4Done || flyVideo.ended) return;
+    const t = flyVideo.currentTime || 0;
+    s4SetState(t > 0.2 ? "paused" : "idle");
+    tlPlay.disabled = false;
+    tlPlay.textContent = t > 0.2 ? "▶ Bay tiếp (9 giây)" : "▶ Thả toàn bộ ảnh bay (9 giây)";
   });
-  flyVideo.addEventListener("ended", () => finishFly(false));
+  flyVideo.addEventListener("ended", finishFly);
   flyVideo.addEventListener("error", () => {
-    s4Pending = false;
+    flyOverlay.classList.remove("playing");
     if (s4Done) return;
-    if (s4State === "playing") s4State = flyVideo.currentTime > 0.15 ? "paused" : "idle";
-    s4Sync();
-    flyStatus.textContent = "Không tải được video ảnh bay. Bạn vẫn có thể bấm Bỏ qua để xem 15 clip kỷ niệm.";
+    tlPlay.disabled = false;
+    tlPlay.textContent = "▶ Thử thả ảnh bay lại";
+    s4SetState("paused");
+    flyStatus.textContent = "Không tải được video ảnh bay. Thử lại hoặc kiểm tra mạng.";
   });
   tlPlay.addEventListener("click", () => {
-    if (currentStep !== 3 || s4Done || s4Pending) return;
-    s4EnsureMedia(!!flyVideo.error);
-    if (flyVideo.ended) {
-      try { flyVideo.currentTime = 0; } catch (err) { /* bỏ qua */ }
-    }
-    s4Pending = true;
-    s4Sync();
-    flyStatus.textContent = "Đang tải và phát ảnh bay…";
+    if (s4Done) { go(4); return; }
+    if (currentStep !== 3) return;
+    if (flyVideo.ended) { try { flyVideo.currentTime = 0; } catch (err) { /* bỏ qua */ } }
+    syncFlyPoster();
+    try { if (flyVideo.networkState === 0) flyVideo.load(); } catch (err) { /* bỏ qua */ }
+    tlPlay.disabled = true;
+    tlPlay.textContent = "⏳ Ảnh đang bay chậm…";
+    flyStatus.textContent = "Đang phát ảnh bay…";
     let p;
-    try { p = flyVideo.play(); } catch (err) { s4Pending = false; s4Sync(); return; }
+    try { p = flyVideo.play(); } catch (err) { p = null; }
     if (p && typeof p.then === "function") {
-      p.then(() => {
-        if (!s4Pending) return;
-        s4Pending = false;
-        if (!s4Done && !flyVideo.paused) { s4State = "playing"; s4Sync(); }
-        else s4Sync();
-      }).catch(() => {
-        s4Pending = false;
+      p.catch(() => {
         if (s4Done) return;
-        s4State = flyVideo.currentTime > 0.15 ? "paused" : "idle";
-        s4Sync();
-        flyStatus.textContent = "Không phát được video ảnh bay. Kiểm tra mạng rồi thử lại, hoặc bấm Bỏ qua để xem 15 clip.";
+        tlPlay.disabled = false;
+        tlPlay.textContent = "▶ Thử thả ảnh bay lại";
+        flyStatus.textContent = "Không phát được video ảnh bay. Thử lại hoặc kiểm tra mạng.";
       });
+    } else if (!p) {
+      tlPlay.disabled = false;
+      tlPlay.textContent = "▶ Thử thả ảnh bay lại";
     }
   });
-  tlPause.addEventListener("click", () => {
-    if (!s4Done) { try { flyVideo.pause(); } catch (err) { /* bỏ qua */ } }
-  });
-  tlSkip.addEventListener("click", () => { if (!s4Done) finishFly(true); });
-  bossGo.addEventListener("click", () => { if (s4Done) go(4); });
+  window.addEventListener("resize", syncFlyPoster);
+  syncFlyPoster();
 
   /* ---------- modal xem clip (chỉ tải video khi mở) ---------- */
   const clipModal = $("#clipModal"), cmVideo = $("#cmVideo"), cmTitle = $("#cmTitle");
@@ -712,9 +772,9 @@
     if (!btn) return;
     const src = btn.getAttribute("data-full");
     if (!src) return;
-    const poster = btn.getAttribute("data-poster") || "";
+    const preview = btn.querySelector("video");
+    const poster = btn.getAttribute("data-poster") || (preview && preview.getAttribute("poster")) || "";
     const title = btn.getAttribute("data-title") || "Clip kỷ niệm";
-    if (!s4Done && !flyVideo.paused) { try { flyVideo.pause(); } catch (err) { /* bỏ qua */ } }
     clipOpener = btn;
     clipOpen = true;
     cmTitle.textContent = title;
@@ -748,7 +808,7 @@
   }
   s4Sec.addEventListener("click", e => {
     const t = e.target;
-    const btn = t && t.closest ? t.closest(".clip-card") : null;
+    const btn = t && t.closest ? t.closest(".fly-clip, .fin-card") : null;
     if (btn && s4Sec.contains(btn)) openClip(btn);
   });
   cmClose.addEventListener("click", () => closeClip(false));

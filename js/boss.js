@@ -1,7 +1,7 @@
 /* ============================================================
-   BOSS — Đấu trường tốt nghiệp (game nhỏ 3 giám thị hư cấu)
+   BOSS — Đấu trường tốt nghiệp (game nhỏ 3 giám thị)
    Phụ thuộc: không. Xuất window.BossGame = { init, enter, leave }.
-   Mọi nhân vật, lời thoại đều là hư cấu, chỉ mang tính minigame vui.
+   Ba thầy: Thầy Vũ Thanh Hiền, Thầy Phan Đức Trí, Thầy Wolf.
    ============================================================ */
 (function () {
   "use strict";
@@ -12,21 +12,21 @@
   /* ---------- Nội dung game ---------- */
   const BOSSES = [
     {
-      name: "THẦY CHỮ NGHIÊM", tag: "THẦY CHỮ NGHIÊM", max: 40,
-      quote: "“Muốn qua ải của thầy thì phải trả lời đúng đấy!” — Trả lời đúng gây sát thương, sai 3 lần là thua.",
-      special: { kind: "rule", line: "Luật là luật!" },
+      name: "THẦY VŨ THANH HIỀN", short: "THẦY HIỀN", max: 40,
+      quote: "\"Muốn qua ải của thầy thì phải trả lời đúng đấy!\" — Trả lời đúng gây sát thương, sai 3 lần là thua.",
+      special: { kind: "rule", name: "LUẬT LÀ LUẬT", line: "Luật là luật!" },
       enrage: "Luật là luật — lần này trừ điểm thật!"
     },
     {
-      name: "CÔ SỐ HỌC", tag: "CÔ SỐ HỌC", max: 40,
-      quote: "“Trang trọng đấy… nhưng đề của cô hôm nay khó hơn đấy em.” — Cố lên, sắp tới giám thị cuối rồi!",
-      special: { kind: "choice", line: "Đó là sự lựa chọn của em..." },
-      enrage: "Đó là sự lựa chọn của em... lần này!"
+      name: "THẦY PHAN ĐỨC TRÍ", short: "THẦY TRÍ", max: 40,
+      quote: "\"Trang trọng đấy... nhưng đề của thầy hôm nay khó hơn đấy em.\" — Cố lên, sắp tới boss cuối rồi!",
+      special: { kind: "choice", name: "LỰA CHỌN CỦA BẠN", line: "Đó là sự lựa chọn của các bạn..." },
+      enrage: "Đó là sự lựa chọn của các bạn... lần này!"
     },
     {
-      name: "SẾP DEADLINE", tag: "SẾP DEADLINE", max: 20,
-      quote: "“Ta là Sếp Deadline — ải cuối cùng! Qua được thì cổng lễ mở.”",
-      special: { kind: "fail", line: "Rớt môn!" },
+      name: "THẦY WOLF", short: "THẦY WOLF", max: 20,
+      quote: "\"Sói già rừng thông đây. Ải cuối cùng — qua được thì cổng lễ mở!\"",
+      special: { kind: "fail", name: "RỚT MÔN", line: "Rớt môn!" },
       enrage: "Gừ... rớt môn thật đấy!"
     }
   ];
@@ -134,6 +134,7 @@
     clearTimers();
     stopQTimer();
     stopSpeech();
+    stopVoice();
     attacking = false; attackAnim = null; introAnim = null;
     battling = false; retry = false;
     stage = 0; bossMax = BOSSES[0].max; bossHP = bossMax; bossEnterAt = 0; bossDeadAt = 0;
@@ -152,12 +153,12 @@
     els.qTimer.setAttribute("aria-valuenow", String(Q_SECONDS));
     els.qTimerFill.style.width = "100%";
     els.qNum.textContent = Q_SECONDS + "s";
-    els.bossName.textContent = "GIÁM THỊ 1/" + BOSSES.length + " · " + BOSSES[0].name;
+    els.bossName.textContent = "BOSS 1/" + BOSSES.length + " · " + BOSSES[0].name;
     updBoss();
   }
 
   function updBossTitle() {
-    els.bossName.textContent = "GIÁM THỊ " + (stage + 1) + "/" + BOSSES.length + " · " + BOSSES[stage].name;
+    els.bossName.textContent = "BOSS " + (stage + 1) + "/" + BOSSES.length + " · " + BOSSES[stage].name;
     els.quote.textContent = enragedShown.has(stage) ? BOSSES[stage].enrage : BOSSES[stage].quote;
   }
 
@@ -321,20 +322,20 @@
     }
     /* tay */
     ctx.lineCap = "round"; ctx.lineJoin = "round";
-    if (variant === 0) { /* Thầy Chữ Nghiêm: tay phải giơ dấu V */
+    if (variant === 0) { /* Thầy Hiền: tay phải giơ dấu V */
       ctx.strokeStyle = torsoCols[0]; ctx.lineWidth = 13;
       ctx.beginPath(); ctx.moveTo(-28, -118); ctx.quadraticCurveTo(-52, -128, -56, -146); ctx.stroke();
       ctx.strokeStyle = skin; ctx.lineWidth = 6;
       ctx.beginPath(); ctx.moveTo(-58, -148); ctx.lineTo(-64, -164); ctx.moveTo(-52, -150); ctx.lineTo(-48, -166); ctx.stroke();
       ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(-55, -146, 8, 0, 6.29); ctx.fill();
-    } else if (variant === 1) { /* Cô Số Học: hai tay chắp trước bụng */
+    } else if (variant === 1) { /* Thầy Trí: hai tay chắp trước bụng */
       ctx.strokeStyle = torsoCols[1]; ctx.lineWidth = 13;
       ctx.beginPath(); ctx.moveTo(-30, -116); ctx.quadraticCurveTo(-36, -94, -8, -84); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(30, -116); ctx.quadraticCurveTo(36, -94, 8, -84); ctx.stroke();
       ctx.fillStyle = skin;
       ctx.beginPath(); ctx.arc(-5, -82, 7.5, 0, 6.29); ctx.fill();
       ctx.beginPath(); ctx.arc(5, -82, 7.5, 0, 6.29); ctx.fill();
-    } else { /* Sếp Deadline: tay đút túi hoodie */
+    } else { /* Thầy Wolf: tay đút túi hoodie */
       ctx.strokeStyle = torsoCols[2]; ctx.lineWidth = 13;
       ctx.beginPath(); ctx.moveTo(-30, -116); ctx.quadraticCurveTo(-38, -96, -22, -74); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(30, -116); ctx.quadraticCurveTo(38, -96, 22, -74); ctx.stroke();
@@ -524,7 +525,7 @@
       drawChibiFigure(i, t);
       ctx.restore();
     }
-    for (let i = 0; i < 3; i++) drawNamePlate(xs[i], groundY + 9, BOSSES[i].tag, s);
+    for (let i = 0; i < 3; i++) drawNamePlate(xs[i], groundY + 9, BOSSES[i].short, s);
   }
 
   function drawBossFigure(x, y, t, lunge, s) {
@@ -567,7 +568,7 @@
     }
     ctx.restore();
     ctx.restore();
-    if (!deadK) drawNamePlate(x + enterX * s, scene.groundY + 9, BOSSES[stage].tag, s, deadK ? 1 - deadK : 1);
+    if (!deadK) drawNamePlate(x + enterX * s, scene.groundY + 9, BOSSES[stage].short, s, deadK ? 1 - deadK : 1);
   }
 
   function drawBattle(now) {
@@ -814,6 +815,31 @@
       els.speechText.textContent = "";
     }
   }
+  function stopVoice() {
+    const vp = qs("#voicePlayer");
+    if (!vp) return;
+    try { vp.pause(); vp.currentTime = 0; } catch (err) { /* bỏ qua */ }
+  }
+  function playVoice() {
+    const vp = qs("#voicePlayer");
+    if (!vp) return;
+    const enabled = cfg.sfx && typeof cfg.sfx.isEnabled === "function" ? cfg.sfx.isEnabled() : true;
+    if (!enabled) { stopVoice(); return; }
+    const src = [
+      "assets/voice-hien.mp3?v=20261229",
+      "assets/voice-tri.mp3?v=20261229",
+      "assets/voice-wolf.mp3?v=20261229"
+    ][stage] || "";
+    if (!src) return;
+    try {
+      vp.pause();
+      vp.currentTime = 0;
+      vp.src = src;
+      vp.playbackRate = 1;
+      const p = vp.play();
+      if (p && typeof p.catch === "function") p.catch(() => { /* trình duyệt chặn tự phát */ });
+    } catch (err) { /* bỏ qua */ }
+  }
   function showSpeech(line) {
     stopSpeech();
     els.speech.classList.add("show");
@@ -867,6 +893,7 @@
     setOptsDisabled(true);
     stopQTimer();
     showSpeech(b.special.line);
+    playVoice();
     sfx("tone", 320, 90, .5, "sawtooth", .07);
     sfx("noise", .45, .1, 1600);
     const token = gen;
@@ -973,7 +1000,7 @@
               bossDeadAt = 0; bossEnterAt = performance.now();
               updBossTitle(); updBoss();
               ensureScene();
-              addFloat(BW / 2, clamp(scene.groundY - 250 * scene.s, 96, BH), BOSSES[stage].tag + " XUẤT HIỆN!", "#FFE9A3");
+              addFloat(BW / 2, clamp(scene.groundY - 250 * scene.s, 96, BH), BOSSES[stage].short + " XUẤT HIỆN!", "#FFE9A3");
               sfx("tone", 440, 880, .3, "triangle", .1);
               qIdx++;
               renderQuestion();
@@ -1039,7 +1066,7 @@
     if (won) return;
     gen++;
     clearTimers();
-    stopQTimer(); stopSpeech();
+    stopQTimer(); stopSpeech(); stopVoice();
     battling = false; attacking = false; attackAnim = null; introAnim = null; retry = true;
     combo = 0;
     if (els) {
@@ -1057,7 +1084,7 @@
     if (won) return;
     gen++;
     clearTimers();
-    stopQTimer(); stopSpeech();
+    stopQTimer(); stopSpeech(); stopVoice();
     won = true; battling = false; attacking = false; attackAnim = null; introAnim = null; combo = 0;
     if (skipped) { bossHP = 0; bossDeadAt = performance.now(); }
     updBoss();
@@ -1188,6 +1215,7 @@
       clearTimers();
       stopQTimer();
       stopSpeech();
+      stopVoice();
       if (introAnim) introAnim = null;
     }
   }

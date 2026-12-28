@@ -14,15 +14,15 @@ Thiệp mời tốt nghiệp tương tác 7 bước + trang quản trị danh s�
 | 1 · Mở hồ sơ | Quét vân tay (chạm/giữ, hoặc bấm) để mở khóa | Nút **Xem nhanh thông tin lễ →** mở thẳng trang lễ; **← Quay lại** luôn đưa về bước 1 |
 | 2 · Hồ sơ đối tượng | Lật hai thanh che, đóng dấu xác thực | Mỗi lần quay lại được làm mới |
 | 3 · Vali kỷ niệm | Kéo/ bấm cần kéo khóa để mở vali | Hỗ trợ bàn phím, cảm ứng, chuột |
-| 4 · Tua máy thời gian | Ảnh bay 4 năm thanh xuân (video nhẹ, không tự phát) + 15 clip kỷ niệm | Clip chỉ tải khi bấm xem trong modal; đóng modal trả focus |
-| 5 · Đấu trường | Game hỏi đáp 3 giám thị hư cấu (Thầy Chữ Nghiêm, Cô Số Học, Sếp Deadline) | Có thể bỏ qua; thắng/thua đều đi tiếp |
+| 4 · Tua máy thời gian | Video ảnh bay 4 năm thanh xuân (tự phát khi vào bước, poster ngang/dọc) + 6 khung clip nổi + 9 clip cuối | Chạm khung clip mở modal xem to; đóng modal trả focus |
+| 5 · Đấu trường | Game hỏi đáp 3 giám thị: Thầy Vũ Thanh Hiền, Thầy Phan Đức Trí, Thầy Wolf | Có giọng nói 3 thầy; có thể bỏ qua, thắng/thua đều đi tiếp |
 | 6 · Đăng ký danh dự | Form RSVP (tên, SĐT, Gmail, quan hệ, tham dự, đi kèm, lời nhắn) | **Xem mục 3** — cần cấu hình máy chủ mới gửi thật tới chủ nhân |
 | 7 · Trang lễ | Tung mũ, confetti, visa in tên khách, đếm ngược, bản đồ Google, lời mời | Bản đồ chỉ tải khi bấm **Xem bản đồ** |
 
 - Điều hướng: thanh tiến trình 7 bước (bàn phím được), **← Quay lại**, hash `#mo-ho-so`, `#ho-so`, `#vali`, `#ky-niem`, `#dau-truong`, `#dang-ky`, `#le`. `#admin` hoặc `?admin` tự chuyển sang `admin.html`.
 - Cá nhân hóa: thêm `?khach=C%C3%B4%20Lan` vào link để in đúng tên khách trên visa (ưu tiên hơn phiếu đã lưu trên trình duyệt). Ví dụ: `…/?khach=C%C3%B4%20Lan#le`.
-- Tôn trọng `prefers-reduced-motion`: tắt hạt bụi nền, confetti, chuyển cảnh, hiệu ứng game; không autoplay.
-- Toàn bộ nhân vật trong game là **hư cấu**, không dùng hình ảnh/giọng nói của người thật. Dữ liệu khách chỉ nằm trong Google Sheet của chủ nhân (khi đã cấu hình).
+- Tôn trọng `prefers-reduced-motion`: tắt hạt bụi nền, confetti, chuyển cảnh và hiệu ứng chuyển động của game.
+- Ba giám thị trong game là thầy Vũ Thanh Hiền, thầy Phan Đức Trí và thầy Wolf (tên và đoạn giọng do chủ thiệp cung cấp). Dữ liệu khách chỉ nằm trong Google Sheet của chủ nhân (khi đã cấu hình).
 
 ## 2. Cấu trúc thư mục
 
@@ -49,7 +49,8 @@ assets/
   bay-ky-niem.mp4 / bay-ky-niem-wide.mp4   # Video ảnh bay (dọc / ngang) ~1,5 MB
   bay-poster.jpg / bay-poster-wide.jpg     # Poster tương ứng
   clips/clip00–14.jpg                      # Ảnh thu nhỏ (400×300)
-  full/clip00–14.mp4                       # 15 clip (chỉ tải khi mở modal)
+  full/clip00–14.mp4                       # 15 clip kỷ niệm (khung nổi/cuối + modal xem to)
+  voice-hien.mp3 / voice-tri.mp3 / voice-wolf.mp3  # Giọng 3 thầy khi vào trận
   photos/…                                 # Ảnh tĩnh dùng trong thiệp
   favicon.svg, apple-touch-icon.png, og-cover.jpg
 ```
@@ -73,7 +74,7 @@ Mọi thông tin quan trọng nằm trong `window.SITE_CONFIG`:
 
 | Trường | Ý nghĩa |
 |---|---|
-| `version` | Chuỗi phiên bản tài nguyên (vd `"20261228"`). Dùng để chống cache cho video/poster do `app.js` ghép `?v=`. **Mỗi lần sửa CSS/JS/media, tăng số này** trong `config.js` và thay `?v=20261228` trong `index.html`, `admin.html` |
+| `version` | Chuỗi phiên bản tài nguyên (vd `"20261229"`). Dùng để chống cache cho video/poster do `app.js` ghép `?v=`. **Mỗi lần sửa CSS/JS/media, tăng số này** trong `config.js` và thay `?v=20261229` trong `index.html`, `admin.html` |
 | `name`, `shortName` | Họ tên đầy đủ (in hoa) và tên ngắn trên nametag |
 | `school`, `course` | Trường/khu và khóa học |
 | `ceremonyISO` | Giờ bắt đầu lễ, ISO 8601 có múi giờ, vd `"2027-01-15T07:30:00+07:00"` — dùng cho đồng hồ đếm ngược |
@@ -153,9 +154,9 @@ Nếu tạo repo mới: push code → **Settings → Pages** → Deploy from a b
 
 ## 8. Checklist kiểm thử trước khi phát hành
 
-- [ ] Mở bằng điện thoại + máy tính: S1 quét/giữ hoặc bấm → S2 lật 2 thanh + đóng dấu → S3 kéo khóa → S4 bấm **Thả ảnh bay**, thử **Tạm dừng**, **Bỏ qua** → hiện 15 clip; bấm 1 clip mở modal, Tab/Esc điều khiển được, đóng modal focus trở lại thẻ clip.
-- [ ] **← Quay lại** / thanh tiến trình ở mọi bước; từ S1 bấm **Xem nhanh thông tin lễ →** rồi **← Quay lại** phải về S1. Quay lại S2/S3 phải làm mới. Vào lại S4 sau khi đã xem phải hiện đúng 15 clip, **không tự phát** video.
-- [ ] S5: **Vào trận**, trả lời đúng/sai, thử cả thắng/thua, **Bỏ qua**; bật `prefers-reduced-motion` trong DevTools → hiệu ứng tĩnh, không confetti/bụi.
+- [ ] Mở bằng điện thoại + máy tính: S1 quét/giữ hoặc bấm → S2 lật 2 thanh + đóng dấu → S3 kéo khóa → S4 video ảnh bay tự phát cùng 6 khung clip nổi; bay xong hiện 9 clip cuối (tổng 15 clip); bấm 1 clip mở modal, Tab/Esc điều khiển được, đóng modal focus trở lại thẻ clip.
+- [ ] **← Quay lại** / thanh tiến trình ở mọi bước; từ S1 bấm **Xem nhanh thông tin lễ →** rồi **← Quay lại** phải về S1. Quay lại S2/S3 phải làm mới. Rời S4 giữa chừng thì video dừng; vào lại phát tiếp; xong rồi thì giữ nguyên 15 clip, không phát lại video.
+- [ ] S5: **Vào trận** (nghe giọng thầy Hiền/Trí/Wolf), trả lời đúng/sai, thử cả thắng/thua, **Bỏ qua**; bật `prefers-reduced-motion` trong DevTools → hiệu ứng tĩnh, không confetti/bụi.
 - [ ] S6: gửi thiếu tên/SĐT/Gmail sai → báo lỗi đúng ô; gửi hợp lệ → phiếu hiện tóm tắt; **Sửa thông tin** → gửi lại không nhân đôi; bấm gửi hai lần liên tiếp không tạo 2 phiếu. Với `?khach=Cô Lan` visa in “Cô Lan” dù máy đã lưu phiếu tên khác.
 - [ ] Chế độ chưa có endpoint: **trước khi điền** và **sau khi gửi** đều thấy ghi chú “chưa gửi tới chủ nhân”.
 - [ ] Chế độ đã có endpoint: phiếu xuất hiện trên Google Sheet; admin tải được; xoá 1 phiếu/xoá tất cả; xuất CSV mở Excel đúng cột Gmail; nhập JSON hoạt động.
@@ -174,7 +175,7 @@ Nếu tạo repo mới: push code → **Settings → Pages** → Deploy from a b
 | “Trang tính RSVP không đúng mẫu cột.” | Tab `RSVP` đang có dữ liệu/cột khác mẫu | Đổi `SHEET_NAME` sang tên tab mới, hoặc xoá tab cũ để script tự tạo lại (nhớ sao lưu dữ liệu cũ) |
 | “Không tìm thấy Google Sheet…” / lỗi quyền với Sheet | Script độc lập không gắn với Sheet nào | Tạo Apps Script từ **Extensions** của chính Sheet đó, hoặc điền `SPREADSHEET_ID` (phần giữa `/d/…/edit`) |
 | Khách gửi phiếu nhưng admin không thấy | Khách gửi lúc endpoint còn trống (chỉ lưu máy khách), hoặc admin đang xem bản cục bộ trong khi phiếu đã lên máy chủ | Cấu hình endpoint; trong admin nhập mã và bấm tải máy chủ |
-| Video ảnh bay không phát | Thiếu file media, hoặc trình duyệt chặn phát tự động | Kiểm tra `assets/bay-ky-niem*.mp4`; người xem cần bấm nút **Thả ảnh bay** (chủ ý, không autoplay) |
+| Video ảnh bay không phát | Thiếu file media, hoặc trình duyệt chặn phát tự động | Kiểm tra `assets/bay-ky-niem*.mp4`; bấm nút **Thả toàn bộ ảnh bay** để phát, hoặc quay lại S4 để phát tiếp |
 | Bản đồ trống | Chưa bấm **Xem bản đồ**, mạng chặn Google, hoặc CSP `frame-src` thiếu domain | Bấm nút tải bản đồ; kiểm tra `frame-src https://www.google.com https://maps.google.com` trong `index.html` |
 | Không tải được file CSV/JSON | Trình duyệt chặn blob download hoặc ở chế độ riêng tư hạn chế | Thử lại trên Chrome/Edge/Firefox thường, không dùng chế độ ẩn danh nghiêm ngặt |
 
@@ -183,8 +184,8 @@ Nếu tạo repo mới: push code → **Settings → Pages** → Deploy from a b
 - **Không inline script**, không `onclick=…`, không framework. CSP đặt bằng `<meta http-equiv="Content-Security-Policy">` ở `index.html` và `admin.html`; mọi mã nguồn là file riêng cùng gốc.
 - **Chống XSS**: cả trang thiệp lẫn admin chỉ dùng `textContent`/DOM API khi hiển thị dữ liệu người dùng; admin không dùng `innerHTML`.
 - **Chống CSV injection**: `RsvpCore.buildCsv` thêm dấu `'` trước ô bắt đầu bằng `= + - @`, và server cũng vô hiệu hoá các ô như vậy khi ghi Google Sheet.
-- **Riêng tư**: nội dung khách nhập (tên, SĐT, Gmail, lời nhắn) chỉ được gửi tới Apps Script của chủ nhân khi đã cấu hình; không có analytics, không nhúng mạng xã hội, không dùng media/giọng nói của người thật. Google Maps là iframe chỉ tải sau khi người xem bấm.
+- **Riêng tư**: nội dung khách nhập (tên, SĐT, Gmail, lời nhắn) chỉ được gửi tới Apps Script của chủ nhân khi đã cấu hình; không có analytics, không nhúng mạng xã hội. Giọng 3 thầy trong game do chủ thiệp cung cấp, chỉ dùng cục bộ trong thiệp. Google Maps là iframe chỉ tải sau khi người xem bấm.
 - **Khóa localStorage** (dùng chung `rsvp-core.js`): `totnghiep_rsvp_list` (danh sách phiếu trên máy khách), `totnghiep_rsvp` (phiếu gần nhất để điền sẵn), `totnghiep_rsvp_migrated_v2` (đánh dấu đã chuyển dữ liệu cũ); `sessionStorage`: `totnghiep_admin_token` (chỉ ở trang admin).
 - **Giới hạn dữ liệu**: họ tên ≤ 80 ký tự, SĐT 9–15 chữ số (≤ 24 ký tự), Gmail ≤ 120, lời nhắn ≤ 500, đi kèm ≤ 3; máy chủ kiểm tra lại toàn bộ.
-- **Hiệu năng**: ảnh thu nhỏ clip là `<img>` tĩnh; video ảnh bay `preload="none"`, chỉ gắn nguồn khi cần; video clip trong modal chỉ gắn `src` khi mở; canvas nền/game tạm dừng khi rời bước hoặc ẩn tab; tôn trọng `prefers-reduced-motion`.
+- **Hiệu năng**: video ảnh bay dùng `<source>` media ngang/dọc, `preload="none"` và chỉ tải khi vào bước 4 (tránh tải sớm lúc mới mở thiệp); 15 clip là video muted `preload="none"` tự phát trong khung nổi/cuối; video trong modal chỉ gắn `src` khi mở; canvas nền/game tạm dừng khi rời bước hoặc ẩn tab; tôn trọng `prefers-reduced-motion`.
 - **Bản quyền**: mã nguồn và media trong repo phục vụ thiệp mời tốt nghiệp cá nhân của Lê Hoàng; vui lòng không dùng lại hình ảnh/clip khi chưa được phép.
