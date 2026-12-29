@@ -21,7 +21,7 @@ Thiệp mời tốt nghiệp tương tác 7 bước + trang quản trị danh s�
 
 - Điều hướng: thanh tiến trình 7 bước (bàn phím được), **← Quay lại**, hash `#mo-ho-so`, `#ho-so`, `#vali`, `#ky-niem`, `#dau-truong`, `#dang-ky`, `#le`. `#admin` hoặc `?admin` tự chuyển sang `admin.html`.
 - Cá nhân hóa: thêm `?khach=C%C3%B4%20Lan` vào link để in đúng tên khách trên visa (ưu tiên hơn phiếu đã lưu trên trình duyệt). Ví dụ: `…/?khach=C%C3%B4%20Lan#le`.
-- Tôn trọng `prefers-reduced-motion`: tắt hạt bụi nền, confetti, chuyển cảnh và hiệu ứng chuyển động của game.
+- Tôn trọng `prefers-reduced-motion`: tắt hạt bụi nền, confetti, chuyển cảnh và hiệu ứng chuyển động của game; ở bước 4 không tự phát video ảnh bay/clip (chỉ hiện poster tĩnh, người xem bấm nút mới phát); modal clip không tự phát; băng tuyệt kỹ của game ẩn.
 - Ba thầy trong game là thầy Vũ Thanh Hiền, thầy Phan Đức Trí và thầy Wolf (tên và đoạn giọng do chủ thiệp cung cấp). Dữ liệu khách chỉ nằm trong Google Sheet của chủ nhân (khi đã cấu hình).
 
 ## 2. Cấu trúc thư mục
@@ -74,7 +74,7 @@ Mọi thông tin quan trọng nằm trong `window.SITE_CONFIG`:
 
 | Trường | Ý nghĩa |
 |---|---|
-| `version` | Chuỗi phiên bản tài nguyên (vd `"20261231"`). Dùng để chống cache cho video, poster và giọng 3 thầy do `app.js`/`boss.js` ghép `?v=`. **Mỗi lần sửa CSS/JS/media, tăng số này** trong `config.js` và thay `?v=20261231` trong `index.html`, `admin.html` |
+| `version` | Chuỗi phiên bản tài nguyên (vd `"20261232"`). Dùng để chống cache cho video, poster và giọng 3 thầy do `app.js`/`boss.js` ghép `?v=`. **Mỗi lần sửa CSS/JS/media, tăng số này** trong `config.js` và thay `?v=20261232` trong `index.html`, `admin.html` |
 | `name`, `shortName` | Họ tên đầy đủ (in hoa) và tên ngắn trên nametag |
 | `school`, `course` | Trường/khu và khóa học |
 | `ceremonyISO` | Giờ bắt đầu lễ, ISO 8601 có múi giờ, vd `"2027-01-15T07:30:00+07:00"` — dùng cho đồng hồ đếm ngược |
@@ -156,7 +156,7 @@ Nếu tạo repo mới: push code → **Settings → Pages** → Deploy from a b
 
 - [ ] Mở bằng điện thoại + máy tính: S1 quét/giữ hoặc bấm → S2 lật 2 thanh + đóng dấu → S3 kéo khóa → S4 video ảnh bay tự phát cùng 6 khung clip nổi; bay xong hiện 9 clip cuối (tổng 15 clip); bấm 1 clip mở modal, Tab/Esc điều khiển được, đóng modal focus trở lại thẻ clip.
 - [ ] **← Quay lại** / thanh tiến trình ở mọi bước; từ S1 bấm **Xem nhanh thông tin lễ →** rồi **← Quay lại** phải về S1. Quay lại S2/S3 phải làm mới. Rời S4 giữa chừng thì video dừng; vào lại phát tiếp; xong rồi thì giữ nguyên 15 clip, không phát lại video.
-- [ ] S5: **Vào trận** (nghe giọng thầy Hiền/Trí/Wolf), trả lời đúng/sai, thử cả thắng/thua, **Bỏ qua**; bật `prefers-reduced-motion` trong DevTools → hiệu ứng tĩnh, không confetti/bụi.
+- [ ] S5: **Vào trận** (nghe giọng thầy Hiền/Trí/Wolf), trả lời đúng/sai, thử cả thắng/thua, **Bỏ qua**; thử màn hình nhỏ 320×568 và xoay ngang 844×390 (không che HUD/đáp án, không tràn ngang); bật `prefers-reduced-motion` trong DevTools → hiệu ứng tĩnh, không confetti/bụi, S4 đứng ở poster (bấm nút mới phát), modal không tự phát.
 - [ ] S6: gửi thiếu tên/SĐT/Gmail sai → báo lỗi đúng ô; gửi hợp lệ → phiếu hiện tóm tắt; **Sửa thông tin** → gửi lại không nhân đôi; bấm gửi hai lần liên tiếp không tạo 2 phiếu. Với `?khach=Cô Lan` visa in “Cô Lan” dù máy đã lưu phiếu tên khác.
 - [ ] Chế độ chưa có endpoint: **trước khi điền** và **sau khi gửi** đều thấy ghi chú “chưa gửi tới chủ nhân”.
 - [ ] Chế độ đã có endpoint: phiếu xuất hiện trên Google Sheet; admin tải được; xoá 1 phiếu/xoá tất cả; xuất CSV mở Excel đúng cột Gmail; nhập JSON hoạt động.
@@ -184,8 +184,8 @@ Nếu tạo repo mới: push code → **Settings → Pages** → Deploy from a b
 - **Không inline script**, không `onclick=…`, không framework. CSP đặt bằng `<meta http-equiv="Content-Security-Policy">` ở `index.html` và `admin.html`; mọi mã nguồn là file riêng cùng gốc.
 - **Chống XSS**: cả trang thiệp lẫn admin chỉ dùng `textContent`/DOM API khi hiển thị dữ liệu người dùng; admin không dùng `innerHTML`.
 - **Chống CSV injection**: `RsvpCore.buildCsv` thêm dấu `'` trước ô bắt đầu bằng `= + - @`, và server cũng vô hiệu hoá các ô như vậy khi ghi Google Sheet.
-- **Riêng tư**: nội dung khách nhập (tên, SĐT, Gmail, lời nhắn) chỉ được gửi tới Apps Script của chủ nhân khi đã cấu hình; không có analytics, không nhúng mạng xã hội. Giọng 3 thầy trong game do chủ thiệp cung cấp, chỉ dùng cục bộ trong thiệp. Google Maps là iframe chỉ tải sau khi người xem bấm.
+- **Riêng tư**: nội dung khách nhập (tên, SĐT, Gmail, lời nhắn) chỉ được gửi tới Apps Script của chủ nhân khi đã cấu hình; không có analytics, không nhúng mạng xã hội, không quảng cáo. Trang có nhúng **Google Fonts** (một yêu cầu tới `fonts.googleapis.com`/`fonts.gstatic.com`, lộ IP và user-agent cho Google; nếu cần tuyệt đối kín có thể tự host font). Giọng 3 thầy trong game do chủ thiệp cung cấp, chỉ dùng cục bộ trong thiệp. Google Maps là iframe chỉ tải sau khi người xem bấm.
 - **Khóa localStorage** (dùng chung `rsvp-core.js`): `totnghiep_rsvp_list` (danh sách phiếu trên máy khách), `totnghiep_rsvp` (phiếu gần nhất để điền sẵn), `totnghiep_rsvp_migrated_v2` (đánh dấu đã chuyển dữ liệu cũ); `sessionStorage`: `totnghiep_admin_token` (chỉ ở trang admin).
 - **Giới hạn dữ liệu**: họ tên ≤ 80 ký tự, SĐT 9–15 chữ số (≤ 24 ký tự), Gmail ≤ 120, lời nhắn ≤ 500, đi kèm ≤ 3; máy chủ kiểm tra lại toàn bộ.
-- **Hiệu năng**: video ảnh bay dùng `<source>` media ngang/dọc, `preload="none"` và chỉ tải khi vào bước 4 (tránh tải sớm lúc mới mở thiệp); 6 clip nổi bắt đầu phát sau video ảnh bay ~1,2 giây để không giành băng thông với video chính; 15 clip là video muted `preload="none"` tự phát trong khung nổi/cuối; video trong modal chỉ gắn `src` khi mở; canvas nền/game tạm dừng khi rời bước hoặc ẩn tab; tôn trọng `prefers-reduced-motion`.
+- **Hiệu năng**: video ảnh bay dùng `<source>` media ngang/dọc, `preload="none"` và chỉ tải khi vào bước 4 (tránh tải sớm lúc mới mở thiệp); 6 clip nổi bắt đầu phát sau video ảnh bay ~1,2 giây để không giành băng thông với video chính; 15 clip là video muted `preload="none"` tự phát trong khung nổi/cuối (khi không bật giảm chuyển động); video trong modal chỉ gắn `src` khi mở. Canvas bụi nền tạm dừng ở các bước toàn màn hình S4/S5, khi ẩn tab hoặc khi bật giảm chuyển động; vòng vẽ canvas của game S5 dừng hẳn khi rời bước, chạy 60fps lúc đấu và hạ xuống ~20fps lúc chờ/đã thắng để đỡ tốn pin; tôn trọng `prefers-reduced-motion`.
 - **Bản quyền**: mã nguồn và media trong repo phục vụ thiệp mời tốt nghiệp cá nhân của Lê Hoàng; vui lòng không dùng lại hình ảnh/clip khi chưa được phép.

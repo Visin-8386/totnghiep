@@ -13,7 +13,7 @@
   const BOSSES = [
     {
       name: "THẦY VŨ THANH HIỀN", short: "THẦY HIỀN", max: 40,
-      quote: "\"Muốn qua ải của thầy thì phải trả lời đúng đấy!\" — Trả lời đúng gây sát thương, sai 3 lần là thua.",
+      quote: "\"Muốn qua ải của thầy thì phải trả lời đúng đấy!\" — Trả lời đúng gây sát thương; sai hoặc hết giờ mất 1 tim, chuỗi 3 câu đúng hồi 1 tim. Hết 3 tim là thua.",
       special: { kind: "rule", name: "LUẬT LÀ LUẬT", line: "Luật là luật!" },
       enrage: "Luật là luật — lần này trừ điểm thật!"
     },
@@ -36,7 +36,7 @@
       opts: [{ t: "Đi biển tắm nắng", ok: false }, { t: "Leo núi ngắm cảnh", ok: true }, { t: "Về quê thăm họ hàng", ok: false }] },
     { q: "Ngành học của nhân vật trong hồ sơ là gì?", move: "CODE BÃO",
       opts: [{ t: "Kiến trúc", ok: false }, { t: "Ngôn ngữ Anh", ok: false }, { t: "Công nghệ thông tin", ok: true }] },
-    { q: "Đồ án trên màn hình laptop của nhân vật là về…?", move: "QUÉT MẶT",
+    { q: "Đồ án tốt nghiệp của nhân vật trong hồ sơ là về…?", move: "QUÉT MẶT",
       opts: [{ t: "Nhận diện khuôn mặt", ok: true }, { t: "Chấm công vân tay", ok: false }, { t: "Dịch ngôn ngữ tự động", ok: false }] },
     { q: "Môn thể thao nào xuất hiện trong ảnh vali kỷ niệm?", move: "NÉM BÓNG 3 ĐIỂM",
       opts: [{ t: "Bóng đá", ok: false }, { t: "Cầu lông", ok: false }, { t: "Bóng rổ", ok: true }] },
@@ -51,7 +51,7 @@
   ];
 
   const Q_SECONDS = 20;
-  const IDLE_SUB = "Vượt qua 3 thầy bằng 5 câu hỏi vui. Sai 3 lần là thua — hoặc bỏ qua để tới trang đăng ký.";
+  const IDLE_SUB = "Vượt qua 3 thầy bằng 5 câu hỏi vui. Sai hoặc hết giờ mất 1 tim; chuỗi 3 câu đúng hồi 1 tim. Hết 3 tim là thua — hoặc bỏ qua để tới trang đăng ký.";
   const GAMEOVER_SUB = "💀 Hết tim rồi! Bấm “Đánh lại từ đầu” để phục thù 3 thầy nhé.";
 
   /* ---------- Chiêu cuối của 3 thầy ---------- */
@@ -77,9 +77,10 @@
 
   /* ---------- Trạng thái module ---------- */
   let els = null, cfg = {};
-  let active = false, reduced = false, rafId = 0, lastDraw = 0;
+  let active = false, reduced = false, rafId = 0, lastDraw = 0, idlePaceId = 0;
   let battling = false, won = false, retry = false, attacking = false;
   let attackAnim = null, introAnim = null;
+  let introTimerId = 0, attackHitTimerId = 0, attackAfterTimerId = 0;
   let bossHP = 40, hearts = 3, qIdx = 0, combo = 0, qTimeLeft = Q_SECONDS;
   let stage = 0, bossMax = 40, bossEnterAt = 0, bossDeadAt = 0;
   let bossShake = 0, playerShake = 0, bossFlash = 0, playerFlash = 0;
@@ -102,6 +103,15 @@
   function clearTimers() {
     for (const id of timers) clearTimeout(id);
     timers.clear();
+    introTimerId = 0; attackHitTimerId = 0; attackAfterTimerId = 0;
+  }
+  function cancelTimer(id) {
+    if (!id) return;
+    clearTimeout(id);
+    timers.delete(id);
+  }
+  function announceArena(msg) {
+    if (els && els.arenaLive) els.arenaLive.textContent = msg;
   }
   function sfx(name, a, b, c, d, e) {
     if (!cfg.sfx) return;
@@ -150,6 +160,47 @@
       els.introSub.textContent = retry ? GAMEOVER_SUB : IDLE_SUB;
       els.introSub.classList.toggle("is-warn", !!retry);
     }
+    syncArenaLayout();
+  }
+
+  /* Đo HUD trên & khay đáp án dưới để đặt lời thoại / băng tuyệt kỹ vào đúng dải trống */
+  function syncArenaLayout() {
+    if (!els || !els.sec || !els.stage) return;
+    const stageR = els.stage.getBoundingClientRect();
+    const H = stageR.height || window.innerHeight || 1;
+    const W = stageR.width || window.innerWidth || 1;
+    const fighting = battling || won;
+    let top = 8;
+    if (fighting) {
+      [els.hudLeft, els.hudRight].forEach(h => {
+        if (!h) return;
+        const r = h.getBoundingClientRect();
+        if (r.height > 0) top = Math.max(top, r.bottom - stageR.top + 8);
+      });
+    }
+    let limit = H - 8;
+    if (!els.bottom.hidden) {
+      const br = els.bottom.getBoundingClientRect();
+      if (br.height > 0) limit = Math.min(limit, br.top - stageR.top - 8);
+    }
+    if (limit < top + 24) limit = Math.min(H - 4, top + 24);
+    els.sec.style.setProperty("--arena-top", Math.round(top) + "px");
+    els.sec.style.setProperty("--arena-bottom", Math.round(limit) + "px");
+    if (!els.ult) return;
+    const rot = Math.abs(parseFloat(getComputedStyle(els.ult).getPropertyValue("--ult-rot")));
+    const rad = (isFinite(rot) ? rot : 3.2) * Math.PI / 180;
+    const bw = Math.min(els.ult.offsetWidth || W, W);
+    const bh = els.ult.offsetHeight || 0;
+    // bbox sau khi xoay + biên an toàn cho nhịp scale 1.05 của animation
+    const half = ((bh + bw * Math.sin(rad)) / 2) * 1.06 + 2;
+    let mid = (top + limit) / 2;
+    if (els.speech && els.speech.classList.contains("show")) {
+      const sr = els.speech.getBoundingClientRect();
+      if (sr.height > 0) mid = Math.max(mid, sr.bottom - stageR.top + 6 + half);
+    }
+    const lo = top + half, hi = limit - half;
+    mid = hi >= lo ? clamp(mid, lo, hi) : (top + limit) / 2;
+    els.sec.style.setProperty("--ult-mid", Math.round(mid) + "px");
   }
 
   function resetVisualFx() {
@@ -174,6 +225,7 @@
     if (els.ultKicker) els.ultKicker.textContent = boss.short + " · TUYỆT KỸ";
     if (els.ultName) els.ultName.textContent = boss.special.name;
     els.ult.classList.remove("show");
+    syncArenaLayout();
     void els.ult.offsetWidth;
     els.ult.classList.add("show");
   }
@@ -230,10 +282,12 @@
     els.opts.textContent = "";
     els.result.textContent = "";
     els.status.textContent = "";
+    if (els.arenaLive) els.arenaLive.textContent = "";
     els.quote.textContent = BOSSES[0].quote;
     els.q.textContent = "Bấm VÀO TRẬN để bắt đầu — 3 thầy đang chờ!";
     els.skipBattle.hidden = false;
     els.next.disabled = true;
+    els.sec.classList.remove("introing");
     els.speech.classList.remove("show");
     els.speechText.textContent = "";
     els.qTimer.setAttribute("aria-valuenow", String(Q_SECONDS));
@@ -257,6 +311,7 @@
     els.hpShell.setAttribute("aria-valuenow", String(hp));
     const h = Math.max(0, hearts);
     els.hearts.textContent = "♥".repeat(h) + "♡".repeat(Math.max(0, 3 - h));
+    els.hearts.setAttribute("aria-label", "Còn " + h + " trên 3 tim");
     els.segs.forEach((el, i) => el.classList.toggle("off", i >= h));
     els.comboTxt.textContent = combo >= 2 ? "COMBO x" + combo : "";
     if (battling && !won && bossHP > 0 && bossHP <= bossMax / 2 && !enragedShown.has(stage)) {
@@ -1371,22 +1426,32 @@
   function loop(now) {
     rafId = 0;
     if (!active) return;
-    const minGap = (battling && !won) ? 0 : 33;
+    const fighting = battling && !won;
+    const minGap = fighting ? 0 : 50;
     if (!lastDraw || now - lastDraw >= minGap) {
       lastDraw = now;
       drawFrame(now);
     }
-    rafId = requestAnimationFrame(loop);
+    if (!fighting) {
+      // ngoài trận đấu: vẽ ~20fps bằng setTimeout để không đốt rAF 60fps vô ích
+      idlePaceId = setTimeout(() => {
+        idlePaceId = 0;
+        if (active && !reduced && !rafId) rafId = requestAnimationFrame(loop);
+      }, 50);
+    } else {
+      rafId = requestAnimationFrame(loop);
+    }
   }
   function startLoop() {
     if (reduced) { drawStill(); return; }
-    if (rafId) return;
+    if (rafId || idlePaceId) return;
     lastDraw = 0;
     rafId = requestAnimationFrame(loop);
   }
   function stopLoop() {
     if (rafId) cancelAnimationFrame(rafId);
     rafId = 0;
+    if (idlePaceId) { clearTimeout(idlePaceId); idlePaceId = 0; }
   }
 
   /* ---------- Hội thoại / đồng hồ câu hỏi ---------- */
@@ -1424,15 +1489,19 @@
     stopSpeech();
     els.speech.classList.add("show");
     const dur = clamp(line.length * 80 + 500, 1100, 1700);
-    if (reduced) {
-      els.speechText.textContent = "“" + line + "”";
-    } else {
+    // đặt đủ câu trước để đo chiều cao bong bóng chính xác, rồi mới chạy hiệu ứng gõ chữ
+    els.speechText.textContent = "“" + line + "”";
+    syncArenaLayout();
+    if (!reduced) {
       let ci = 0;
       els.speechText.textContent = "“";
       talkTimerId = setInterval(() => {
         ci++;
         els.speechText.textContent = "“" + line.slice(0, ci) + "”";
-        if (ci >= line.length) { clearInterval(talkTimerId); talkTimerId = null; }
+        if (ci >= line.length) {
+          clearInterval(talkTimerId); talkTimerId = null;
+          syncArenaLayout();
+        }
       }, 60);
     }
     talkingUntil = performance.now() + dur;
@@ -1465,14 +1534,23 @@
       }
     }, 200);
   }
+  function questionStatusText() {
+    const q = QUESTIONS[qIdx % QUESTIONS.length];
+    return "Câu " + ((qIdx % QUESTIONS.length) + 1) + " trên " + QUESTIONS.length + ": " + q.q;
+  }
+
   function triggerBossIntro() {
     if (!battling || won || introAnim) return;
     if (!els.intro.hidden) return;
     const b = BOSSES[stage];
     const dur = reduced ? 650 : BOSS_INTRO_MS;
-    introAnim = { kind: b.special.kind, t0: performance.now(), dur: dur, done: false };
+    introAnim = { kind: b.special.kind, t0: performance.now(), dur: dur, done: false, finish: null };
     setOptsDisabled(true);
     stopQTimer();
+    els.sec.classList.add("introing");
+    applyView();
+    els.status.textContent = b.short + " xuất hiện! Tuyệt kỹ " + b.special.name + " — " + b.special.line;
+    announceArena("");
     showSpeech(b.special.line);
     playVoice();
     if (!reduced) {
@@ -1484,25 +1562,30 @@
       sfx("noise", .45, .1, 1600);
     }
     const token = gen;
-    drawStill();
-    later(() => {
-      if (token !== gen) return;
+    const finishIntro = () => {
+      introTimerId = 0;
+      if (token !== gen || !introAnim) return;
       hideUltBanner();
-      if (introAnim) {
-        ensureScene();
-        burstAt(scene.px + 10, scene.groundY - 60 * scene.s, reduced ? 12 : 24, "#9ADCFF");
-        addFloat(scene.px + 16, scene.groundY - 128 * scene.s, "HỤT!", "#9ADCFF", reduced ? 1 : 1.25);
-        sfx("tone", 320, 140, .2, "sine", .06);
-      }
+      ensureScene();
+      burstAt(scene.px + 10, scene.groundY - 60 * scene.s, reduced ? 12 : 24, "#9ADCFF");
+      addFloat(scene.px + 16, scene.groundY - 128 * scene.s, "HỤT!", "#9ADCFF", reduced ? 1 : 1.25);
+      sfx("tone", 320, 140, .2, "sine", .06);
       introAnim = null;
       stopSpeech();
+      els.sec.classList.remove("introing");
+      applyView();
       if (battling && !attacking && !won) {
+        els.status.textContent = questionStatusText();
         setOptsDisabled(false);
         startQTimer();
         focusFirstChoice();
       }
+      syncArenaLayout();
       drawStill();
-    }, dur);
+    };
+    introAnim.finish = finishIntro;
+    drawStill();
+    introTimerId = later(finishIntro, dur);
   }
 
   /* ---------- Câu hỏi & đáp án ---------- */
@@ -1524,7 +1607,8 @@
     });
     qTimeLeft = Q_SECONDS;
     updateQTimerUI();
-    els.status.textContent = "Câu " + ((qIdx % QUESTIONS.length) + 1) + " trên " + QUESTIONS.length + ": " + q.q;
+    els.status.textContent = questionStatusText();
+    syncArenaLayout();
   }
 
   function bossHitPlayer() {
@@ -1533,8 +1617,6 @@
     combo = 0;
     updBoss();
     startAttack("boss", () => {
-      hearts--;
-      updBoss();
       drawStill();
       if (hearts <= 0) {
         const token = gen;
@@ -1562,7 +1644,9 @@
       ensureScene();
       addFloat(scene.px + 30, scene.groundY - 150 * scene.s, q.move + "!", "#FFE9A3");
       sfx("tone", 520, 880, .16, "triangle", .09);
-      els.status.textContent = "Chính xác! " + q.move + " gây " + dmg + " sát thương.";
+      const willHeal = crit && hearts < 3;
+      els.status.textContent = "Chính xác! " + q.move + " gây " + dmg + " sát thương." +
+        (crit ? " Đòn chí mạng!" : "") + (willHeal ? " Hồi 1 tim!" : "");
       const token = gen;
       startAttack("player", () => {
         if (token !== gen) return;
@@ -1574,6 +1658,7 @@
             hearts++;
             ensureScene();
             addFloat(scene.px + 20, scene.groundY - 190 * scene.s, "+1 TIM", "#FF9A8A");
+            announceArena("Chí mạng! Hồi 1 tim. Còn " + hearts + " trên 3 tim.");
           }
         }
         updBoss();
@@ -1622,14 +1707,15 @@
     attacking = true;
     ultImpact = null;
     const dur = from === "boss" ? (reduced ? 240 : BOSS_ATK_MS) : (reduced ? 240 : 600);
-    attackAnim = { from, t0: performance.now(), dur, kind: kind || 0, dmg: dmg || 20, crit: !!crit, after };
+    attackAnim = { from, t0: performance.now(), dur, kind: kind || 0, dmg: dmg || 20, crit: !!crit, after, hit: null };
     const token = gen;
     if (from === "boss" && !reduced) {
       ensureScene();
       showUltBanner(kind);
       ultSfxStart(kind, dur / 1000);
     }
-    later(() => {
+    const doImpact = () => {
+      attackHitTimerId = 0;
       if (token !== gen) return;
       const a = attackAnim;
       if (!a) { attacking = false; return; }
@@ -1643,37 +1729,46 @@
         addFloat(scene.bx - 20, scene.groundY - 160 * scene.s, (a.crit ? "CHÍ MẠNG -" : "-") + a.dmg + " HP", "#FFE9A3");
         sfx("tone", 880, 440, .18, "square", .09);
         sfx("noise", .15, .15, 1200);
-      } else if (!reduced) {
-        const uk = ultKind(a.kind);
-        const th = ULT_THEME[uk];
-        hideUltBanner();
-        playerShake = 2.3; playerFlash = now;
-        ensureScene();
-        ultImpact = { kind: uk, t0: now };
-        ultSfxImpact(uk);
-        const cx = scene.px, cy = scene.groundY - 64 * scene.s;
-        burstAt(cx, cy, 34, th.spark1);
-        burstAt(cx, cy - 8 * scene.s, 24, th.spark2);
-        burstAt(cx, cy + 10 * scene.s, 14, "#FFFDF4");
-        rings.push({ x: cx, y: cy, t0: now, col: th.ring, r0: 18, rMax: 270 * scene.s, dur: 760, lw: 6 });
-        rings.push({ x: cx, y: cy, t0: now + 90, col: th.spark2, r0: 10, rMax: 190 * scene.s, dur: 700, lw: 4 });
-        addFloat(Math.max(46, cx - 148 * scene.s), scene.groundY - 162 * scene.s, "-1 TIM", "#FFE4E0", 1.45);
       } else {
-        hideUltBanner();
-        playerShake = 1; playerFlash = now;
-        ensureScene();
-        burstAt(scene.px + 14, scene.groundY - 60 * scene.s, 20, "#FF8F7D");
-        addFloat(scene.px + 16, scene.groundY - 118 * scene.s, "-1 TIM", "#FF8F8F");
-        sfx("tone", 220, 60, .28, "sawtooth", .12);
+        // mất tim ngay lúc đòn đánh trúng (khớp với hiệu ứng "-1 TIM")
+        hearts = Math.max(0, hearts - 1);
+        updBoss();
+        announceArena(hearts > 0 ? "Mất 1 tim! Còn " + hearts + " trên 3 tim." : "Mất tim cuối cùng! Hết tim.");
+        if (!reduced) {
+          const uk = ultKind(a.kind);
+          const th = ULT_THEME[uk];
+          hideUltBanner();
+          playerShake = 2.3; playerFlash = now;
+          ensureScene();
+          ultImpact = { kind: uk, t0: now };
+          ultSfxImpact(uk);
+          const cx = scene.px, cy = scene.groundY - 64 * scene.s;
+          burstAt(cx, cy, 34, th.spark1);
+          burstAt(cx, cy - 8 * scene.s, 24, th.spark2);
+          burstAt(cx, cy + 10 * scene.s, 14, "#FFFDF4");
+          rings.push({ x: cx, y: cy, t0: now, col: th.ring, r0: 18, rMax: 270 * scene.s, dur: 760, lw: 6 });
+          rings.push({ x: cx, y: cy, t0: now + 90, col: th.spark2, r0: 10, rMax: 190 * scene.s, dur: 700, lw: 4 });
+          addFloat(Math.max(46, cx - 148 * scene.s), scene.groundY - 162 * scene.s, "-1 TIM", "#FFE4E0", 1.45);
+        } else {
+          hideUltBanner();
+          playerShake = 1; playerFlash = now;
+          ensureScene();
+          burstAt(scene.px + 14, scene.groundY - 60 * scene.s, 20, "#FF8F7D");
+          addFloat(scene.px + 16, scene.groundY - 118 * scene.s, "-1 TIM", "#FF8F8F");
+          sfx("tone", 220, 60, .28, "sawtooth", .12);
+        }
       }
       drawStill();
-      later(() => {
+      attackAfterTimerId = later(() => {
+        attackAfterTimerId = 0;
         if (token !== gen) return;
         attacking = false;
         if (typeof a.after === "function") a.after();
         drawStill();
       }, reduced ? 120 : (a.from === "boss" ? BOSS_ATK_AFTER_MS : 380));
-    }, dur);
+    };
+    attackAnim.hit = doImpact;
+    attackHitTimerId = later(doImpact, dur);
   }
 
   function gameOver() {
@@ -1685,7 +1780,9 @@
     combo = 0;
     ultImpact = null; hideUltBanner();
     if (els) {
+      els.sec.classList.remove("introing");
       els.status.textContent = "Hết tim! Bạn đã thua trận. Bấm Đánh lại từ đầu để chơi lại.";
+      if (els.arenaLive) els.arenaLive.textContent = "";
       els.result.textContent = "";
       els.opts.textContent = "";
     }
@@ -1706,9 +1803,10 @@
     updBoss();
     if (!els) return;
     els.opts.textContent = "";
+    els.sec.classList.remove("introing");
     els.sec.classList.remove("battling");
     els.sec.classList.add("won");
-    applyView();
+    if (els.arenaLive) els.arenaLive.textContent = "";
     els.skipBattle.hidden = true;
     els.next.disabled = false;
     els.q.textContent = skipped ? "Bỏ qua trận đấu — tới trang đăng ký nhé!" : "Cả 3 thầy đều gục ngã!";
@@ -1718,8 +1816,10 @@
         ? "🎉 Hạ cả 3 thầy tuyệt đối — không mất tim nào! Cổng đăng ký đã mở!"
         : "🎉 Hạ cả 3 thầy! Cổng đăng ký đã mở!");
     els.status.textContent = els.result.textContent;
-    focusEl(els.next);
+    applyView();
     ensureScene();
+    focusEl(els.next);
+    syncArenaLayout();
     rings.push({ x: scene.bx, y: scene.groundY - 100 * scene.s, t0: performance.now() });
     burstAt(scene.bx, scene.groundY - 90 * scene.s, 40, "#FFD257");
     sfx("fanfare");
@@ -1743,7 +1843,7 @@
       els.skipBattle.hidden = false;
       els.next.disabled = true;
       els.quote.textContent = BOSSES[0].quote;
-      updBossTitle(); updBoss();
+      if (els.arenaLive) els.arenaLive.textContent = "";
       els.status.textContent = "Bắt đầu trận đấu! " + BOSSES[0].name + " — " + bossMax + " HP.";
     }
     applyView();
@@ -1752,6 +1852,8 @@
     setOptsDisabled(true);
     focusEl(els.q);
     updBossTitle(); updBoss();
+    if (els) els.sec.classList.add("introing");
+    syncArenaLayout();
     startLoop();
     drawStill();
     const token = gen;
@@ -1766,17 +1868,39 @@
     els.next.addEventListener("click", () => { if (cfg.onNext) cfg.onNext(); });
     if (mq) {
       mqHandler = () => {
+        const wasReduced = reduced;
         reduced = mq.matches;
+        if (reduced === wasReduced) return;
         if (!active) return;
-        if (reduced) { stopLoop(); drawStill(); }
-        else startLoop();
+        if (reduced) {
+          // đang mở băng tuyệt kỹ mà người dùng bật giảm chuyển động: gỡ băng ngay,
+          // rút ngắn nốt intro/đòn đang chờ để không khoá đáp án lâu
+          hideUltBanner();
+          stopLoop();
+          if (introAnim) {
+            if (talkTimerId) { clearInterval(talkTimerId); talkTimerId = null; }
+            if (els.speech.classList.contains("show")) els.speechText.textContent = "“" + BOSSES[stage].special.line + "”";
+            cancelTimer(introTimerId); introTimerId = 0;
+            if (introAnim.finish) introTimerId = later(introAnim.finish, 80);
+          } else if (attackAnim && attackAnim.hit) {
+            cancelTimer(attackHitTimerId); attackHitTimerId = 0;
+            const hit = attackAnim.hit;
+            attackHitTimerId = later(hit, 60);
+          }
+          drawStill();
+        } else {
+          startLoop();
+        }
+        syncArenaLayout();
       };
       if (mq.addEventListener) mq.addEventListener("change", mqHandler);
       else if (mq.addListener) mq.addListener(mqHandler);
     }
     resizeHandler = () => {
       if (!active) return;
-      if (fitBattle()) { computeScene(); drawStill(); }
+      if (fitBattle()) computeScene();
+      syncArenaLayout();
+      drawStill();
     };
     window.addEventListener("resize", resizeHandler);
   }
@@ -1796,8 +1920,9 @@
       qNum: qs("#qNum"), result: qs("#bossResult"), next: qs("#bossNext"),
       bossName: qs("#bossName"), hpShell: qs("#bossHpShell"), hpFill: qs("#bossHpFill"),
       hpTxt: qs("#hpTxt"), hearts: qs("#hearts"), comboTxt: qs("#comboTxt"),
+      hudLeft: qs(".hud-left"), hudRight: qs(".hud-right"),
       segs: qsa(".segbar i"), speech: qs("#bossSpeech"), speechText: qs("#bossSpeechText"),
-      status: qs("#battleStatus"),
+      status: qs("#battleStatus"), arenaLive: qs("#arenaLive"),
       ult: qs("#bossUlt"), ultKicker: qs("#ultKicker"), ultName: qs("#ultName")
     };
     if (els.q) els.q.tabIndex = -1;
@@ -1819,6 +1944,7 @@
       applyView();
     }
     lastDraw = 0;
+    syncArenaLayout();
     startLoop();
     drawStill();
   }
@@ -1836,6 +1962,7 @@
       stopSpeech();
       stopVoice();
       if (introAnim) introAnim = null;
+      els.sec.classList.remove("introing");
       ultImpact = null;
       hideUltBanner();
     }
