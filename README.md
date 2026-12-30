@@ -14,7 +14,7 @@ Thiệp mời tốt nghiệp tương tác 7 bước + trang quản trị danh s�
 | 1 · Mở hồ sơ | Quét vân tay (chạm/giữ, hoặc bấm) để mở khóa | Nút **Xem nhanh thông tin lễ →** mở thẳng trang lễ; **← Quay lại** luôn đưa về bước 1 |
 | 2 · Hồ sơ đối tượng | Lật hai thanh che, đóng dấu xác thực | Mỗi lần quay lại được làm mới |
 | 3 · Vali kỷ niệm | Kéo/ bấm cần kéo khóa để mở vali | Hỗ trợ bàn phím, cảm ứng, chuột |
-| 4 · Tua máy thời gian | Video ảnh bay 4 năm thanh xuân (tự phát khi vào bước, poster ngang/dọc) + 6 khung clip nổi + 9 clip cuối | Chạm khung clip mở modal xem to; đóng modal trả focus |
+| 4 · Tua máy thời gian | Video ảnh bay 4 năm thanh xuân (tự phát khi vào bước, poster ngang/dọc) + 6 clip nổi + 9 clip cuối (chỉ hiện clip, không khung/nhãn) | Chạm clip mở modal xem to; đóng modal trả focus |
 | 5 · Đấu trường | Game hỏi đáp 3 thầy: Thầy Vũ Thanh Hiền, Thầy Phan Đức Trí, Thầy Wolf | Có giọng nói 3 thầy; có thể bỏ qua, thắng/thua đều đi tiếp |
 | 6 · Đăng ký danh dự | Form RSVP (tên, SĐT, Gmail, quan hệ, tham dự, đi kèm, lời nhắn) | **Xem mục 3** — cần cấu hình máy chủ mới gửi thật tới chủ nhân |
 | 7 · Trang lễ | Tung mũ, confetti, visa in tên khách, đếm ngược, bản đồ Google, lời mời | Bản đồ chỉ tải khi bấm **Xem bản đồ** |
@@ -49,7 +49,7 @@ assets/
   bay-ky-niem.mp4 / bay-ky-niem-wide.mp4   # Video ảnh bay (dọc / ngang) ~1,5 MB
   bay-poster.jpg / bay-poster-wide.jpg     # Poster tương ứng
   clips/clip00–14.jpg                      # Ảnh thu nhỏ (400×300)
-  full/clip00–14.mp4                       # 15 clip kỷ niệm (khung nổi/cuối + modal xem to)
+  full/clip00–14.mp4                       # 15 clip kỷ niệm (nổi/cuối + modal xem to)
   voice-hien.mp3 / voice-tri.mp3 / voice-wolf.mp3  # Giọng 3 thầy khi vào trận
   photos/…                                 # Ảnh tĩnh dùng trong thiệp
   favicon.svg, apple-touch-icon.png, og-cover.jpg
@@ -74,7 +74,7 @@ Mọi thông tin quan trọng nằm trong `window.SITE_CONFIG`:
 
 | Trường | Ý nghĩa |
 |---|---|
-| `version` | Chuỗi phiên bản tài nguyên (vd `"20261232"`). Dùng để chống cache cho video, poster và giọng 3 thầy do `app.js`/`boss.js` ghép `?v=`. **Mỗi lần sửa CSS/JS/media, tăng số này** trong `config.js` và thay `?v=20261232` trong `index.html`, `admin.html` |
+| `version` | Chuỗi phiên bản tài nguyên (vd `"20261233"`). Dùng để chống cache cho video, poster và giọng 3 thầy do `app.js`/`boss.js` ghép `?v=`. **Mỗi lần sửa CSS/JS/media, tăng số này** trong `config.js` và thay `?v=20261233` trong `index.html`, `admin.html` |
 | `name`, `shortName` | Họ tên đầy đủ (in hoa) và tên ngắn trên nametag |
 | `school`, `course` | Trường/khu và khóa học |
 | `ceremonyISO` | Giờ bắt đầu lễ, ISO 8601 có múi giờ, vd `"2027-01-15T07:30:00+07:00"` — dùng cho đồng hồ đếm ngược |
@@ -154,7 +154,7 @@ Nếu tạo repo mới: push code → **Settings → Pages** → Deploy from a b
 
 ## 8. Checklist kiểm thử trước khi phát hành
 
-- [ ] Mở bằng điện thoại + máy tính: S1 quét/giữ hoặc bấm → S2 lật 2 thanh + đóng dấu → S3 kéo khóa → S4 video ảnh bay tự phát cùng 6 khung clip nổi; bay xong hiện 9 clip cuối (tổng 15 clip); bấm 1 clip mở modal, Tab/Esc điều khiển được, đóng modal focus trở lại thẻ clip.
+- [ ] Mở bằng điện thoại + máy tính: S1 quét/giữ hoặc bấm → S2 lật 2 thanh + đóng dấu → S3 kéo khóa → S4 video ảnh bay tự phát cùng 6 clip nổi; bay xong hiện 9 clip cuối (tổng 15 clip); bấm 1 clip mở modal, Tab/Esc điều khiển được, đóng modal focus trở lại thẻ clip.
 - [ ] **← Quay lại** / thanh tiến trình ở mọi bước; từ S1 bấm **Xem nhanh thông tin lễ →** rồi **← Quay lại** phải về S1. Quay lại S2/S3 phải làm mới. Rời S4 giữa chừng thì video dừng; vào lại phát tiếp; xong rồi thì giữ nguyên 15 clip, không phát lại video.
 - [ ] S5: **Vào trận** (nghe giọng thầy Hiền/Trí/Wolf), trả lời đúng/sai, thử cả thắng/thua, **Bỏ qua**; thử màn hình nhỏ 320×568 và xoay ngang 844×390 (không che HUD/đáp án, không tràn ngang); bật `prefers-reduced-motion` trong DevTools → hiệu ứng tĩnh, không confetti/bụi, S4 đứng ở poster (bấm nút mới phát), modal không tự phát.
 - [ ] S6: gửi thiếu tên/SĐT/Gmail sai → báo lỗi đúng ô; gửi hợp lệ → phiếu hiện tóm tắt; **Sửa thông tin** → gửi lại không nhân đôi; bấm gửi hai lần liên tiếp không tạo 2 phiếu. Với `?khach=Cô Lan` visa in “Cô Lan” dù máy đã lưu phiếu tên khác.
@@ -187,5 +187,5 @@ Nếu tạo repo mới: push code → **Settings → Pages** → Deploy from a b
 - **Riêng tư**: nội dung khách nhập (tên, SĐT, Gmail, lời nhắn) chỉ được gửi tới Apps Script của chủ nhân khi đã cấu hình; không có analytics, không nhúng mạng xã hội, không quảng cáo. Trang có nhúng **Google Fonts** (một yêu cầu tới `fonts.googleapis.com`/`fonts.gstatic.com`, lộ IP và user-agent cho Google; nếu cần tuyệt đối kín có thể tự host font). Giọng 3 thầy trong game do chủ thiệp cung cấp, chỉ dùng cục bộ trong thiệp. Google Maps là iframe chỉ tải sau khi người xem bấm.
 - **Khóa localStorage** (dùng chung `rsvp-core.js`): `totnghiep_rsvp_list` (danh sách phiếu trên máy khách), `totnghiep_rsvp` (phiếu gần nhất để điền sẵn), `totnghiep_rsvp_migrated_v2` (đánh dấu đã chuyển dữ liệu cũ); `sessionStorage`: `totnghiep_admin_token` (chỉ ở trang admin).
 - **Giới hạn dữ liệu**: họ tên ≤ 80 ký tự, SĐT 9–15 chữ số (≤ 24 ký tự), Gmail ≤ 120, lời nhắn ≤ 500, đi kèm ≤ 3; máy chủ kiểm tra lại toàn bộ.
-- **Hiệu năng**: video ảnh bay dùng `<source>` media ngang/dọc, `preload="none"` và chỉ tải khi vào bước 4 (tránh tải sớm lúc mới mở thiệp); 6 clip nổi bắt đầu phát sau video ảnh bay ~1,2 giây để không giành băng thông với video chính; 15 clip là video muted `preload="none"` tự phát trong khung nổi/cuối (khi không bật giảm chuyển động); video trong modal chỉ gắn `src` khi mở. Canvas bụi nền tạm dừng ở các bước toàn màn hình S4/S5, khi ẩn tab hoặc khi bật giảm chuyển động; vòng vẽ canvas của game S5 dừng hẳn khi rời bước, chạy 60fps lúc đấu và hạ xuống ~20fps lúc chờ/đã thắng để đỡ tốn pin; tôn trọng `prefers-reduced-motion`.
+- **Hiệu năng**: video ảnh bay dùng `<source>` media ngang/dọc, `preload="none"` và chỉ tải khi vào bước 4 (tránh tải sớm lúc mới mở thiệp); 6 clip nổi bắt đầu phát sau video ảnh bay ~1,2 giây để không giành băng thông với video chính; 15 clip là video muted `preload="none"` tự phát trực tiếp không khung/nhãn (khi không bật giảm chuyển động); video trong modal chỉ gắn `src` khi mở. Canvas bụi nền tạm dừng ở các bước toàn màn hình S4/S5, khi ẩn tab hoặc khi bật giảm chuyển động; vòng vẽ canvas của game S5 dừng hẳn khi rời bước, chạy 60fps lúc đấu và hạ xuống ~20fps lúc chờ/đã thắng để đỡ tốn pin; tôn trọng `prefers-reduced-motion`.
 - **Bản quyền**: mã nguồn và media trong repo phục vụ thiệp mời tốt nghiệp cá nhân của Lê Hoàng; vui lòng không dùng lại hình ảnh/clip khi chưa được phép.

@@ -18,7 +18,7 @@
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const pad2 = n => String(n).padStart(2, "0");
-  const SV = String(CFG.version || "20261232"); // phiên bản tài nguyên (cache-busting)
+  const SV = String(CFG.version || "20261233"); // phiên bản tài nguyên (cache-busting)
   const asset = p => p + "?v=" + SV;
 
   /* ---------- phần tử chung ---------- */
