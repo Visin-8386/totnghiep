@@ -108,6 +108,13 @@ button{font-family:inherit}
 .screen::-webkit-scrollbar-thumb{background:rgba(111,83,16,.5);border-radius:99px}
 .screen.active{display:flex;animation:screenIn .5s cubic-bezier(.2,.9,.3,1) both}
 .screen>*{flex:none}
+/* Fit-to-viewport (bật bằng JS khi đo được chiều cao thật): co vừa khít 1 màn hình, không cuộn dọc */
+.screen.fit-on{overflow:hidden}
+.screen>.screen-fit{display:flex;flex-direction:column;width:100%;flex:1 0 auto;min-height:0;transform-origin:top center;transform:scale(var(--fit,1))}
+.screen-fit>*{flex:none}
+#mo-ho-so>.screen-fit{align-items:center;justify-content:center;text-align:center}
+#mo-ho-so.fit-on{justify-content:flex-start}
+#ho-so>.screen-fit,#vali>.screen-fit{padding-bottom:env(safe-area-inset-bottom)}
 @keyframes screenIn{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
 h1,h2,h3{font-family:"Oswald","Be Vietnam Pro",sans-serif;text-transform:uppercase;line-height:1.06;letter-spacing:.005em;font-weight:700;color:var(--ink)}
 .screen h1,.screen h2{font-size:clamp(26px,7.4vw,34px)}
@@ -344,4 +351,35 @@ h1,h2,h3{font-family:"Oswald","Be Vietnam Pro",sans-serif;text-transform:upperca
   #fingerBtn svg{width:44px;height:44px}
   #mo-ho-so .foot{margin-top:12px}
   .dossier #stampVerify{top:92px}
+}
+
+/* ---------- S2 · gọn hoá để vừa 1 màn hình (không cuộn) ---------- */
+@media (max-height:720px),(max-width:360px){
+  #ho-so{padding-top:70px;padding-bottom:12px}
+  #ho-so .kicker{font-size:9.5px;letter-spacing:.13em;gap:7px}
+  #ho-so .kicker::before{width:18px}
+  #ho-so h1{margin-top:4px;font-size:clamp(24px,7vw,32px)}
+  #ho-so .dossier{margin-top:12px;padding:13px 12px 10px;border-radius:14px}
+  #ho-so .dossier::after{top:-10px;font-size:9px;padding:3px 8px}
+  #ho-so .idrow{gap:11px}
+  #ho-so .photo{width:94px;height:118px}
+  #ho-so .photo .redact{height:23px;left:4px;right:4px;font-size:7.5px;letter-spacing:.1em}
+  #ho-so .photo .redact.r2{height:21px}
+  #ho-so .photo .tag{top:4px;left:4px;font-size:7.5px;padding:2px 5px}
+  #ho-so .meta .lbl{margin-top:4px;font-size:8.5px;letter-spacing:.14em}
+  #ho-so .meta .val{font-size:12px;line-height:1.24}
+  #ho-so .glitch{margin-top:8px;font-size:clamp(22px,6.4vw,30px)}
+  #ho-so .mrd{margin-top:6px;padding:5px 7px;font-size:8.5px;line-height:1.45}
+  #ho-so .dossier #stampVerify{top:84px;font-size:10.5px;padding:4px 8px}
+  #ho-so .nametag{margin-top:10px;padding:6px 16px 5px;font-size:12px}
+  #ho-so .nametag b{font-size:22px}
+  #ho-so .next-row{padding-top:8px}
+  #ho-so .hint{margin-top:4px;font-size:11.5px;line-height:1.4}
+  #ho-so .btn{min-height:44px;padding:9px 16px;font-size:15px}
+}
+@media (max-width:340px){
+  #ho-so .photo{width:82px;height:104px}
+  #ho-so .idrow{gap:9px}
+  #ho-so .kicker{font-size:9px;letter-spacing:.08em}
+  #ho-so .photo .tag{font-size:7px;letter-spacing:.05em;padding:2px 4px}
 }

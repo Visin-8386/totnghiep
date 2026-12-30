@@ -25,6 +25,13 @@
  *   { action: "list", token }            → { ok, rows: [...] }
  *   { action: "delete", token, id }      → { ok, deleted, id }
  *   Lỗi: { ok: false, error: "..." }     (HTTP vẫn là 200 do ContentService)
+ *
+ * NHẮC LỊCH QUA GMAIL (tự động trước 24 giờ):
+ *   - Chạy hàm setupReminderTrigger() một lần (hoặc menu "Thiệp tốt nghiệp" trong Sheet)
+ *     để tạo trigger gửi nhắc. Mỗi khách "Chắc chắn sẽ đến" có Gmail hợp lệ sẽ nhận
+ *     đúng 1 email nhắc (đánh dấu ở cột remindedAt), không gửi trùng.
+ *   - Hàm sendDueReminders() do trigger gọi; sendReminders_({requireWindow:false})
+ *     dùng khi muốn gửi ngay (menu trong Sheet).
  */
 
 /* ============================================================
@@ -46,6 +53,35 @@ var SPREADSHEET_ID = "";
 /** Số người đi kèm tối đa cho mỗi phiếu (đồng bộ với SITE_CONFIG.rsvp.maxGuests). */
 var MAX_GUESTS = 3;
 
+/* ---------- NHẮC LỊCH QUA GMAIL (trước 24 giờ) — SỬA Ở ĐÂY ---------- */
+
+/** Giờ hẹn / bắt đầu lễ (ISO 8601, GMT+7). Phải trùng SITE_CONFIG.ceremonyISO trong js/config.js. */
+var EVENT_ISO = "2027-01-15T09:30:00+07:00";
+
+/** Gửi nhắc trước bao nhiêu giờ so với giờ hẹn (mặc định 24 giờ). */
+var REMINDER_HOURS_BEFORE = 24;
+
+/** Thời lượng dự kiến của lễ (phút) — dùng cho nút "Thêm vào Google Calendar". */
+var EVENT_DURATION_MINUTES = 120;
+
+var EVENT_TITLE = "Lễ tốt nghiệp của Lê Hoàng";
+var GRADUATE_NAME = "Lê Hoàng";
+var EVENT_DATE_LABEL = "Thứ Sáu, 15/01/2027";
+var EVENT_TIME_LABEL = "09:30";
+var EVENT_VENUE_NAME = "HUTECH — Khu E";
+var EVENT_VENUE_ADDRESS = "Đại học Công nghệ TP.HCM (HUTECH) — Khu E";
+var EVENT_MAPS_URL = "https://maps.app.goo.gl/mHEHDEuCUNYWUnF16";
+var INVITATION_URL = "https://visin-8386.github.io/totnghiep/";
+
+/** Tên người gửi hiển thị trong Gmail. */
+var SENDER_NAME = "Lê Hoàng · Thiệp mời tốt nghiệp";
+
+/** Để trống: khách bấm Trả lời sẽ về đúng tài khoản Gmail đang chạy script. */
+var REPLY_TO = "";
+
+/** Múi giờ dùng để định dạng ngày giờ trong email. */
+var TIMEZONE = "Asia/Ho_Chi_Minh";
+
 /** Giới hạn an toàn. */
 var MAX_ROWS = 5000;
 var MAX_BODY_CHARS = 64 * 1024;
@@ -55,7 +91,9 @@ var LOCK_WAIT_MS = 25000;
    HẰNG SỐ NỘI BỘ
    ============================================================ */
 
-var HEADERS = ["id", "at", "name", "rel", "attend", "plus", "phone", "email", "msg", "receivedAt"];
+var HEADERS = ["id", "at", "name", "rel", "attend", "plus", "phone", "email", "msg", "receivedAt", "remindedAt"];
+/** Mẫu cột phiên bản cũ (10 cột, chưa có remindedAt) — tự động nâng cấp khi mở Sheet cũ. */
+var LEGACY_HEADERS = ["id", "at", "name", "rel", "attend", "plus", "phone", "email", "msg", "receivedAt"];
 var REL_OPTIONS = ["Gia đình", "Thầy cô", "Bạn bè cùng lớp", "Bạn bè", "Khác"];
 var ATTEND_YES = "Chắc chắn sẽ đến";
 var ATTEND_MAYBE = "Chưa chắc, sẽ báo lại";
@@ -141,13 +179,18 @@ function handleSubmit_(data) {
   var sh = getSheet_();
   var existingRow = clientId ? findRowIndex_(sh, clientId) : -1;
 
-  var id, at, updated;
+  var id, at, updated, remindedAt = "";
   if (existingRow > 0) {
     // Sửa phiếu đã có (cùng id): giữ nguyên thời điểm gửi ban đầu.
     var existing = readRowAt_(sh, existingRow);
     id = existing.id || clientId;
     at = existing.at || now;
     updated = true;
+    // Giữ dấu "đã nhắc" nếu vẫn đúng Gmail cũ và vẫn chắc chắn tham dự
+    // (đổi Gmail hoặc đổi sang "chưa chắc" thì lần sau sẽ được nhắc lại).
+    if (existing.email === email && existing.attend === ATTEND_YES && attend === ATTEND_YES) {
+      remindedAt = existing.remindedAt || "";
+    }
   } else {
     var last = sh.getLastRow();
     if (last - 1 >= MAX_ROWS) {
@@ -168,7 +211,8 @@ function handleSubmit_(data) {
     phone: phone,
     email: email,
     msg: msg,
-    receivedAt: now
+    receivedAt: now,
+    remindedAt: remindedAt
   };
   var values = rowToSheet_(row);
 
@@ -249,19 +293,27 @@ function getSheet_() {
     // Tab trống: tự tạo hàng tiêu đề + định dạng văn bản thuần cho mọi ô.
     sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
     sh.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold");
-    sh.getRange("A:J").setNumberFormat("@");
+    sh.getRange("A:K").setNumberFormat("@");
     sh.setFrozenRows(1);
     return sh;
   }
 
-  // Tab đã có dữ liệu: bắt buộc đúng hàng tiêu đề để tránh ghi nhầm cột.
+  // Tab đã có dữ liệu: kiểm tra hàng tiêu đề để tránh ghi nhầm cột.
   var header = sh.getRange(1, 1, 1, HEADERS.length).getValues()[0];
-  for (var i = 0; i < HEADERS.length; i++) {
-    if (String(header[i] == null ? "" : header[i]).trim() !== HEADERS[i]) {
-      throw userError_('Trang tính "' + SHEET_NAME + '" không đúng mẫu cột. Hãy dùng tab trống mới (script sẽ tự tạo cột) hoặc đổi SHEET_NAME trong Code.gs.');
-    }
+  var isLegacy = true;
+  for (var j = 0; j < LEGACY_HEADERS.length; j++) {
+    if (String(header[j] == null ? "" : header[j]).trim() !== LEGACY_HEADERS[j]) { isLegacy = false; break; }
   }
-  return sh;
+  var hasRemindedCol = String(header[LEGACY_HEADERS.length] == null ? "" : header[LEGACY_HEADERS.length]).trim() === HEADERS[HEADERS.length - 1];
+  if (isLegacy && !hasRemindedCol) {
+    // Sheet tạo từ phiên bản cũ (10 cột): tự thêm cột remindedAt ở cuối.
+    sh.getRange(1, HEADERS.length).setValue(HEADERS[HEADERS.length - 1]).setFontWeight("bold");
+    sh.getRange("K:K").setNumberFormat("@");
+    return sh;
+  }
+  if (isLegacy && hasRemindedCol) return sh;
+
+  throw userError_('Trang tính "' + SHEET_NAME + '" không đúng mẫu cột. Hãy dùng tab trống mới (script sẽ tự tạo cột) hoặc đổi SHEET_NAME trong Code.gs.');
 }
 
 function rowToSheet_(row) {
@@ -275,7 +327,8 @@ function rowToSheet_(row) {
     escCell_(row.phone),
     escCell_(row.email),
     escCell_(row.msg),
-    escCell_(row.receivedAt)
+    escCell_(row.receivedAt),
+    escCell_(row.remindedAt || "")
   ];
 }
 
@@ -308,7 +361,8 @@ function valuesToRow_(r) {
     phone: cellText_(r[6]),
     email: cellText_(r[7]),
     msg: cellText_(r[8]),
-    receivedAt: cellText_(r[9])
+    receivedAt: cellText_(r[9]),
+    remindedAt: cellText_(r[10])
   };
 }
 
@@ -456,4 +510,331 @@ function userError_(message) {
 
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ============================================================
+   GMAIL REMINDER — NHẮC LỊCH TRƯỚC 24 GIỜ
+   ============================================================ */
+
+/** Menu tiện ích trong Google Sheet (chỉ hiện khi mở Sheet). */
+function onOpen() {
+  try {
+    SpreadsheetApp.getUi()
+      .createMenu("Thiệp tốt nghiệp")
+      .addItem("Gửi nhắc lịch ngay (chưa gửi)", "menuSendPendingReminders")
+      .addItem("Gửi email thử cho chính tôi", "menuSendTestReminder")
+      .addSeparator()
+      .addItem("Bật nhắc tự động (trước 24 giờ)", "menuSetupReminder")
+      .addItem("Tắt nhắc tự động", "menuRemoveReminder")
+      .addToUi();
+  } catch (err) { /* bỏ qua khi chạy không có giao diện */ }
+}
+
+function menuSetupReminder() {
+  var ui = SpreadsheetApp.getUi();
+  try {
+    var count = setupReminderTrigger();
+    ui.alert("Đã bật nhắc lịch tự động.\n\n• Gửi đúng " + REMINDER_HOURS_BEFORE + " giờ trước lễ (" + formatEventMoment_(new Date(new Date(EVENT_ISO).getTime() - REMINDER_HOURS_BEFORE * 3600000)) + ") và kiểm tra lại mỗi giờ.\n• Mỗi khách \"Chắc chắn sẽ đến\" có Gmail hợp lệ nhận đúng 1 email, không gửi trùng.");
+  } catch (err) {
+    ui.alert("Không bật được nhắc lịch: " + (err && err.message ? err.message : err));
+  }
+}
+
+function menuRemoveReminder() {
+  var ui = SpreadsheetApp.getUi();
+  try {
+    removeReminderTrigger();
+    ui.alert("Đã tắt nhắc lịch tự động.");
+  } catch (err) {
+    ui.alert("Không tắt được: " + (err && err.message ? err.message : err));
+  }
+}
+
+function menuSendTestReminder() {
+  var ui = SpreadsheetApp.getUi();
+  try {
+    var to = Session.getActiveUser().getEmail();
+    if (!to) throw userError_("Không xác định được Gmail của tài khoản đang chạy.");
+    var sample = { name: "Quý khách", rel: "Bạn bè", plus: "1", attend: ATTEND_YES, email: to };
+    var msg = buildReminderEmail_(sample, new Date(EVENT_ISO).getTime());
+    var mail = {
+      to: to,
+      subject: "[Thử] " + msg.subject,
+      body: msg.text,
+      htmlBody: msg.html,
+      name: SENDER_NAME
+    };
+    if (REPLY_TO && isValidEmail_(REPLY_TO)) mail.replyTo = REPLY_TO;
+    MailApp.sendEmail(mail);
+    ui.alert("Đã gửi email thử tới " + to + ".\nMở Gmail để xem trước giao diện.");
+  } catch (err) {
+    ui.alert("Không gửi được email thử: " + (err && err.message ? err.message : err));
+  }
+}
+
+function menuSendPendingReminders() {
+  var ui = SpreadsheetApp.getUi();
+  try {
+    var pre = sendReminders_({ requireWindow: false, dryRun: true });
+    if (!pre.sent) {
+      ui.alert("Không có khách nào cần gửi nhắc lịch.\n(Chỉ gửi cho khách \"Chắc chắn sẽ đến\", có Gmail hợp lệ và chưa được nhắc.)");
+      return;
+    }
+    var answer = ui.alert(
+      "Gửi nhắc lịch",
+      "Sẽ gửi " + pre.sent + " email nhắc lịch tới khách đã xác nhận tham dự và chưa được nhắc.\nTiếp tục?",
+      ui.ButtonSet.YES_NO
+    );
+    if (answer !== ui.Button.YES) return;
+    var res = sendReminders_({ requireWindow: false });
+    var text = "Đã gửi: " + res.sent + " email.";
+    if (res.failed) text += "\nLỗi: " + res.failed + " email." + (res.errors.length ? "\n" + res.errors.slice(0, 3).join("\n") : "");
+    ui.alert(text);
+  } catch (err) {
+    ui.alert("Không gửi được nhắc lịch: " + (err && err.message ? err.message : err));
+  }
+}
+
+/**
+ * Bật nhắc lịch tự động: 1 trigger đúng mốc (giờ lễ − 24h) + 1 trigger kiểm tra mỗi giờ.
+ * Có thể gọi trực tiếp trong Apps Script editor hoặc từ menu trong Sheet.
+ */
+function setupReminderTrigger() {
+  removeReminderTriggers_();
+  var eventMs = new Date(EVENT_ISO).getTime();
+  if (!isFinite(eventMs)) throw userError_("EVENT_ISO không hợp lệ: " + EVENT_ISO);
+  var remindMs = eventMs - REMINDER_HOURS_BEFORE * 3600000;
+  var created = 0;
+  if (remindMs > Date.now()) {
+    ScriptApp.newTrigger("sendDueReminders").timeBased().at(new Date(remindMs)).create();
+    created++;
+  }
+  ScriptApp.newTrigger("sendDueReminders").timeBased().everyHours(1).create();
+  created++;
+  return created;
+}
+
+/** Xoá các trigger nhắc lịch đã tạo (không đụng trigger khác của script). */
+function removeReminderTrigger() {
+  removeReminderTriggers_();
+}
+
+function removeReminderTriggers_() {
+  var triggers = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === "sendDueReminders") {
+      ScriptApp.deleteTrigger(triggers[i]);
+    }
+  }
+}
+
+/** Trigger gọi hàm này mỗi giờ: chỉ gửi khi đã vào khung 24 giờ trước lễ. */
+function sendDueReminders() {
+  var result = sendReminders_({ requireWindow: true });
+  try { console.log("Nhắc lịch Gmail: " + JSON.stringify(result)); } catch (err) { /* bỏ qua */ }
+  return result;
+}
+
+/**
+ * Gửi email nhắc tới khách đã xác nhận tham dự, chưa được nhắc.
+ * opts.requireWindow = true  → chỉ gửi trong khoảng [giờ lễ − 24h, giờ lễ)
+ * opts.dryRun = true         → chỉ đếm, không gửi
+ */
+function sendReminders_(opts) {
+  opts = opts || {};
+  var now = Date.now();
+  var eventMs = new Date(EVENT_ISO).getTime();
+  if (!isFinite(eventMs)) throw userError_("EVENT_ISO không hợp lệ: " + EVENT_ISO);
+  var windowStart = eventMs - REMINDER_HOURS_BEFORE * 3600000;
+
+  if (opts.requireWindow !== false) {
+    if (now < windowStart) {
+      return { ok: true, sent: 0, failed: 0, skipped: 0, errors: [], note: "Chưa đến khung nhắc lịch." };
+    }
+    if (now >= eventMs) {
+      return { ok: true, sent: 0, failed: 0, skipped: 0, errors: [], note: "Sự kiện đã bắt đầu, không gửi nhắc nữa." };
+    }
+  }
+
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(LOCK_WAIT_MS)) {
+    throw userError_("Máy chủ đang bận, lần chạy sau sẽ tự gửi tiếp.");
+  }
+  try {
+    var sh = getSheet_();
+    var sent = 0, failed = 0, skipped = 0, errors = [];
+    var last = sh.getLastRow();
+    var values = last >= 2 ? sh.getRange(2, 1, last - 1, HEADERS.length).getValues() : [];
+    for (var i = 0; i < values.length; i++) {
+      var row = valuesToRow_(values[i]);
+      if (!row.id && !row.name) continue;
+      if (row.attend !== ATTEND_YES || !isValidEmail_(row.email) || row.remindedAt) {
+        skipped++;
+        continue;
+      }
+      if (opts.dryRun) { sent++; continue; }
+      try {
+        var msg = buildReminderEmail_(row, eventMs);
+        var mail = {
+          to: row.email,
+          subject: msg.subject,
+          body: msg.text,
+          htmlBody: msg.html,
+          name: SENDER_NAME
+        };
+        if (REPLY_TO && isValidEmail_(REPLY_TO)) mail.replyTo = REPLY_TO;
+        MailApp.sendEmail(mail);
+
+        // Đánh dấu ngay tại đúng dòng vừa gửi (cột cuối = remindedAt).
+        sh.getRange(i + 2, HEADERS.length).setNumberFormat("@").setValue(new Date().toISOString());
+        sent++;
+        Utilities.sleep(300);
+      } catch (mailErr) {
+        failed++;
+        errors.push(row.email + ": " + (mailErr && mailErr.message ? mailErr.message : mailErr));
+        console.error("Gửi nhắc lỗi cho " + row.email + ": " + (mailErr && mailErr.stack ? mailErr.stack : mailErr));
+      }
+    }
+    return { ok: true, sent: sent, failed: failed, skipped: skipped, errors: errors };
+  } finally {
+    try { lock.releaseLock(); } catch (releaseErr) { /* bỏ qua */ }
+  }
+}
+
+function isValidEmail_(v) {
+  var s = String(v == null ? "" : v).trim();
+  return s.length > 0 && s.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+}
+
+function formatEventMoment_(date) {
+  return Utilities.formatDate(date, TIMEZONE, "HH:mm 'ngày' dd/MM/yyyy");
+}
+
+function buildCalendarUrl_(eventMs) {
+  var start = Utilities.formatDate(new Date(eventMs), "UTC", "yyyyMMdd'T'HHmmss'Z'");
+  var end = Utilities.formatDate(new Date(eventMs + EVENT_DURATION_MINUTES * 60000), "UTC", "yyyyMMdd'T'HHmmss'Z'");
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+    "&text=" + encodeURIComponent(EVENT_TITLE) +
+    "&dates=" + start + "/" + end +
+    "&details=" + encodeURIComponent("Lễ tốt nghiệp của " + GRADUATE_NAME + ". Thiệp mời: " + INVITATION_URL) +
+    "&location=" + encodeURIComponent(EVENT_VENUE_NAME + ", " + EVENT_VENUE_ADDRESS);
+}
+
+function escapeHtml_(v) {
+  return String(v == null ? "" : v)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function reminderGreeting_(name, rel) {
+  if (rel === "Thầy cô") return "Kính gửi " + name + ",";
+  if (rel === "Gia đình") return "Thân gửi " + name + ",";
+  return "Chào " + name + ",";
+}
+
+/** Tạo subject + HTML + plain-text cho email nhắc lịch. */
+function buildReminderEmail_(row, eventMs) {
+  var name = String(row.name || "Quý khách").trim() || "Quý khách";
+  var rel = String(row.rel || "").trim();
+  var plus = Math.max(0, parseInt(row.plus, 10) || 0);
+  var safeName = escapeHtml_(name);
+  var greeting = reminderGreeting_(name, rel);
+  var safeGreeting = escapeHtml_(greeting);
+  var safeTitle = escapeHtml_(EVENT_TITLE);
+  var safeDate = escapeHtml_(EVENT_DATE_LABEL);
+  var safeTime = escapeHtml_(EVENT_TIME_LABEL);
+  var safeVenue = escapeHtml_(EVENT_VENUE_NAME);
+  var safeAddress = escapeHtml_(EVENT_VENUE_ADDRESS);
+  var safeMaps = escapeHtml_(EVENT_MAPS_URL);
+  var safeInvite = escapeHtml_(INVITATION_URL);
+  var calUrl = escapeHtml_(buildCalendarUrl_(eventMs));
+  var hours = REMINDER_HOURS_BEFORE;
+
+  var subject = "Nhắc hẹn " + hours + " giờ: " + EVENT_TITLE + " · " + EVENT_TIME_LABEL + ", " + EVENT_DATE_LABEL;
+  var preheader = "Còn " + hours + " giờ nữa là đến " + EVENT_TITLE + " lúc " + EVENT_TIME_LABEL + ", " + EVENT_DATE_LABEL + " tại " + EVENT_VENUE_NAME + ".";
+  var plusNoteText = plus > 0 ? "Quý khách đã đăng ký đi cùng " + plus + " người." : "";
+
+  var text = [
+    greeting,
+    "",
+    "Chỉ còn " + hours + " giờ nữa là đến " + EVENT_TITLE + ".",
+    "Cảm ơn " + name + " đã xác nhận tham dự. Dưới đây là thông tin buổi lễ:",
+    "",
+    "  • Thời gian: " + EVENT_TIME_LABEL + " · " + EVENT_DATE_LABEL,
+    "  • Địa điểm: " + EVENT_VENUE_NAME,
+    "  • Địa chỉ: " + EVENT_VENUE_ADDRESS,
+    "  • Bản đồ: " + EVENT_MAPS_URL,
+    "  • Thiệp mời: " + INVITATION_URL,
+    plusNoteText ? "  • " + plusNoteText : "",
+    "",
+    "Quý khách vui lòng có mặt đúng giờ để buổi lễ diễn ra trọn vẹn.",
+    "Hẹn gặp quý khách tại buổi lễ!",
+    "",
+    GRADUATE_NAME
+  ].join("\n").replace(/\n{3,}/g, "\n\n");
+
+  var plusRow = plus > 0
+    ? '<tr><td style="padding:9px 0 0;border-top:1px solid #EADFC6;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#9A7A24;font-weight:bold;vertical-align:top;width:118px;">Đi cùng</td>' +
+      '<td style="padding:9px 0 0;border-top:1px solid #EADFC6;font-size:15px;line-height:1.5;color:#22201B;">' + plus + ' người</td></tr>'
+    : '';
+
+  var html =
+    '<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + escapeHtml_(subject) + '</title></head>' +
+    '<body style="margin:0;padding:0;background-color:#F3EDDF;">' +
+    '<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;color:#F3EDDF;">' + escapeHtml_(preheader) + '</div>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F3EDDF;">' +
+    '<tr><td align="center" style="padding:28px 12px;">' +
+    '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#FFFDF8;border:1px solid #E7DCC3;border-radius:18px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#22201B;">' +
+
+    /* Header */
+    '<tr><td style="background-color:#173F2A;padding:34px 32px 30px;text-align:center;border-bottom:4px solid #B8912F;">' +
+      '<div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#F1D58A;font-weight:bold;">Thiệp mời tốt nghiệp · Nhắc hẹn</div>' +
+      '<div style="margin-top:14px;font-family:Georgia,\'Times New Roman\',serif;font-size:28px;line-height:1.25;color:#FFFFFF;font-weight:normal;">' + safeTitle + '</div>' +
+      '<div style="margin:14px auto 0;width:56px;height:2px;background-color:#B8912F;"></div>' +
+      '<div style="margin-top:14px;font-size:14px;letter-spacing:1px;color:#E8DFC8;">' + safeTime + ' · ' + safeDate + '</div>' +
+    '</td></tr>' +
+
+    /* Nội dung */
+    '<tr><td style="padding:30px 32px 26px;">' +
+      '<p style="margin:0 0 12px;font-size:18px;line-height:1.45;color:#173F2A;font-weight:bold;">' + safeGreeting + '</p>' +
+      '<p style="margin:0 0 10px;font-size:15px;line-height:1.7;color:#3A362E;">Chỉ còn <strong style="color:#173F2A;">' + hours + ' giờ</strong> nữa là đến <strong>' + safeTitle + '</strong>.</p>' +
+      '<p style="margin:0 0 22px;font-size:15px;line-height:1.7;color:#3A362E;">Cảm ơn <strong>' + safeName + '</strong> đã xác nhận tham dự. Dưới đây là thông tin buổi lễ để quý khách tiện theo dõi:</p>' +
+
+      /* Khung thông tin */
+      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FBF6EA;border-left:4px solid #B8912F;border-radius:10px;">' +
+      '<tr><td style="padding:18px 20px;">' +
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">' +
+          '<tr><td style="padding:0 0 9px;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#9A7A24;font-weight:bold;vertical-align:top;width:118px;">Thời gian</td>' +
+          '<td style="padding:0 0 9px;font-size:15px;line-height:1.5;color:#22201B;"><strong>' + safeTime + '</strong> · ' + safeDate + '</td></tr>' +
+          '<tr><td style="padding:9px 0 0;border-top:1px solid #EADFC6;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#9A7A24;font-weight:bold;vertical-align:top;width:118px;">Địa điểm</td>' +
+          '<td style="padding:9px 0 0;border-top:1px solid #EADFC6;font-size:15px;line-height:1.5;color:#22201B;"><strong>' + safeVenue + '</strong></td></tr>' +
+          '<tr><td style="padding:9px 0 0;border-top:1px solid #EADFC6;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#9A7A24;font-weight:bold;vertical-align:top;width:118px;">Địa chỉ</td>' +
+          '<td style="padding:9px 0 0;border-top:1px solid #EADFC6;font-size:15px;line-height:1.5;color:#22201B;">' + safeAddress + '</td></tr>' +
+          plusRow +
+        '</table>' +
+      '</td></tr></table>' +
+
+      /* Nút hành động */
+      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;"><tr><td align="center">' +
+        '<a href="' + safeMaps + '" target="_blank" rel="noopener" style="display:inline-block;background-color:#173F2A;color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:bold;letter-spacing:.4px;padding:13px 28px;border-radius:999px;">Mở Google Maps</a>' +
+        '<div style="height:10px;line-height:10px;font-size:0;">&nbsp;</div>' +
+        '<a href="' + safeInvite + '" target="_blank" rel="noopener" style="display:inline-block;background-color:#FFFDF8;color:#173F2A;text-decoration:none;font-size:14px;font-weight:bold;letter-spacing:.4px;padding:12px 28px;border:1px solid #B8912F;border-radius:999px;">Xem lại thiệp mời</a>' +
+      '</td></tr></table>' +
+      '<p style="margin:18px 0 0;text-align:center;font-size:13px;line-height:1.6;"><a href="' + calUrl + '" target="_blank" rel="noopener" style="color:#8A6A1F;text-decoration:underline;font-weight:bold;">+ Thêm vào Google Calendar</a></p>' +
+      '<p style="margin:20px 0 0;text-align:center;font-size:13px;line-height:1.65;color:#6B6558;">Quý khách vui lòng có mặt đúng giờ để buổi lễ diễn ra trọn vẹn.' + (plus > 0 ? '<br>' + escapeHtml_(plusNoteText) : '') + '</p>' +
+      '<p style="margin:22px 0 0;text-align:center;font-size:16px;line-height:1.5;color:#173F2A;font-weight:bold;">Hẹn gặp quý khách tại buổi lễ!</p>' +
+      '<p style="margin:6px 0 0;text-align:center;font-family:Georgia,\'Times New Roman\',serif;font-size:22px;font-style:italic;color:#B8912F;">' + escapeHtml_(GRADUATE_NAME) + '</p>' +
+    '</td></tr>' +
+
+    /* Footer */
+    '<tr><td style="background-color:#F7F1E3;padding:18px 32px;border-top:1px solid #EADFC6;text-align:center;">' +
+      '<p style="margin:0;font-size:12px;line-height:1.65;color:#6B6558;">Email nhắc hẹn được gửi tự động đến quý khách vì đã xác nhận tham dự lễ tốt nghiệp của ' + escapeHtml_(GRADUATE_NAME) + '.<br>Nếu cần thay đổi thông tin, quý khách vui lòng trả lời email này.</p>' +
+    '</td></tr>' +
+
+    '</table></td></tr></table></body></html>';
+
+  return { subject: subject, text: text, html: html };
 }

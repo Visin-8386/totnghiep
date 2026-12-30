@@ -49,6 +49,33 @@
   }
 
   /* ============================================================
+     FIT MÀN HÌNH THẺ VÀO 1 KHUNG (không cuộn dọc)
+     Đo chiều cao thật của .screen-fit, nếu vượt khung thì thu nhỏ
+     bằng transform:scale() để vừa khít mọi kích thước thiết bị.
+     ============================================================ */
+  const fitWraps = new Map();
+  screens.forEach(sec => {
+    const wrap = Array.from(sec.children).find(c => c.classList.contains("screen-fit"));
+    if (wrap) fitWraps.set(sec, wrap);
+  });
+  function fitScreen(sec) {
+    const wrap = sec && fitWraps.get(sec);
+    if (!wrap || !sec.classList.contains("active")) return;
+    if (sec.clientHeight < 2 || sec.clientWidth < 2) return;
+    const cs = getComputedStyle(sec);
+    const avail = sec.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+    if (avail <= 0) return;
+    const natural = wrap.offsetHeight;
+    if (natural <= 0) return;
+    const s = Math.min(1, avail / natural);
+    wrap.style.setProperty("--fit", String(Math.floor(s * 10000) / 10000));
+    sec.classList.add("fit-on");
+  }
+  function fitActiveScreen() {
+    if (currentStep >= 0 && screens[currentStep]) fitScreen(screens[currentStep]);
+  }
+
+  /* ============================================================
      CẤU HÌNH → DOM
      ============================================================ */
   function applyConfig() {
@@ -73,8 +100,11 @@
     }
     const mapLink = $("#mapLink");
     if (mapLink) {
-      mapLink.href = "https://www.google.com/maps/search/?api=1&query=" +
-        encodeURIComponent(String(CFG.mapsQuery || CFG.venueName || "HUTECH Khu E"));
+      const customMap = String(CFG.mapsUrl || "").trim();
+      mapLink.href = /^https:\/\//i.test(customMap)
+        ? customMap
+        : "https://www.google.com/maps/search/?api=1&query=" +
+          encodeURIComponent(String(CFG.mapsQuery || CFG.venueName || "HUTECH Khu E"));
       mapLink.target = "_blank";
       mapLink.rel = "noopener noreferrer";
     }
@@ -230,6 +260,7 @@
     if (target) target.scrollTop = 0;
     sizeAmbient();
     enterStep(n, opts);
+    fitActiveScreen();
     if (!opts.fromHash) {
       const want = "#" + SLUGS[n];
       if (location.hash !== want) {
@@ -472,6 +503,7 @@
     s2Verify.disabled = true;
     s2Verify.textContent = "✓ Đã xác thực — chuyển hồ sơ…";
     s2Card.style.transform = "";
+    fitActiveScreen();
     clearTimeout(s2Timer);
     s2Timer = setTimeout(() => {
       s2Timer = null;
@@ -1406,6 +1438,7 @@
     resizeTimer = setTimeout(() => {
       resizeTimer = 0;
       sizeAmbient();
+      fitActiveScreen();
       if (currentStep === 6) sizeConfetti();
     }, 120);
   }
@@ -1432,6 +1465,11 @@
     tickCountdown();
     setInterval(tickCountdown, 1000);
     if (!REDUCED) startAmbient();
+    // Font tải xong có thể đổi chiều cao chữ → đo và fit lại màn hình đang mở.
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(fitActiveScreen).catch(function () { /* bỏ qua */ });
+    }
+    window.addEventListener("load", fitActiveScreen);
   }
   boot();
 })();

@@ -3,7 +3,7 @@
    Sau khi sửa, tăng `version` để trình duyệt tải lại file mới.
    ============================================================ */
 window.SITE_CONFIG = {
-  version: "20261233",
+  version: "20261235",
 
   /* --- Thông tin tân cử nhân --- */
   name: "LÊ HOÀNG",
@@ -12,12 +12,13 @@ window.SITE_CONFIG = {
   course: "Khóa 2022",
 
   /* --- Thời gian & địa điểm lễ --- */
-  ceremonyISO: "2027-01-15T07:30:00+07:00", // giờ bắt đầu lễ chính (ISO 8601, GMT+7)
+  ceremonyISO: "2027-01-15T09:30:00+07:00", // giờ hẹn / bắt đầu lễ chính (ISO 8601, GMT+7)
   dateLabel: "Thứ Sáu · 15 / 01 / 2027",
-  timeLabel: "Lễ chính 07:30 · Chụp hình kỷ niệm 09:00",
+  timeLabel: "Lễ chính 09:30",
   venueName: "HUTECH — Khu E",
   venueAddress: "Đại học Công nghệ TP.HCM (HUTECH) — Khu E",
   mapsQuery: "HUTECH Khu E",
+  mapsUrl: "https://maps.app.goo.gl/mHEHDEuCUNYWUnF16", // link Google Maps chính thức (nút "Mở Google Maps")
 
   /* --- Dòng MRZ trang trí trên hồ sơ (2 dòng, đồng bộ năm với lễ) --- */
   mrzLines: [

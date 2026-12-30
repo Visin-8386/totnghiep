@@ -1,6 +1,6 @@
 # Thiệp mời tốt nghiệp — Lê Hoàng (15.01.2027)
 
-Thiệp mời tốt nghiệp tương tác 7 bước + trang quản trị danh sách khách xác nhận tham dự. Chạy hoàn toàn tĩnh trên GitHub Pages, **không cần build**, không framework, thư viện ngoài hay backend bắt buộc.
+Thiệp mời tốt nghiệp tương tác 7 bước + trang quản trị danh sách khách xác nhận tham dự + email nhắc lịch Gmail tự động trước 24 giờ (qua Google Apps Script). Trang thiệp chạy tĩnh trên GitHub Pages, **không cần build**, không framework, thư viện ngoài; backend chỉ bắt buộc khi muốn nhận RSVP thật và gửi nhắc lịch.
 
 - Thiệp: <https://visin-8386.github.io/totnghiep/>
 - Quản trị (không đặt link công khai): `https://visin-8386.github.io/totnghiep/admin.html` — cần mã quản trị mới đọc/ghi được máy chủ.
@@ -44,7 +44,7 @@ js/
   app.js                # Điều phối 7 bước + RSVP + trang lễ
   admin.js              # Logic trang quản trị
 backend/
-  Code.gs               # ★ Mã Google Apps Script nhận phiếu (dán vào Apps Script)
+  Code.gs               # ★ Mã Google Apps Script nhận phiếu + email nhắc lịch Gmail 24h (dán vào Apps Script)
 assets/
   bay-ky-niem.mp4 / bay-ky-niem-wide.mp4   # Video ảnh bay (dọc / ngang) ~1,5 MB
   bay-poster.jpg / bay-poster-wide.jpg     # Poster tương ứng
@@ -77,9 +77,10 @@ Mọi thông tin quan trọng nằm trong `window.SITE_CONFIG`:
 | `version` | Chuỗi phiên bản tài nguyên (vd `"20261233"`). Dùng để chống cache cho video, poster và giọng 3 thầy do `app.js`/`boss.js` ghép `?v=`. **Mỗi lần sửa CSS/JS/media, tăng số này** trong `config.js` và thay `?v=20261233` trong `index.html`, `admin.html` |
 | `name`, `shortName` | Họ tên đầy đủ (in hoa) và tên ngắn trên nametag |
 | `school`, `course` | Trường/khu và khóa học |
-| `ceremonyISO` | Giờ bắt đầu lễ, ISO 8601 có múi giờ, vd `"2027-01-15T07:30:00+07:00"` — dùng cho đồng hồ đếm ngược |
+| `ceremonyISO` | Giờ hẹn / bắt đầu lễ, ISO 8601 có múi giờ, vd `"2027-01-15T09:30:00+07:00"` — dùng cho đồng hồ đếm ngược. **Phải trùng `EVENT_ISO` trong `backend/Code.gs`** để email nhắc 24h đúng giờ |
 | `dateLabel`, `timeLabel` | Chuỗi hiển thị ngày/giờ trên thiệp |
-| `venueName`, `venueAddress`, `mapsQuery` | Địa điểm và từ khóa tìm trên Google Maps |
+| `venueName`, `venueAddress`, `mapsQuery` | Địa điểm, địa chỉ và từ khóa nhúng bản đồ Google (iframe) |
+| `mapsUrl` | Link Google Maps chính thức cho nút **Mở Google Maps** (mặc định là link rút gọn `https://maps.app.goo.gl/...`; nếu trống sẽ tự tìm theo `mapsQuery`) |
 | `mrzLines` | 2 dòng MRZ trang trí ở bước 2 |
 | `rsvp.endpoint` | URL Google Apps Script Web App (kết thúc `/exec`). **Để trống** = chế độ xem trước (chỉ lưu máy khách) |
 | `rsvp.maxGuests` | Số người đi kèm tối đa hiển thị trong form (mặc định 3). Nếu đổi, sửa cả `MAX_GUESTS` trong `backend/Code.gs` và các `<option>` của `#rsvpPlus` trong `index.html` |
@@ -127,6 +128,25 @@ Khi `rsvp.endpoint` còn trống, form chỉ lưu trên trình duyệt của kh�
 - `list` / `delete` (chỉ dành cho chủ nhân): bắt buộc `ADMIN_TOKEN` đúng, so sánh không thoát sớm. Thiếu token hoặc token trùng giá trị mẫu/quá ngắn đều bị từ chối.
 - Không có mật khẩu hay khoá bí mật nào trong HTML/JS tĩnh.
 
+### Nhắc lịch Gmail tự động trước 24 giờ
+
+`backend/Code.gs` đã có sẵn phần gửi **email HTML nhắc hẹn** (cùng tông xanh rêu – vàng đồng với thiệp, có nút **Mở Google Maps**, **Xem lại thiệp mời**, **Thêm vào Google Calendar**, bản plain-text cho ứng dụng không đọc HTML):
+
+- Chỉ gửi cho khách có xác nhận **“Chắc chắn sẽ đến”** và có **Gmail hợp lệ**. Khách “Chưa chắc” hoặc thiếu Gmail được bỏ qua.
+- Gửi **đúng 1 lần** cho mỗi khách: sau khi gửi, cột `remindedAt` (cột K trong tab `RSVP`) được đánh dấu thời gian. Trigger kiểm tra lại mỗi giờ nhưng không gửi trùng.
+- Trigger gồm 1 mốc chính xác tại **giờ lễ − 24h** và 1 lần kiểm tra mỗi giờ (phòng khi lỡ mốc hoặc khách RSVP muộn trong khung 24h). Nếu khách đổi Gmail hoặc đổi từ “chưa chắc” sang “chắc chắn”, dấu `remindedAt` được xoá để lần sau vẫn được nhắc.
+- Tab `RSVP` tạo từ bản cũ (10 cột) **tự được thêm cột `remindedAt`** ở lần ghi kế tiếp; không cần tạo lại Sheet.
+
+Cách bật (làm 1 lần, sau khi đã dán `Code.gs` mới vào Apps Script):
+
+1. Kiểm tra các hằng đầu file `Code.gs` cho khớp thiệp: `EVENT_ISO` (`"2027-01-15T09:30:00+07:00"`), `EVENT_DATE_LABEL`, `EVENT_TIME_LABEL`, `EVENT_VENUE_NAME`, `EVENT_VENUE_ADDRESS`, `EVENT_MAPS_URL`, `INVITATION_URL`, `REMINDER_HOURS_BEFORE` (mặc định `24`), `SENDER_NAME`, `REPLY_TO` (để trống = khách trả lời về tài khoản Gmail đang chạy script).
+2. Lưu code, rồi vào **Deploy → Manage deployments → bút chì → Version: New version → Deploy** (để máy chủ nhận phiếu cũng dùng code mới).
+3. Mở lại Google Sheet → menu **Thiệp tốt nghiệp** xuất hiện trên thanh menu. Chọn **Gửi email thử cho chính tôi** → cấp quyền gửi Gmail/trigger khi Google hỏi → mở Gmail xem trước giao diện.
+4. Chọn **Bật nhắc tự động (trước 24 giờ)**. (Hoặc chạy hàm `setupReminderTrigger()` trong Apps Script editor.) Muốn tắt: **Tắt nhắc tự động** / `removeReminderTrigger()`.
+5. Muốn gửi ngay cho toàn bộ khách chắc chắn đến chưa được nhắc (không chờ 24h): **Gửi nhắc lịch ngay (chưa gửi)**.
+
+> **Lưu ý:** Gmail cá nhân (tài khoản Google thường) giới hạn khoảng **100 người nhận/ngày** qua `MailApp`; nếu danh sách lớn hơn, chia nhỏ hoặc dùng Google Workspace. Email được gửi từ chính tài khoản đang sở hữu Apps Script, tên hiển thị theo `SENDER_NAME`. Link bản đồ trong thiệp (`js/config.js → mapsUrl`) và trong email (`Code.gs → EVENT_MAPS_URL`) là hai chỗ riêng — nhớ sửa cả hai khi đổi địa điểm/link.
+
 ## 6. Trang quản trị `admin.html`
 
 - Mở `admin.html` (trên máy chủ hoặc GitHub Pages). Trang có `noindex,nofollow`, không được liệt kê ở đâu; ai biết URL vẫn chỉ xem được bản lưu cục bộ của chính họ, muốn lấy danh sách máy chủ phải có `ADMIN_TOKEN`.
@@ -160,6 +180,7 @@ Nếu tạo repo mới: push code → **Settings → Pages** → Deploy from a b
 - [ ] S6: gửi thiếu tên/SĐT/Gmail sai → báo lỗi đúng ô; gửi hợp lệ → phiếu hiện tóm tắt; **Sửa thông tin** → gửi lại không nhân đôi; bấm gửi hai lần liên tiếp không tạo 2 phiếu. Với `?khach=Cô Lan` visa in “Cô Lan” dù máy đã lưu phiếu tên khác.
 - [ ] Chế độ chưa có endpoint: **trước khi điền** và **sau khi gửi** đều thấy ghi chú “chưa gửi tới chủ nhân”.
 - [ ] Chế độ đã có endpoint: phiếu xuất hiện trên Google Sheet; admin tải được; xoá 1 phiếu/xoá tất cả; xuất CSV mở Excel đúng cột Gmail; nhập JSON hoạt động.
+- [ ] Nhắc lịch Gmail: menu **Thiệp tốt nghiệp → Gửi email thử cho chính tôi** nhận được email đẹp, đúng giờ 09:30, đúng địa chỉ, nút Maps/Thiệp/Calendar hoạt động; khách “Chưa chắc” hoặc không có Gmail **không** nhận; mỗi khách “Chắc chắn sẽ đến” chỉ nhận 1 lần (cột `remindedAt` có giá trị); bấm gửi lại không nhân đôi.
 - [ ] Console trình duyệt không có lỗi CSP/CORS; Google Maps chỉ tải khi bấm **Xem bản đồ**.
 - [ ] Kiểm tra nhanh tương phản chữ/nút (đã đạt WCAG AA theo bảng màu trong `css/app.css`, `css/admin.css`).
 
@@ -178,6 +199,8 @@ Nếu tạo repo mới: push code → **Settings → Pages** → Deploy from a b
 | Video ảnh bay không phát | Thiếu file media, hoặc trình duyệt chặn phát tự động | Kiểm tra `assets/bay-ky-niem*.mp4`; bấm nút **Thả toàn bộ ảnh bay** để phát, hoặc quay lại S4 để phát tiếp |
 | Bản đồ trống | Chưa bấm **Xem bản đồ**, mạng chặn Google, hoặc CSP `frame-src` thiếu domain | Bấm nút tải bản đồ; kiểm tra `frame-src https://www.google.com https://maps.google.com` trong `index.html` |
 | Không tải được file CSV/JSON | Trình duyệt chặn blob download hoặc ở chế độ riêng tư hạn chế | Thử lại trên Chrome/Edge/Firefox thường, không dùng chế độ ẩn danh nghiêm ngặt |
+| Không có email nhắc lịch | Chưa bật trigger, khách “Chưa chắc”/thiếu Gmail, ngoài khung 24h trước lễ, hoặc chưa cấp quyền Gmail | Mở Sheet → menu **Thiệp tốt nghiệp → Gửi email thử cho chính tôi** để cấp quyền; kiểm tra `EVENT_ISO` trong `Code.gs`; bật lại **Bật nhắc tự động**; xem cột `remindedAt` (K) |
+| Gửi nhắc bị lỗi “quota” | Vượt giới hạn ~100 người nhận/ngày của Gmail cá nhân | Chia nhỏ danh sách theo ngày hoặc dùng tài khoản Google Workspace |
 
 ## 10. Ghi chú kỹ thuật & bảo mật
 
@@ -186,6 +209,7 @@ Nếu tạo repo mới: push code → **Settings → Pages** → Deploy from a b
 - **Chống CSV injection**: `RsvpCore.buildCsv` thêm dấu `'` trước ô bắt đầu bằng `= + - @`, và server cũng vô hiệu hoá các ô như vậy khi ghi Google Sheet.
 - **Riêng tư**: nội dung khách nhập (tên, SĐT, Gmail, lời nhắn) chỉ được gửi tới Apps Script của chủ nhân khi đã cấu hình; không có analytics, không nhúng mạng xã hội, không quảng cáo. Trang có nhúng **Google Fonts** (một yêu cầu tới `fonts.googleapis.com`/`fonts.gstatic.com`, lộ IP và user-agent cho Google; nếu cần tuyệt đối kín có thể tự host font). Giọng 3 thầy trong game do chủ thiệp cung cấp, chỉ dùng cục bộ trong thiệp. Google Maps là iframe chỉ tải sau khi người xem bấm.
 - **Khóa localStorage** (dùng chung `rsvp-core.js`): `totnghiep_rsvp_list` (danh sách phiếu trên máy khách), `totnghiep_rsvp` (phiếu gần nhất để điền sẵn), `totnghiep_rsvp_migrated_v2` (đánh dấu đã chuyển dữ liệu cũ); `sessionStorage`: `totnghiep_admin_token` (chỉ ở trang admin).
+- **Nhắc lịch Gmail**: nội dung email được tạo phía Apps Script (không phải HTML tĩnh trong repo), mọi trường lấy từ khách (họ tên, quan hệ…) đều được escape HTML trước khi chèn; chỉ gửi tới Gmail khách đã tự nguyện điền trong phiếu RSVP và đã xác nhận tham dự. Không gửi cho khách “Chưa chắc”. Dấu gửi lưu ở cột `remindedAt` trong Sheet; có thể xoá giá trị này trong Sheet nếu muốn khách đó được nhắc lại.
 - **Giới hạn dữ liệu**: họ tên ≤ 80 ký tự, SĐT 9–15 chữ số (≤ 24 ký tự), Gmail ≤ 120, lời nhắn ≤ 500, đi kèm ≤ 3; máy chủ kiểm tra lại toàn bộ.
 - **Hiệu năng**: video ảnh bay dùng `<source>` media ngang/dọc, `preload="none"` và chỉ tải khi vào bước 4 (tránh tải sớm lúc mới mở thiệp); 6 clip nổi bắt đầu phát sau video ảnh bay ~1,2 giây để không giành băng thông với video chính; 15 clip là video muted `preload="none"` tự phát trực tiếp không khung/nhãn (khi không bật giảm chuyển động); video trong modal chỉ gắn `src` khi mở. Canvas bụi nền tạm dừng ở các bước toàn màn hình S4/S5, khi ẩn tab hoặc khi bật giảm chuyển động; vòng vẽ canvas của game S5 dừng hẳn khi rời bước, chạy 60fps lúc đấu và hạ xuống ~20fps lúc chờ/đã thắng để đỡ tốn pin; tôn trọng `prefers-reduced-motion`.
 - **Bản quyền**: mã nguồn và media trong repo phục vụ thiệp mời tốt nghiệp cá nhân của Lê Hoàng; vui lòng không dùng lại hình ảnh/clip khi chưa được phép.
