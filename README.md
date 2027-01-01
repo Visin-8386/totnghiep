@@ -41,6 +41,7 @@ js/
   rsvp-core.js          # Dùng chung app + admin: localStorage, gọi Apps Script, CSV
   sfx.js                # Hiệu ứng âm thanh tổng hợp bằng Web Audio
   boss.js               # Game “Đấu trường tốt nghiệp” (canvas)
+  boss-moves.js         # Hiệu ứng chiêu & va chạm của nhân vật trong đấu trường
   app.js                # Điều phối 7 bước + RSVP + trang lễ
   admin.js              # Logic trang quản trị
 backend/

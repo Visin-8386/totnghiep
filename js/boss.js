@@ -76,6 +76,12 @@
   const ULT_IMPACT_MS = 820;     // thời gian hiệu ứng va chạm
   const KO_FALL_MS = 900;        // thời gian thầy ngã gục xuống sàn
   const KO_DUR = 980;            // thời lượng cắt cảnh hạ gục (bình thường)
+  /* Nhịp "act" theo PixelFX: gồng ngược hướng → buông → đứng hình lúc trúng → hồi */
+  const PLAYER_WINDUP_MS = 170;  // gồng trước khi phóng chiêu
+  const PLAYER_FLIGHT_MS = 430;  // chiêu bay tới mục tiêu (tổng 600ms như trước)
+  const HIT_STOP_PLAYER_MS = 90; // đứng hình khi đòn người chơi trúng boss (hits[].stop)
+  const HIT_STOP_BOSS_MS = 110;  // đứng hình khi tuyệt kỹ boss trúng người chơi
+  const HERO_FRAME_MS = 60;      // một khoảnh khắc trắng duy nhất cho mọi cú buông/va chạm
 
   /* ---------- Trạng thái module ---------- */
   let els = null, cfg = {};
@@ -87,9 +93,9 @@
   let stage = 0, bossMax = 40, bossEnterAt = 0, bossDeadAt = 0;
   let bossShake = 0, playerShake = 0, bossFlash = 0, playerFlash = 0;
   let bSparks = [], bFloats = [], rings = [], bStars = [], bPapers = [];
-  let ultImpact = null, koFx = null;
+  let ultImpact = null, koFx = null, playerImpact = null, hitFreeze = null, bossHitAt = 0;
   const enragedShown = new Set();
-  let ctx = null, BW = 0, BH = 0, dpr = 0;
+  let ctx = null, moves = null, BW = 0, BH = 0, dpr = 0;
   let scene = { px: 0, bx: 0, groundY: 0, s: 1, top: 0, bottom: 0, x0: 0, stageW: 0, availH: 0 };
   let timers = new Set(), qTimerId = null, talkTimerId = null, qLast = 0;
   let talkingUntil = 0;
@@ -106,11 +112,22 @@
     for (const id of timers) clearTimeout(id);
     timers.clear();
     introTimerId = 0; attackHitTimerId = 0; attackAfterTimerId = 0;
+    hitFreeze = null;
   }
   function cancelTimer(id) {
     if (!id) return;
     clearTimeout(id);
     timers.delete(id);
+  }
+  /* Dời toàn bộ mốc thời gian hiệu ứng sang phải sau hit-stop để chúng
+     tiếp tục từ khung hình va chạm thay vì bị nhảy mất đoạn đầu */
+  function shiftFxTime(d) {
+    if (ultImpact) ultImpact.t0 += d;
+    if (playerImpact) playerImpact.t0 += d;
+    if (bossHitAt) bossHitAt += d;
+    if (bossFlash) bossFlash += d;
+    if (playerFlash) playerFlash += d;
+    for (const rg of rings) if (rg.t0 > 0) rg.t0 += d;
   }
   function announceArena(msg) {
     if (els && els.arenaLive) els.arenaLive.textContent = msg;
@@ -122,6 +139,10 @@
     } catch (err) { /* âm thanh lỗi không được làm hỏng game */ }
   }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  /* hero frame: 1-2 khung hình trắng tính theo thời gian thực của mỗi hiệu ứng */
+  function heroFlash(progress, effectMs) {
+    return clamp(1 - (progress * effectMs) / HERO_FRAME_MS, 0, 1);
+  }
   function rrPath(x, y, w, h, r) {
     ctx.beginPath();
     if (typeof ctx.roundRect === "function") { ctx.roundRect(x, y, w, h, r); return; }
@@ -215,7 +236,7 @@
   function resetVisualFx() {
     bSparks = []; bFloats = []; rings = [];
     bossShake = playerShake = 0; bossFlash = playerFlash = 0;
-    ultImpact = null;
+    ultImpact = null; playerImpact = null; hitFreeze = null; bossHitAt = 0;
     hideUltBanner(); clearKoFx();
   }
 
@@ -432,11 +453,34 @@
   }
 
   /* ---------- Vẽ nhân vật (nguồn gốc tại chân, đơn vị "world") ---------- */
-  function drawPlayer(x, y, t, lunge) {
+  function drawPlayer(x, y, t, lunge, pose, nowArg) {
+    const now = nowArg || performance.now();
     const bob = Math.sin(t * 2.2) * 3;
     ctx.save(); ctx.translate(x + (lunge || 0), y + bob);
     /* bóng đổ */
     ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.beginPath(); ctx.ellipse(0, 6, 30, 7, 0, 0, 6.29); ctx.fill();
+    /* tư thế theo nhịp act: gồng ngược → bung người về trước → hồi */
+    let crouch = 0, lean = 0, raise = 0, hero = 0;
+    if (pose && !reduced) {
+      if (pose.phase === "windup") {
+        crouch = 5 * smooth(pose.k); lean = -.15 * smooth(pose.k);
+        raise = smooth(pose.k);
+      } else if (pose.phase === "flight") {
+        crouch = 4 * (1 - pose.k * .6); lean = .19 * (1 - pose.k * .45);
+        raise = 1 - .3 * pose.k; hero = heroFlash(pose.k, PLAYER_FLIGHT_MS);
+      }
+    }
+    ctx.save();
+    ctx.translate(0, crouch); ctx.rotate(lean);
+    /* khung hình trắng 1-2 frame lúc buông chiêu (hero frame) */
+    if (hero > .02 && !reduced) {
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      const hg = ctx.createRadialGradient(4, -54, 4, 4, -54, 64);
+      hg.addColorStop(0, "rgba(255,255,255," + (.4 * hero).toFixed(3) + ")");
+      hg.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(4, -54, 64, 0, 6.29); ctx.fill();
+      ctx.restore();
+    }
     /* áo choàng cử nhân */
     const gown = ctx.createLinearGradient(0, -56, 0, 0);
     gown.addColorStop(0, "#2A3768"); gown.addColorStop(1, "#141A33");
@@ -454,7 +498,8 @@
     ctx.beginPath(); ctx.arc(6, -66, 5.2, 0, 6.29); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(-1, -66); ctx.lineTo(1, -66); ctx.stroke();
     if (attacking && attackAnim && attackAnim.from === "player") {
-      ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 2;
+      const acc = (pose && pose.theme) ? pose.theme.accent : "rgba(255,255,255,.9)";
+      ctx.strokeStyle = hero > .2 ? "#FFFDF4" : acc; ctx.lineWidth = 2 + hero * 1.6;
       ctx.beginPath(); ctx.moveTo(-10, -71); ctx.lineTo(-3, -61); ctx.moveTo(4, -71); ctx.lineTo(11, -61); ctx.stroke();
     }
     /* mũ cử nhân */
@@ -467,9 +512,9 @@
     ctx.fillStyle = "#FFD257"; ctx.beginPath(); ctx.arc(tx, -62, 3.6, 0, 6.29); ctx.fill();
     ctx.restore();
     /* bằng cuộn trên tay */
-    const now = performance.now();
-    const raise = Math.max(
-      attacking && attackAnim && attackAnim.from === "player" ? Math.sin(Math.min((now - attackAnim.t0) / 600, 1) * Math.PI) : 0,
+    if (!pose) raise = Math.max(
+      attacking && attackAnim && attackAnim.from === "player"
+        ? Math.sin(Math.min((now - attackAnim.t0) / (PLAYER_WINDUP_MS + PLAYER_FLIGHT_MS), 1) * Math.PI) : 0,
       introAnim && introAnim.kind === "fail" ? Math.sin(Math.min((now - introAnim.t0) / 1100, 1) * Math.PI) : 0
     );
     ctx.save(); ctx.translate(24, -40 - raise * 16); ctx.rotate(-.5 - raise * .8);
@@ -478,9 +523,11 @@
     ctx.fillStyle = "#C23423"; ctx.fillRect(-4, 6, 9, 5);
     ctx.restore();
     ctx.restore();
+    ctx.restore();
   }
 
-  function drawChibiFigure(variant, t) {
+  function drawChibiFigure(variant, t, nowArg) {
+    const now = nowArg || performance.now();
     const skin = "#F5C6A8", skinD = "#E0A07D";
     const legCols = ["#31353C", "#2E4A8F", "#274A75"][variant];
     const torsoCols = ["#BCD6F2", "#2E4A8F", "#66705E"];
@@ -594,7 +641,7 @@
     ctx.beginPath(); ctx.moveTo(-24, hy - (enraged ? 17 : 13)); ctx.lineTo(-7, hy - (enraged ? 5 : 8)); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(24, hy - (enraged ? 17 : 13)); ctx.lineTo(7, hy - (enraged ? 5 : 8)); ctx.stroke();
     /* mắt */
-    const hurtNow = bossFlash && performance.now() - bossFlash < 450;
+    const hurtNow = bossFlash && now - bossFlash < 450;
     for (const ex of [-14, 14]) {
       if (hurtNow) {
         ctx.strokeStyle = "#7A1F16"; ctx.lineWidth = 3.4; ctx.lineCap = "round";
@@ -633,10 +680,10 @@
     ctx.strokeStyle = "#BF7E5C"; ctx.lineWidth = 2.2;
     ctx.beginPath(); ctx.moveTo(-3.4, hy + 12); ctx.quadraticCurveTo(0, hy + 15.5, 3.4, hy + 12); ctx.stroke();
     const bossAtk = attacking && attackAnim && attackAnim.from === "boss";
-    const talkingNow = (talkingUntil && performance.now() < talkingUntil) || false;
+    const talkingNow = (talkingUntil && now < talkingUntil) || false;
     ctx.strokeStyle = "#6C3C28"; ctx.lineWidth = 2.8;
     if (talkingNow) {
-      const oh = 4.5 + 3.5 * Math.abs(Math.sin(performance.now() / 75));
+      const oh = 4.5 + 3.5 * Math.abs(Math.sin(now / 75));
       ctx.fillStyle = "#A83A44";
       ctx.beginPath(); ctx.ellipse(0, hy + 24, 9.5, oh, 0, 0, 6.29); ctx.fill();
       ctx.strokeStyle = "#4A3228"; ctx.lineWidth = 2; ctx.stroke();
@@ -708,8 +755,8 @@
     for (let i = 0; i < 3; i++) drawNamePlate(xs[i], groundY + 9, BOSSES[i].short, s);
   }
 
-  function drawBossFigure(x, y, t, lunge, s) {
-    const now = performance.now();
+  function drawBossFigure(x, y, t, lunge, s, pose, nowArg) {
+    const now = nowArg || performance.now();
     const eK = bossEnterAt ? Math.min((now - bossEnterAt) / 700, 1) : 1;
     const easeOut = 1 - Math.pow(1 - eK, 3);
     const enterX = (1 - easeOut) * 260;
@@ -742,8 +789,39 @@
     }
     ctx.save();
     const lungeNow = (attacking && attackAnim && attackAnim.from === "boss") ? lunge : 0;
-    ctx.translate(lungeNow, 0);
-    drawChibiFigure(stage, t);
+    /* phản ứng khi dính đòn: hất lùi + bóp méo rồi bật lại (target reaction) */
+    const hitK = bossHitAt ? clamp((now - bossHitAt) / 280, 0, 1) : 1;
+    const recoil = (!reduced && hitK < 1) ? Math.sin(hitK * Math.PI) : 0;
+    ctx.translate(lungeNow - recoil * 15, recoil * 3);
+    ctx.scale(1 + recoil * .1, 1 - recoil * .09);
+    /* gồng/bung tuyệt kỹ: thay đổi silhouette + mắt phát sáng theo màu chiêu */
+    const ch = (pose && !reduced) ? pose.charge : 0;
+    const sw = (pose && !reduced) ? pose.swing : 0;
+    if (ch > .01 || sw > .01) {
+      ctx.translate(0, ch * 6 - sw * 3);
+      ctx.rotate(-ch * .09 + sw * .12);
+      ctx.scale(1 + ch * .05, 1 - ch * .06 + sw * .04);
+    }
+    if (pose && pose.kind && !reduced) {
+      const th = ULT_THEME[pose.kind];
+      const glow = Math.max(ch, sw * .7);
+      if (glow > .02) {
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
+        const eg = ctx.createRadialGradient(0, -154, 2, 0, -154, 118);
+        eg.addColorStop(0, th.glow); eg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.globalAlpha = .55 * glow; ctx.fillStyle = eg;
+        ctx.beginPath(); ctx.arc(0, -154, 118, 0, 6.29); ctx.fill();
+        for (const ex of [-14, 14]) {
+          const r = (3.5 + 6 * glow);
+          const og = ctx.createRadialGradient(ex, -154, 0, ex, -154, r);
+          og.addColorStop(0, "#FFFDF4"); og.addColorStop(.45, th.c2); og.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.globalAlpha = .9 * glow; ctx.fillStyle = og;
+          ctx.beginPath(); ctx.arc(ex, -154, r, 0, 6.29); ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+    drawChibiFigure(stage, t, now);
     /* chớp trắng khi trúng đòn */
     if (bossFlash && now - bossFlash < 220) {
       ctx.globalAlpha = deadAlpha * .45 * (1 - (now - bossFlash) / 220);
@@ -1129,13 +1207,24 @@
     const th = ULT_THEME[uKind];
     const e = easeOut3(ik), fade = 1 - ik;
     const cx = Math.max(pX, 138 * s), cy = groundY - 64 * s;
-    /* chớp sáng toàn màn */
+    /* chớp trắng 1-2 khung hình lúc va chạm rồi tắt nhanh (hero frame) */
     const fa = Math.pow(1 - ik, 2.4);
+    const heroFrame = heroFlash(ik, ULT_IMPACT_MS);
     ctx.save();
-    ctx.fillStyle = "rgba(" + th.flash + "," + (.5 * fa).toFixed(3) + ")";
+    ctx.fillStyle = "rgba(" + th.flash + "," + (.5 * fa + .22 * heroFrame).toFixed(3) + ")";
     ctx.fillRect(0, 0, BW, BH);
     ctx.fillStyle = "rgba(0,0,0," + (.22 * fa).toFixed(3) + ")";
     ctx.fillRect(0, 0, BW, BH);
+    ctx.restore();
+    /* vòng xung kích nằm phẳng trên sàn (band trên mặt phẳng nghiêng, PixelFX) */
+    ctx.save();
+    ctx.translate(cx, groundY + 5 * s); ctx.scale(1, .24);
+    ctx.globalAlpha = .8 * Math.pow(fade, 1.3);
+    ctx.strokeStyle = th.ring; ctx.lineWidth = Math.max(1, 7 * s * fade);
+    ctx.beginPath(); ctx.arc(0, 0, (24 + 230 * e) * s, 0, 6.283); ctx.stroke();
+    ctx.globalAlpha = .45 * Math.pow(fade, 1.5);
+    ctx.strokeStyle = "#FFFDF4"; ctx.lineWidth = Math.max(1, 3 * s * fade);
+    ctx.beginPath(); ctx.arc(0, 0, (12 + 150 * e) * s, 0, 6.283); ctx.stroke();
     ctx.restore();
     /* vòng xung kích + tia va chạm */
     ctx.save();
@@ -1255,6 +1344,20 @@
         ctx.fillRect(-9 * s, -12 * s, 18 * s, 24 * s);
         ctx.restore();
       }
+      /* vết vuốt sói lưu lại trên sàn rồi nguội dần */
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < 3; i++) {
+        ctx.globalAlpha = fade * .75 * (1 - i * .15);
+        ctx.strokeStyle = i === 1 ? "#FFFDF4" : th.c2;
+        ctx.lineWidth = (4 - i) * s * fade + .8;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(cx + (110 - i * 12) * s, groundY + (8 + i * 9) * s);
+        ctx.quadraticCurveTo(cx, groundY - (6 - i * 8) * s, cx - (120 + i * 10) * s, groundY + (10 + i * 11) * s);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
   }
 
@@ -1342,7 +1445,7 @@
       }
     }
     /* giấy bài bay tản khỏi người thầy */
-    const dt = 1 / 60;
+    const dt = (hitFreeze && performance.now() < hitFreeze.until) ? 0 : 1 / 60;
     for (let i = bPapers.length - 1; i >= 0; i--) {
       const p = bPapers[i];
       p.x += p.vx * dt; p.y += p.vy * dt;
@@ -1362,13 +1465,21 @@
   }
 
   function drawBattle(now) {
-    const t = now / 1000;
+    /* đứng hình khi trúng đòn (hit-stop): giữ khung hình tại khoảnh khắc va chạm,
+       vẫn rung nhẹ, rồi buông mọi thứ tiếp tục — nguyên tắc hits[].stop của PixelFX */
+    const frozen = !!(hitFreeze && now < hitFreeze.until);
+    const effNow = frozen ? hitFreeze.t0 : now;
+    if (hitFreeze && !frozen) {
+      shiftFxTime(hitFreeze.until - hitFreeze.t0);
+      hitFreeze = null;
+    }
+    const t = effNow / 1000;
     drawArenaBg(t);
-    drawKoBackdrop(now);
+    drawKoBackdrop(effNow);
     const { px, bx, groundY, s } = scene;
     const bossAtk = (attacking && attackAnim && attackAnim.from === "boss") ? attackAnim : null;
-    const introK = introAnim ? clamp((now - introAnim.t0) / (introAnim.dur || BOSS_INTRO_MS), 0, 1) : 0;
-    const atkK = bossAtk ? clamp((now - bossAtk.t0) / (bossAtk.dur || BOSS_ATK_MS), 0, 1) : 0;
+    const introK = introAnim ? clamp((effNow - introAnim.t0) / (introAnim.dur || BOSS_INTRO_MS), 0, 1) : 0;
+    const atkK = bossAtk ? clamp((effNow - bossAtk.t0) / (bossAtk.dur || BOSS_ATK_MS), 0, 1) : 0;
     let uKind = null, uK = 0;
     if (bossAtk) { uKind = ultKind(bossAtk.kind); uK = atkK; }
     else if (introAnim) { uKind = introAnim.kind; uK = introK; }
@@ -1376,18 +1487,19 @@
     const uSw = clamp((uK - ULT_CHARGE) / (1 - ULT_CHARGE), 0, 1);
     const uFade = (introAnim && !bossAtk) ? 1 - clamp((uK - .88) / .12, 0, 1) : 1;
     const cinematic = !reduced && !!uKind;
+    const bossPose = uKind ? { charge: uCh, swing: uSw, kind: uKind } : null;
     let curUlt = null;
     if (ultImpact) {
-      const ik = clamp((now - ultImpact.t0) / (reduced ? 420 : ULT_IMPACT_MS), 0, 1);
+      const ik = clamp((effNow - ultImpact.t0) / (reduced ? 420 : ULT_IMPACT_MS), 0, 1);
       if (ik >= 1) ultImpact = null;
       else if (!reduced) curUlt = { kind: ultImpact.kind, k: ik };
     }
-    /* rung lắc suy giảm */
+    /* rung lắc suy giảm (không nguội đi trong lúc đứng hình) */
     let shakeX = 0, shakeY = 0;
     if (bossShake > .02 || playerShake > .02) {
       shakeX = Math.sin(now * .09) * 7 * Math.max(bossShake, playerShake) * s;
       shakeY = Math.cos(now * .11) * 5 * Math.max(bossShake, playerShake) * s;
-      bossShake *= .88; playerShake *= .88;
+      if (!frozen) { bossShake *= .88; playerShake *= .88; }
     } else { bossShake = 0; playerShake = 0; }
 
     /* né đòn khi thầy xuất hiện */
@@ -1411,11 +1523,21 @@
     const pY = groundY + dodgeY;
     const bX = bx + (bossShake ? shakeX * .8 : 0);
     const bY = groundY - 2;
-    let pLunge = 0, bLunge = 0;
+    let pLunge = 0, bLunge = 0, pPose = null;
     if (attackAnim) {
       if (attackAnim.from === "player") {
-        const k = Math.min((now - attackAnim.t0) / (attackAnim.dur || 600), 1);
-        pLunge = Math.sin(k * Math.PI) * 22;
+        const wu = reduced ? 0 : PLAYER_WINDUP_MS;
+        const el = effNow - attackAnim.t0;
+        const theme = moves.THEME[attackAnim.kind || 0] || moves.THEME[0];
+        if (el < wu) {
+          const wk = clamp(el / wu, 0, 1);
+          pLunge = -6 * Math.sin(wk * Math.PI / 2); // lùi nhẹ để gồng
+          pPose = { phase: "windup", k: wk, theme };
+        } else {
+          const fk = clamp((el - wu) / Math.max(1, (attackAnim.dur || 600) - wu), 0, 1);
+          pLunge = Math.sin(fk * Math.PI) * 24;
+          pPose = { phase: "flight", k: fk, theme };
+        }
       } else {
         if (atkK < ULT_CHARGE) {
           bLunge = Math.sin(atkK / ULT_CHARGE * Math.PI) * 9;
@@ -1426,73 +1548,10 @@
       }
     }
     /* hậu cảnh điện ảnh của tuyệt kỹ */
-    if (cinematic) drawUltBackdrop(now, uKind, uCh, uSw, bX, groundY, s, uFade);
-    /* đòn của người chơi đang bay */
+    if (cinematic) drawUltBackdrop(effNow, uKind, uCh, uSw, bX, groundY, s, uFade);
+    /* đòn của người chơi đang gồng / bay */
     if (attackAnim && attackAnim.from === "player") {
-      const k = Math.min((now - attackAnim.t0) / (attackAnim.dur || 600), 1);
-      const sx = pX + 30 * s;
-      const sy = groundY - 74 * s;
-      const txp = bX - 30 * s;
-      const typ = groundY - 112 * s;
-      const arcH = (attackAnim.kind === 3) ? 115 * s : 55 * s;
-      const x = sx + (txp - sx) * k, y = sy + (typ - sy) * k - Math.sin(k * Math.PI) * arcH;
-      ctx.save();
-      ctx.translate(x, y);
-      {
-        const kind = attackAnim.kind || 0;
-        if (kind === 2) { /* QUÉT MẶT */
-          ctx.scale(s, s);
-          const ex = 12, ey = 0;
-          const grad = ctx.createLinearGradient(ex, ey, 400, ey);
-          grad.addColorStop(0, "rgba(80,255,220,.06)"); grad.addColorStop(1, "rgba(80,255,220,.42)");
-          ctx.fillStyle = grad;
-          ctx.beginPath(); ctx.moveTo(ex, ey - 5); ctx.lineTo(ex, ey + 5); ctx.lineTo(400, ey + 54); ctx.lineTo(400, ey - 32); ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = "#50FFD8"; ctx.lineWidth = 2.6;
-          ctx.beginPath(); ctx.moveTo(10, ey + 6); ctx.lineTo(120, ey + 6); ctx.stroke();
-          ctx.strokeStyle = "#F2B63D"; ctx.lineWidth = 4;
-          for (const [cx, cy, dx, dy] of [[310, 14, 1, 1], [470, 14, -1, 1], [310, 134, 1, -1], [470, 134, -1, -1]]) {
-            ctx.beginPath(); ctx.moveTo(cx + dx * 24, cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, cy + dy * 24); ctx.stroke();
-          }
-        } else if (kind === 4) { /* TIA LAZE KÍNH CẬN */
-          ctx.scale(s, s);
-          const fl = .55 + .45 * Math.sin(now / 28);
-          for (const [wd, col, al] of [[6, "#FF3131", .6 * fl], [2.2, "#fff", .95 * fl]]) {
-            ctx.globalAlpha = al; ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.lineJoin = "round";
-            ctx.beginPath(); ctx.moveTo(0, 0);
-            for (let i = 1; i <= 7; i++) {
-              const f = i / 8, off = (i % 2 ? -1 : 1) * 13 * Math.sin(now / 45 + i);
-              ctx.lineTo(390 * f, -8 * f + off);
-            }
-            ctx.stroke();
-          }
-          ctx.globalAlpha = 1;
-        } else if (kind === 0) { /* ĐÁ LĂN NÚI */
-          ctx.scale(s, s); ctx.rotate(now / 85);
-          const rg = ctx.createRadialGradient(-7, -8, 3, 0, 0, 23);
-          rg.addColorStop(0, "#C9B18C"); rg.addColorStop(1, "#6F5A3E");
-          ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 0, 21, 0, 6.29); ctx.fill();
-          ctx.strokeStyle = "rgba(40,28,14,.65)"; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(-14, -6); ctx.lineTo(-3, 2); ctx.lineTo(-9, 13);
-          ctx.moveTo(6, -15); ctx.lineTo(11, -4); ctx.lineTo(4, 8); ctx.stroke();
-        } else if (kind === 1) { /* CODE BÃO */
-          ["<>", "{}", "bug"].forEach((lab, i) => {
-            ctx.save(); ctx.scale(s, s); ctx.rotate(now / 300 + i);
-            ctx.translate(-i * 34, Math.sin(now / 90 + i * 2) * 10);
-            ctx.fillStyle = "#EAF7FF"; ctx.fillRect(-19, -12, 38, 24);
-            ctx.strokeStyle = "#181209"; ctx.lineWidth = 1.8; ctx.strokeRect(-19, -12, 38, 24);
-            ctx.fillStyle = "#181209"; ctx.font = "700 13px Oswald, sans-serif";
-            ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(lab, 0, 1);
-            ctx.restore();
-          });
-        } else { /* NÉM BÓNG 3 ĐIỂM */
-          ctx.scale(s, s); ctx.rotate(now / 110);
-          ctx.fillStyle = "#E8762C"; ctx.beginPath(); ctx.arc(0, 0, 17, 0, 6.29); ctx.fill();
-          ctx.strokeStyle = "#5A2C08"; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(-17, 0); ctx.lineTo(17, 0); ctx.moveTo(0, -17); ctx.lineTo(0, 17);
-          ctx.moveTo(-12, -12); ctx.quadraticCurveTo(0, 0, -12, 12); ctx.moveTo(12, -12); ctx.quadraticCurveTo(0, 0, 12, 12); ctx.stroke();
-        }
-      }
-      ctx.restore();
+      moves.drawAttack(effNow, attackAnim, pX, pY, bX, groundY, s);
     }
 
     /* nhân vật */
@@ -1500,15 +1559,16 @@
     ctx.translate(pX, pY);
     if (pTilt) ctx.rotate(pTilt);
     ctx.scale(s, s);
-    drawPlayer(0, 0, t, pLunge);
+    drawPlayer(0, 0, t, pLunge, pPose, effNow);
     ctx.restore();
-    if (cinematic) drawUltBossAura(now, uKind, uCh, uSw, bX, groundY, s, uFade);
-    drawBossFigure(bX, bY, t, bLunge, s);
+    if (cinematic) drawUltBossAura(effNow, uKind, uCh, uSw, bX, groundY, s, uFade);
+    drawBossFigure(bX, bY, t, bLunge, s, bossPose, effNow);
 
     /* chiêu cuối đang phóng tới */
-    if (cinematic && uSw > 0) drawUltAttack(now, uKind, uSw, pX, pY, bX, groundY, s);
+    if (cinematic && uSw > 0) drawUltAttack(effNow, uKind, uSw, pX, pY, bX, groundY, s);
     /* hậu quả va chạm */
-    if (curUlt) drawUltImpact(now, curUlt.kind, curUlt.k, pX, groundY, s);
+    if (curUlt) drawUltImpact(effNow, curUlt.kind, curUlt.k, pX, groundY, s);
+    if (playerImpact && !moves.drawImpact(effNow, playerImpact)) playerImpact = null;
 
     /* giảm chuyển động: vignette nhẹ khi thầy xuất hiện */
     if (introAnim && reduced) {
@@ -1516,18 +1576,18 @@
       vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.45)");
       ctx.fillStyle = vg; ctx.fillRect(0, 0, BW, BH);
     }
-    if (bossFlash && now - bossFlash < 220) {
-      ctx.globalAlpha = .4 * (1 - (now - bossFlash) / 220); ctx.fillStyle = "#fff";
+    if (bossFlash && effNow - bossFlash < 220) {
+      ctx.globalAlpha = .4 * (1 - (effNow - bossFlash) / 220); ctx.fillStyle = "#fff";
       ctx.beginPath(); ctx.arc(bX, groundY - 70 * s, 80 * s, 0, 6.29); ctx.fill(); ctx.globalAlpha = 1;
     }
-    if (playerFlash && now - playerFlash < 220) {
-      ctx.globalAlpha = .38 * (1 - (now - playerFlash) / 220); ctx.fillStyle = "#FF6B5E";
+    if (playerFlash && effNow - playerFlash < 220) {
+      ctx.globalAlpha = .38 * (1 - (effNow - playerFlash) / 220); ctx.fillStyle = "#FF6B5E";
       ctx.beginPath(); ctx.arc(pX, groundY - 52 * s, 44 * s, 0, 6.29); ctx.fill(); ctx.globalAlpha = 1;
     }
-    drawKoOverlay(now);
+    drawKoOverlay(effNow);
 
-    /* hạt */
-    const dt = 1 / 60;
+    /* hạt (đứng im trong lúc hit-stop) */
+    const dt = frozen ? 0 : 1 / 60;
     ctx.globalCompositeOperation = "lighter";
     for (let i = bSparks.length - 1; i >= 0; i--) {
       const p = bSparks[i];
@@ -1539,7 +1599,7 @@
     ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
     /* vòng tròn */
     for (let i = rings.length - 1; i >= 0; i--) {
-      const rg = rings[i]; const rk = (now - rg.t0) / (rg.dur || 550);
+      const rg = rings[i]; const rk = (effNow - rg.t0) / (rg.dur || 550);
       if (rk < 0) continue;
       if (rk >= 1) { rings.splice(i, 1); continue; }
       ctx.globalAlpha = (rg.alpha == null ? .85 : rg.alpha) * (1 - rk);
@@ -1903,8 +1963,12 @@
   function startAttack(from, after, kind, dmg, crit) {
     attacking = true;
     ultImpact = null;
-    const dur = from === "boss" ? (reduced ? 240 : BOSS_ATK_MS) : (reduced ? 240 : 600);
-    attackAnim = { from, t0: performance.now(), dur, kind: kind || 0, dmg: dmg || 20, crit: !!crit, after, hit: null };
+    const dur = from === "boss" ? (reduced ? 240 : BOSS_ATK_MS)
+      : (reduced ? 240 : PLAYER_WINDUP_MS + PLAYER_FLIGHT_MS);
+    const moveKind = from === "player"
+      ? ((kind | 0) % QUESTIONS.length + QUESTIONS.length) % QUESTIONS.length
+      : (kind || 0);
+    attackAnim = { from, t0: performance.now(), dur, kind: moveKind, dmg: dmg || 20, crit: !!crit, after, hit: null };
     const token = gen;
     if (from === "boss" && !reduced) {
       ensureScene();
@@ -1918,12 +1982,18 @@
       if (!a) { attacking = false; return; }
       attackAnim = null;
       const now = performance.now();
+      const stopMs = reduced ? 0 : (a.from === "player" ? HIT_STOP_PLAYER_MS : HIT_STOP_BOSS_MS);
+      if (stopMs) hitFreeze = { t0: now, until: now + stopMs };
       if (a.from === "player") {
-        bossShake = a.crit ? 1.5 : 1; bossFlash = now;
+        bossShake = a.crit ? 1.7 : 1.15; bossFlash = now; bossHitAt = now;
         ensureScene();
-        burstAt(scene.bx - 20, scene.groundY - 100 * scene.s, a.crit ? 38 : 24, "#F2B63D");
-        rings.push({ x: scene.bx - 20, y: scene.groundY - 100 * scene.s, t0: now });
-        addFloat(scene.bx - 20, scene.groundY - 160 * scene.s, (a.crit ? "CHÍ MẠNG -" : "-") + a.dmg + " HP", "#FFE9A3");
+        const cx = scene.bx - 20, cy = scene.groundY - 100 * scene.s;
+        const th = moves.THEME[a.kind || 0] || moves.THEME[0];
+        playerImpact = reduced ? null : { kind: a.kind || 0, t0: now, x: cx, y: cy, s: scene.s, crit: a.crit };
+        burstAt(cx, cy, a.crit ? 38 : 24, th.accent);
+        if (!reduced) burstAt(cx, cy - 12 * scene.s, 14, th.light);
+        rings.push({ x: cx, y: cy, t0: now, col: th.accent });
+        addFloat(cx, scene.groundY - 160 * scene.s, (a.crit ? "CHÍ MẠNG -" : "-") + a.dmg + " HP", "#FFE9A3");
         sfx("tone", 880, 440, .18, "square", .09);
         sfx("noise", .15, .15, 1200);
       } else {
@@ -1962,7 +2032,7 @@
         attacking = false;
         if (typeof a.after === "function") a.after();
         drawStill();
-      }, reduced ? 120 : (a.from === "boss" ? BOSS_ATK_AFTER_MS : 380));
+      }, (reduced ? 120 : (a.from === "boss" ? BOSS_ATK_AFTER_MS : 380)) + stopMs);
     };
     attackAnim.hit = doImpact;
     attackHitTimerId = later(doImpact, dur);
@@ -2109,6 +2179,7 @@
           // đang mở băng tuyệt kỹ mà người dùng bật giảm chuyển động: gỡ băng ngay,
           // rút ngắn nốt intro/đòn đang chờ để không khoá đáp án lâu
           hideUltBanner(); clearKoFx();
+          hitFreeze = null; playerImpact = null;
           bossShake = 0; bossFlash = 0;
           stopLoop();
           if (introAnim) {
@@ -2164,7 +2235,11 @@
     if (els.q) els.q.tabIndex = -1;
     if (!els.sec || !els.canvas) return;
     ctx = els.canvas.getContext("2d");
-    if (!ctx) return;
+    if (!ctx || !window.BossMoves) return;
+    moves = window.BossMoves.create({
+      ctx, scene: () => scene, reduced: () => reduced,
+      clamp, easeOut3, heroFlash, drawStar4, windupMs: PLAYER_WINDUP_MS
+    });
     bind();
     resetBattleState();
     applyView();
