@@ -1,8 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#173F2A"/>
-  <rect x="3.5" y="3.5" width="57" height="57" rx="12" fill="none" stroke="#B8912F" stroke-width="2.5"/>
-  <path d="M32 13 57 23.5 32 34 7 23.5Z" fill="#F6F1E3"/>
-  <path d="M19 28.5v10.2c0 6.8 26 6.8 26 0V28.5L32 34.5Z" fill="#FFD257"/>
-  <path d="M46 22.5v17.2" stroke="#F6F1E3" stroke-width="2.6" stroke-linecap="round"/>
-  <circle cx="46" cy="42.5" r="4.2" fill="#D63A2A" stroke="#F6F1E3" stroke-width="1.6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Thiệp mời tốt nghiệp">
+  <defs>
+    <linearGradient id="fv-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#245A3E"/>
+      <stop offset=".55" stop-color="#173F2A"/>
+      <stop offset="1" stop-color="#0D2719"/>
+    </linearGradient>
+    <radialGradient id="fv-glow" cx=".5" cy=".36" r=".58">
+      <stop offset="0" stop-color="#4A8A64" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#173F2A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fv-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE49A"/>
+      <stop offset=".55" stop-color="#E3B94F"/>
+      <stop offset="1" stop-color="#B8912F"/>
+    </linearGradient>
+    <linearGradient id="fv-cream" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFCF3"/>
+      <stop offset="1" stop-color="#EADBB9"/>
+    </linearGradient>
+    <linearGradient id="fv-cap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFDE7A"/>
+      <stop offset="1" stop-color="#D8A436"/>
+    </linearGradient>
+    <radialGradient id="fv-red" cx=".35" cy=".3" r=".8">
+      <stop offset="0" stop-color="#F0604A"/>
+      <stop offset="1" stop-color="#B3271B"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#fv-bg)"/>
+  <rect width="64" height="64" rx="14" fill="url(#fv-glow)"/>
+  <rect x="3.6" y="3.6" width="56.8" height="56.8" rx="10.8" fill="none" stroke="url(#fv-gold)" stroke-width="1.8"/>
+  <path d="M11.6 11.2 13.1 14.3 16.2 15.8 13.1 17.3 11.6 20.4 10.1 17.3 7 15.8 10.1 14.3Z" fill="#FFE9A8" opacity=".95"/>
+  <ellipse cx="32" cy="47" rx="18" ry="3.2" fill="#081B10" opacity=".35"/>
+  <path d="M19 27.5V39.5C19 46.5 45 46.5 45 39.5V27.5L32 33.4Z" fill="url(#fv-cap)"/>
+  <path d="M32 9.5 57.5 20.8 32 32.1 6.5 20.8Z" fill="url(#fv-cream)" stroke="#D9C9A4" stroke-width=".8" stroke-linejoin="round"/>
+  <path d="M32 13.3 48.6 20.8 32 28.3 15.4 20.8Z" fill="#FFFFFF" opacity=".35"/>
+  <circle cx="32" cy="20.8" r="2" fill="url(#fv-gold)"/>
+  <path d="M46.5 22.8C51 23.6 52.8 26 52.8 29.8V38.5" fill="none" stroke="url(#fv-gold)" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="52.8" cy="42.6" r="4.4" fill="url(#fv-red)"/>
+  <circle cx="52.8" cy="42.6" r="4.4" fill="none" stroke="#FFF6E0" stroke-width="1.5"/>
+  <circle cx="51.4" cy="41.1" r="1.1" fill="#FFD9C8" opacity=".8"/>
 </svg>
