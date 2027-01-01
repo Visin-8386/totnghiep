@@ -133,12 +133,12 @@ Khi `rsvp.endpoint` còn trống, form chỉ lưu trên trình duyệt của kh�
 
 ### Nhắc lịch Gmail tự động trước 24 giờ
 
-`backend/Code.gs` đã có sẵn phần gửi **email HTML nhắc hẹn** (cùng tông xanh rêu – vàng đồng với thiệp, có các hàng thông tin giờ đón khách, trang phục, liên hệ kèm link `tel:`/Zalo; nút **Mở Google Maps**, **Xem lại thiệp mời**, **Thêm vào Google Calendar**; bản plain-text có URL Calendar và liên hệ cho ứng dụng không đọc HTML):
+`backend/Code.gs` đã có sẵn phần gửi **email HTML nhắc hẹn** (cùng tông kem – xanh rêu – vàng đồng với thư mời, bố cục **1 cột** để hiển thị gọn trên Gmail điện thoại và có style cho chế độ tối; khung thông tin thời gian, địa điểm, trang phục, liên hệ kèm link `tel:`/Zalo; nút **Xem lại thiệp mời**, **Mở bản đồ**, **Thêm vào Google Calendar**; bản plain-text có URL Calendar và liên hệ cho ứng dụng không đọc HTML):
 
 - Chỉ gửi cho khách có xác nhận **“Chắc chắn sẽ đến”** và có **Gmail hợp lệ**. Khách “Chưa chắc” hoặc thiếu Gmail được bỏ qua.
 - Gửi **đúng 1 lần** cho mỗi khách: sau khi gửi, cột `remindedAt` (cột K trong tab `RSVP`) được đánh dấu thời gian. Trigger kiểm tra lại mỗi giờ nhưng không gửi trùng.
 - Trigger gồm 1 mốc chính xác tại **giờ lễ − 24h** và 1 lần kiểm tra mỗi giờ. Khách xác nhận hoặc sửa phiếu trong khung 24 giờ trước lễ sẽ được gửi nhắc **ngay lúc lưu phiếu** (không chờ trigger giờ); trang thiệp báo thêm “Email nhắc lịch đã được gửi ngay tới Gmail của bạn”. Nếu khách đổi Gmail hoặc đổi từ “chưa chắc” sang “chắc chắn”, dấu `remindedAt` được xoá để lần sau vẫn được nhắc.
-- Nội dung nhắc hiển thị thời gian còn lại động theo lúc gửi (`24 giờ`, `23 giờ`, `2 giờ 15 phút`…), không còn cố định 24 giờ.
+- Nội dung nhắc hiển thị thời gian còn lại động theo lúc gửi (`24 giờ`, `23 giờ`, `2 giờ 15 phút`…; nếu gửi sớm hơn 1 ngày thì ghi `13 ngày 22 giờ` cho gọn), không còn cố định 24 giờ.
 - Tab `RSVP` tạo từ bản cũ (10 cột) **tự được thêm cột `remindedAt`** ở lần ghi kế tiếp; không cần tạo lại Sheet.
 
 Cách bật (làm 1 lần, sau khi đã dán `Code.gs` mới vào Apps Script):

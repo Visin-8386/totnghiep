@@ -846,11 +846,16 @@ function reminderGreeting_(name, rel) {
   return "Chào " + name + ",";
 }
 
-/** Định dạng thời gian còn lại ngắn gọn: "24 giờ", "23 giờ", "2 giờ 15 phút", "45 phút". */
+/** Định dạng thời gian còn lại ngắn gọn: "24 giờ", "23 giờ", "2 giờ 15 phút", "45 phút", "13 ngày 22 giờ". */
 function formatRemaining_(eventMs, nowMs) {
   var diff = eventMs - nowMs;
   if (!isFinite(diff) || diff <= 0) return "0 phút";
   var totalMin = Math.max(1, Math.ceil(diff / 60000));
+  if (totalMin > 1440) {
+    var days = Math.floor(totalMin / 1440);
+    var dayHours = Math.floor((totalMin % 1440) / 60);
+    return days + " ngày" + (dayHours > 0 ? " " + dayHours + " giờ" : "");
+  }
   var h = Math.floor(totalMin / 60);
   var m = totalMin % 60;
   if (h <= 0) return m + " phút";
@@ -871,7 +876,6 @@ function buildReminderEmail_(row, eventMs, nowMs) {
   var safeTitle = escapeHtml_(EVENT_TITLE);
   var safeDate = escapeHtml_(EVENT_DATE_LABEL);
   var safeTime = escapeHtml_(EVENT_TIME_LABEL);
-  var safeArrivalTime = escapeHtml_(EVENT_ARRIVAL_TIME);
   var safeDress = escapeHtml_(EVENT_DRESS_CODE);
   var safeContactName = escapeHtml_(CONTACT_NAME);
   var contactRaw = String(CONTACT_PHONE || "").replace(/[^\d+]/g, "");
@@ -883,8 +887,8 @@ function buildReminderEmail_(row, eventMs, nowMs) {
   if (contactDigits) contactTextParts.push("Zalo: https://zalo.me/" + contactDigits);
   var contactText = contactTextParts.filter(function (p) { return String(p == null ? "" : p).trim(); }).join(" · ");
   var contactHtmlLinks = [];
-  if (contactRaw) contactHtmlLinks.push('<a href="' + contactTelHref + '" style="color:#173F2A;text-decoration:underline;">' + escapeHtml_(String(CONTACT_PHONE_DISPLAY || contactRaw)) + '</a>');
-  if (contactDigits) contactHtmlLinks.push('<a href="' + contactZaloHref + '" target="_blank" rel="noopener" style="color:#173F2A;text-decoration:underline;">Zalo</a>');
+  if (contactRaw) contactHtmlLinks.push('<a class="dm-link" href="' + contactTelHref + '" style="color:#173F2A;text-decoration:underline;">' + escapeHtml_(String(CONTACT_PHONE_DISPLAY || contactRaw)) + '</a>');
+  if (contactDigits) contactHtmlLinks.push('<a class="dm-link" href="' + contactZaloHref + '" target="_blank" rel="noopener" style="color:#173F2A;text-decoration:underline;">Zalo</a>');
   var contactCellHtml = '<strong>' + safeContactName + '</strong>' + (contactHtmlLinks.length ? ' · ' + contactHtmlLinks.join(' · ') : '');
   var safeVenue = escapeHtml_(EVENT_VENUE_NAME);
   var safeAddress = escapeHtml_(EVENT_VENUE_ADDRESS);
@@ -894,9 +898,13 @@ function buildReminderEmail_(row, eventMs, nowMs) {
   var calUrl = escapeHtml_(calRaw);
   var leftText = formatRemaining_(eventMs, nowMs);
   var safeLeft = escapeHtml_(leftText);
+  var year = Utilities.formatDate(new Date(eventMs), TIMEZONE, "yyyy");
+  var safeYear = escapeHtml_(year);
 
   var subject = "Nhắc hẹn " + leftText + ": " + EVENT_TITLE + " · " + EVENT_TIME_LABEL + ", " + EVENT_DATE_LABEL;
-  var preheader = "Còn " + leftText + " nữa là đến " + EVENT_TITLE + " lúc " + EVENT_TIME_LABEL + ", " + EVENT_DATE_LABEL + " tại " + EVENT_VENUE_NAME + ". " + EVENT_ARRIVAL_LABEL + ".";
+  var safeSubject = escapeHtml_(subject);
+  var preheader = "Còn " + leftText + " nữa là đến " + EVENT_TITLE + " lúc " + EVENT_TIME_LABEL + ", " + EVENT_DATE_LABEL + " tại " + EVENT_VENUE_NAME + ".";
+  var safePreheader = escapeHtml_(preheader);
   var plusNoteText = plus > 0 ? "Quý khách đã đăng ký đi cùng " + plus + " người." : "";
 
   var text = [
@@ -906,7 +914,6 @@ function buildReminderEmail_(row, eventMs, nowMs) {
     "Cảm ơn " + name + " đã xác nhận tham dự. Dưới đây là thông tin buổi lễ:",
     "",
     "  • Thời gian: " + EVENT_TIME_LABEL + " · " + EVENT_DATE_LABEL,
-    "  • " + EVENT_ARRIVAL_LABEL,
     "  • Địa điểm: " + EVENT_VENUE_NAME,
     "  • Địa chỉ: " + EVENT_VENUE_ADDRESS,
     "  • Trang phục: " + EVENT_DRESS_CODE,
@@ -922,71 +929,163 @@ function buildReminderEmail_(row, eventMs, nowMs) {
     GRADUATE_NAME
   ].join("\n").replace(/\n{3,}/g, "\n\n");
 
-  var plusRow = plus > 0
-    ? '<tr><td style="padding:9px 0 0;border-top:1px solid #EADFC6;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#9A7A24;font-weight:bold;vertical-align:top;width:118px;">Đi cùng</td>' +
-      '<td style="padding:9px 0 0;border-top:1px solid #EADFC6;font-size:15px;line-height:1.5;color:#22201B;">' + plus + ' người</td></tr>'
+  var infoLabel = 'font-family:Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:10px;line-height:14px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:#8A6A1F;';
+  var infoValue = 'font-family:Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:14.5px;line-height:23px;font-weight:400;color:#22201B;';
+  var infoRule = 'border-top:1px solid #EADFC6;padding-top:14px;margin-top:14px;';
+
+  var plusBlock = plus > 0
+    ? '<div class="dm-rule" style="' + infoRule + '">' +
+        '<div class="dm-gold" style="' + infoLabel + '">Đi cùng</div>' +
+        '<div class="dm-text" style="' + infoValue + 'padding-top:4px;">' + plus + ' người</div>' +
+      '</div>'
     : '';
 
   var html =
-    '<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + escapeHtml_(subject) + '</title></head>' +
-    '<body style="margin:0;padding:0;background-color:#F3EDDF;">' +
-    '<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;color:#F3EDDF;">' + escapeHtml_(preheader) + '</div>' +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F3EDDF;">' +
-    '<tr><td align="center" style="padding:28px 12px;">' +
-    '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#FFFDF8;border:1px solid #E7DCC3;border-radius:18px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#22201B;">' +
+    '<!DOCTYPE html>' +
+    '<html lang="vi" xmlns="http://www.w3.org/1999/xhtml">' +
+    '<head>' +
+      '<meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+      '<meta http-equiv="X-UA-Compatible" content="IE=edge">' +
+      '<meta name="x-apple-disable-message-reformatting">' +
+      '<meta name="format-detection" content="telephone=no,address=no,email=no,date=no,url=no">' +
+      '<meta name="color-scheme" content="light dark">' +
+      '<meta name="supported-color-schemes" content="light dark">' +
+      '<title>' + safeSubject + '</title>' +
+      '<style type="text/css">' +
+        'body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }' +
+        'table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }' +
+        'body { margin: 0 !important; padding: 0 !important; width: 100% !important; background-color: #E7E4DC; }' +
+        ':root { color-scheme: light dark; supported-color-schemes: light dark; }' +
+        'a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; font-size: inherit !important; font-family: inherit !important; font-weight: inherit !important; line-height: inherit !important; }' +
+        '@media only screen and (max-width: 580px) {' +
+          '.outer-pad { padding: 12px 8px !important; }' +
+          '.pad-x { padding-left: 20px !important; padding-right: 20px !important; }' +
+          '.hero-pad { padding: 26px 20px 22px !important; }' +
+          '.letter-pad { padding: 24px 20px 28px !important; }' +
+          '.hero-title { font-size: 31px !important; line-height: 37px !important; }' +
+          '.time-big { font-size: 38px !important; line-height: 42px !important; }' +
+          '.venue-big { font-size: 25px !important; line-height: 31px !important; }' +
+          '.footer-pad { padding: 20px 20px 26px !important; }' +
+        '}' +
+        '@media (prefers-color-scheme: dark) {' +
+          '.dm-bg { background-color: #0F1411 !important; }' +
+          '.dm-card { background-color: #171E1A !important; border-color: #2C3B33 !important; }' +
+          '.dm-text { color: #EDEAE0 !important; }' +
+          '.dm-green { color: #A8D5BD !important; }' +
+          '.dm-gold { color: #D9B45B !important; }' +
+          '.dm-soft { background-color: #1E2722 !important; border-color: #31443A !important; }' +
+          '.dm-rule { border-color: #31443A !important; }' +
+          'td.dm-rule { background-color: #31443A !important; }' +
+          '.dm-btn { background-color: #2F6B4C !important; }' +
+          '.dm-btn span { color: #FAF9F5 !important; }' +
+          '.dm-link a, a.dm-link, .dm-link a span, a.dm-link span { color: #A8D5BD !important; }' +
+          '.dm-footer { border-color: #2C3B33 !important; }' +
+        '}' +
+      '</style>' +
+    '</head>' +
+    '<body class="body" style="margin:0;padding:0;background-color:#E7E4DC;">' +
 
-    /* Header */
-    '<tr><td style="background-color:#173F2A;padding:34px 32px 30px;text-align:center;border-bottom:4px solid #B8912F;">' +
-      '<div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#F1D58A;font-weight:bold;">Thiệp mời tốt nghiệp · Nhắc hẹn</div>' +
-      '<div style="margin-top:14px;font-family:Georgia,\'Times New Roman\',serif;font-size:28px;line-height:1.25;color:#FFFFFF;font-weight:normal;">' + safeTitle + '</div>' +
-      '<div style="margin:14px auto 0;width:56px;height:2px;background-color:#B8912F;"></div>' +
-      '<div style="margin-top:14px;font-size:14px;letter-spacing:1px;color:#E8DFC8;">' + safeTime + ' · ' + safeDate + '</div>' +
-    '</td></tr>' +
+      /* Preheader ẩn */
+      '<div style="display:none;font-size:1px;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;mso-hide:all;color:#E7E4DC;">' +
+        safePreheader +
+        '&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;' +
+      '</div>' +
 
-    /* Nội dung */
-    '<tr><td style="padding:30px 32px 26px;">' +
-      '<p style="margin:0 0 12px;font-size:18px;line-height:1.45;color:#173F2A;font-weight:bold;">' + safeGreeting + '</p>' +
-      '<p style="margin:0 0 10px;font-size:15px;line-height:1.7;color:#3A362E;">Chỉ còn <strong style="color:#173F2A;">' + safeLeft + '</strong> nữa là đến <strong>' + safeTitle + '</strong>.</p>' +
-      '<p style="margin:0 0 22px;font-size:15px;line-height:1.7;color:#3A362E;">Cảm ơn <strong>' + safeName + '</strong> đã xác nhận tham dự. Dưới đây là thông tin buổi lễ để quý khách tiện theo dõi:</p>' +
+      /* Nền ngoài */
+      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#E7E4DC" class="dm-bg" style="width:100%;background-color:#E7E4DC;border-collapse:collapse;">' +
+      '<tr><td align="center" class="outer-pad" style="padding:28px 12px 36px;">' +
 
-      /* Khung thông tin */
-      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FBF6EA;border-left:4px solid #B8912F;border-radius:10px;">' +
-      '<tr><td style="padding:18px 20px;">' +
-        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">' +
-          '<tr><td style="padding:0 0 9px;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#9A7A24;font-weight:bold;vertical-align:top;width:118px;">Thời gian</td>' +
-          '<td style="padding:0 0 9px;font-size:15px;line-height:1.5;color:#22201B;"><strong>' + safeTime + '</strong> · ' + safeDate + '</td></tr>' +
-          '<tr><td style="padding:9px 0 0;border-top:1px solid #EADFC6;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#9A7A24;font-weight:bold;vertical-align:top;width:118px;">Đón khách</td>' +
-          '<td style="padding:9px 0 0;border-top:1px solid #EADFC6;font-size:15px;line-height:1.5;color:#22201B;"><strong>' + safeArrivalTime + '</strong> — vui lòng có mặt đúng giờ</td></tr>' +
-          '<tr><td style="padding:9px 0 0;border-top:1px solid #EADFC6;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#9A7A24;font-weight:bold;vertical-align:top;width:118px;">Địa điểm</td>' +
-          '<td style="padding:9px 0 0;border-top:1px solid #EADFC6;font-size:15px;line-height:1.5;color:#22201B;"><strong>' + safeVenue + '</strong></td></tr>' +
-          '<tr><td style="padding:9px 0 0;border-top:1px solid #EADFC6;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#9A7A24;font-weight:bold;vertical-align:top;width:118px;">Địa chỉ</td>' +
-          '<td style="padding:9px 0 0;border-top:1px solid #EADFC6;font-size:15px;line-height:1.5;color:#22201B;">' + safeAddress + '</td></tr>' +
-          '<tr><td style="padding:9px 0 0;border-top:1px solid #EADFC6;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#9A7A24;font-weight:bold;vertical-align:top;width:118px;">Trang phục</td>' +
-          '<td style="padding:9px 0 0;border-top:1px solid #EADFC6;font-size:15px;line-height:1.5;color:#22201B;">' + safeDress + '</td></tr>' +
-          '<tr><td style="padding:9px 0 0;border-top:1px solid #EADFC6;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#9A7A24;font-weight:bold;vertical-align:top;width:118px;">Liên hệ</td>' +
-          '<td style="padding:9px 0 0;border-top:1px solid #EADFC6;font-size:15px;line-height:1.5;color:#22201B;">' + contactCellHtml + '</td></tr>' +
-          plusRow +
+        /* Thẻ chính 600px */
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FAF9F5" class="dm-card" style="width:100%;max-width:600px;margin:0 auto;background-color:#FAF9F5;border:1px solid #D4CFC2;border-collapse:collapse;">' +
+
+          /* Thanh trên */
+          '<tr><td height="4" bgcolor="#0C2B1F" style="height:4px;background-color:#0C2B1F;font-size:1px;line-height:1px;">&nbsp;</td></tr>' +
+
+          /* 01. Thanh chỉ mục */
+          '<tr><td class="pad-x" style="padding:16px 28px;border-bottom:1px solid #E3DFD3;">' +
+            '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;"><tr>' +
+              '<td align="left" valign="middle" class="dm-green" style="font-family:Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:10px;line-height:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#0C2B1F;">THIỆP MỜI</td>' +
+              '<td align="right" valign="middle" class="dm-gold" style="font-family:Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:10px;line-height:14px;font-weight:500;letter-spacing:1.6px;text-transform:uppercase;color:#8A6A1F;">NHẮC HẸN &middot; ' + safeYear + '</td>' +
+            '</tr></table>' +
+          '</td></tr>' +
+
+          /* 02. Hero */
+          '<tr><td class="hero-pad" style="padding:26px 28px 22px;">' +
+            '<div class="dm-gold" style="font-family:Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:10px;line-height:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#8A6A1F;">NHẮC HẸN LỄ TỐT NGHIỆP</div>' +
+            '<div class="hero-title dm-text" style="font-family:\'Newsreader\',Georgia,\'Times New Roman\',serif;font-size:36px;line-height:42px;font-weight:400;letter-spacing:-0.5px;color:#121413;padding-top:10px;">' + safeTitle + '</div>' +
+            '<div class="dm-text" style="font-family:\'Newsreader\',Georgia,\'Times New Roman\',serif;font-size:19px;line-height:26px;font-style:italic;font-weight:400;color:#4F534E;padding-top:8px;">Còn <strong>' + safeLeft + '</strong> nữa</div>' +
+          '</td></tr>' +
+
+          /* Đường kẻ mảnh */
+          '<tr><td class="pad-x" style="padding:0 28px;">' +
+            '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;"><tr>' +
+              '<td height="1" bgcolor="#1A1D1B" class="dm-rule" style="height:1px;background-color:#1A1D1B;font-size:1px;line-height:1px;">&nbsp;</td>' +
+            '</tr></table>' +
+          '</td></tr>' +
+
+          /* 03. Lời chào + thông tin + CTA */
+          '<tr><td class="letter-pad" style="padding:26px 28px 30px;">' +
+            '<div class="dm-text" style="font-family:\'Newsreader\',Georgia,\'Times New Roman\',serif;font-size:21px;line-height:28px;font-weight:400;color:#121413;padding-bottom:12px;">' + safeGreeting + '</div>' +
+            '<div class="dm-text" style="font-family:Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:15px;line-height:1.75;font-weight:400;color:#333632;">Chỉ còn <strong>' + safeLeft + '</strong> nữa là đến <strong>' + safeTitle + '</strong>. Cảm ơn <strong>' + safeName + '</strong> đã xác nhận tham dự. Dưới đây là thông tin buổi lễ để quý khách tiện theo dõi:</div>' +
+
+            /* Khung thông tin */
+            '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="dm-soft" style="width:100%;margin-top:22px;background-color:#FBF6EA;border-left:4px solid #B8912F;border-collapse:collapse;">' +
+            '<tr><td style="padding:18px 20px 20px;">' +
+              '<div class="dm-gold" style="' + infoLabel + '">Thời gian</div>' +
+              '<div class="time-big dm-text" style="font-family:\'Newsreader\',Georgia,\'Times New Roman\',serif;font-size:36px;line-height:40px;font-weight:400;letter-spacing:-0.4px;color:#121413;padding-top:4px;">' + safeTime + '</div>' +
+              '<div class="dm-text" style="' + infoValue + 'padding-top:4px;">' + safeDate + '</div>' +
+
+              '<div class="dm-rule" style="' + infoRule + '">' +
+                '<div class="dm-gold" style="' + infoLabel + '">Địa điểm</div>' +
+                '<div class="venue-big dm-text" style="font-family:\'Newsreader\',Georgia,\'Times New Roman\',serif;font-size:25px;line-height:31px;font-weight:400;color:#121413;padding-top:4px;">' + safeVenue + '</div>' +
+                '<div class="dm-text" style="' + infoValue + 'padding-top:4px;">' + safeAddress + '</div>' +
+                '<div style="padding-top:10px;">' +
+                  '<a href="' + safeMaps + '" target="_blank" rel="noopener" style="display:inline-block;font-family:Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:11px;line-height:16px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#0C2B1F;text-decoration:none;border-bottom:1px solid #B8912F;padding-bottom:2px;">' +
+                    '<span class="dm-green" style="color:#0C2B1F;text-decoration:none;">Mở bản đồ &nbsp;&#8599;</span>' +
+                  '</a>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="dm-rule" style="' + infoRule + '">' +
+                '<div class="dm-gold" style="' + infoLabel + '">Trang phục</div>' +
+                '<div class="dm-text" style="' + infoValue + 'padding-top:4px;">' + safeDress + '</div>' +
+              '</div>' +
+
+              '<div class="dm-rule" style="' + infoRule + '">' +
+                '<div class="dm-gold" style="' + infoLabel + '">Liên hệ</div>' +
+                '<div class="dm-text" style="' + infoValue + 'padding-top:4px;">' + contactCellHtml + '</div>' +
+              '</div>' +
+              plusBlock +
+            '</td></tr></table>' +
+
+            /* Nút hành động */
+            '<div style="padding-top:22px;">' +
+              '<a href="' + safeInvite + '" target="_blank" rel="noopener" class="dm-btn" style="display:inline-block;background-color:#0C2B1F;text-decoration:none;padding:14px 24px;">' +
+                '<span style="display:inline-block;color:#FAF9F5;font-family:Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:12px;line-height:16px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;text-decoration:none;">Xem lại thiệp mời &nbsp;&#8594;</span>' +
+              '</a>' +
+            '</div>' +
+            '<div class="dm-link" style="padding-top:14px;font-family:Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:12px;line-height:20px;font-weight:500;letter-spacing:0.4px;">' +
+              '<a href="' + safeMaps + '" target="_blank" rel="noopener" style="color:#0C2B1F;text-decoration:none;border-bottom:1px solid #8C8778;padding-bottom:2px;"><span style="color:#0C2B1F;text-decoration:none;">Mở Google Maps</span></a>' +
+              '&nbsp;&nbsp;&middot;&nbsp;&nbsp;' +
+              '<a href="' + calUrl + '" target="_blank" rel="noopener" style="color:#0C2B1F;text-decoration:none;border-bottom:1px solid #8C8778;padding-bottom:2px;"><span style="color:#0C2B1F;text-decoration:none;">Thêm vào Google Calendar</span></a>' +
+            '</div>' +
+            '<div class="dm-text" style="padding-top:20px;font-family:Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:14px;line-height:1.7;color:#454843;">' +
+              'Quý khách vui lòng có mặt đúng giờ để buổi lễ diễn ra trọn vẹn.' + (plus > 0 ? '<br>' + escapeHtml_(plusNoteText) : '') + '<br>Hẹn gặp quý khách tại buổi lễ!' +
+            '</div>' +
+            '<div class="dm-gold" style="padding-top:14px;font-family:\'Newsreader\',Georgia,\'Times New Roman\',serif;font-size:24px;line-height:28px;font-style:italic;color:#8A6A1F;">' + escapeHtml_(GRADUATE_NAME) + '</div>' +
+          '</td></tr>' +
+
+          /* Footer */
+          '<tr><td class="footer-pad dm-footer" style="padding:18px 28px 24px;border-top:1px solid #E3DFD3;">' +
+            '<div class="dm-text" style="font-family:Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:11px;line-height:18px;color:#7A776D;">Email nhắc hẹn được gửi tự động đến quý khách vì đã xác nhận tham dự lễ tốt nghiệp của ' + escapeHtml_(GRADUATE_NAME) + '. Nếu cần thay đổi thông tin, quý khách vui lòng trả lời email này.</div>' +
+          '</td></tr>' +
+
         '</table>' +
-      '</td></tr></table>' +
-
-      /* Nút hành động */
-      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;"><tr><td align="center">' +
-        '<a href="' + safeMaps + '" target="_blank" rel="noopener" style="display:inline-block;background-color:#173F2A;color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:bold;letter-spacing:.4px;padding:13px 28px;border-radius:999px;">Mở Google Maps</a>' +
-        '<div style="height:10px;line-height:10px;font-size:0;">&nbsp;</div>' +
-        '<a href="' + safeInvite + '" target="_blank" rel="noopener" style="display:inline-block;background-color:#FFFDF8;color:#173F2A;text-decoration:none;font-size:14px;font-weight:bold;letter-spacing:.4px;padding:12px 28px;border:1px solid #B8912F;border-radius:999px;">Xem lại thiệp mời</a>' +
-      '</td></tr></table>' +
-      '<p style="margin:18px 0 0;text-align:center;font-size:13px;line-height:1.6;"><a href="' + calUrl + '" target="_blank" rel="noopener" style="color:#8A6A1F;text-decoration:underline;font-weight:bold;">+ Thêm vào Google Calendar</a></p>' +
-      '<p style="margin:20px 0 0;text-align:center;font-size:13px;line-height:1.65;color:#6B6558;">Quý khách vui lòng có mặt đúng giờ để buổi lễ diễn ra trọn vẹn.' + (plus > 0 ? '<br>' + escapeHtml_(plusNoteText) : '') + '</p>' +
-      '<p style="margin:22px 0 0;text-align:center;font-size:16px;line-height:1.5;color:#173F2A;font-weight:bold;">Hẹn gặp quý khách tại buổi lễ!</p>' +
-      '<p style="margin:6px 0 0;text-align:center;font-family:Georgia,\'Times New Roman\',serif;font-size:22px;font-style:italic;color:#B8912F;">' + escapeHtml_(GRADUATE_NAME) + '</p>' +
-    '</td></tr>' +
-
-    /* Footer */
-    '<tr><td style="background-color:#F7F1E3;padding:18px 32px;border-top:1px solid #EADFC6;text-align:center;">' +
-      '<p style="margin:0;font-size:12px;line-height:1.65;color:#6B6558;">Email nhắc hẹn được gửi tự động đến quý khách vì đã xác nhận tham dự lễ tốt nghiệp của ' + escapeHtml_(GRADUATE_NAME) + '.<br>Nếu cần thay đổi thông tin, quý khách vui lòng trả lời email này.</p>' +
-    '</td></tr>' +
-
-    '</table></td></tr></table></body></html>';
+      '</td></tr>' +
+      '</table>' +
+    '</body>' +
+    '</html>';
 
   return { subject: subject, text: text, html: html };
 }
