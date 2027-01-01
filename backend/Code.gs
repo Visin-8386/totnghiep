@@ -586,11 +586,13 @@ function onOpen() {
     SpreadsheetApp.getUi()
       .createMenu("Thiệp tốt nghiệp")
       .addItem("Gửi thư mời thử cho chính tôi", "menuSendTestInvitation")
+      .addItem("Gửi thử thư mời tới 1 khách (không tính lượt)", "menuSendTestInvitationToGuest")
       .addItem("Gửi thư mời cho khách chưa gửi", "menuSendPendingInvitations")
       .addItem("Gửi lại thư mời cho tất cả khách", "menuSendAllInvitations")
       .addSeparator()
-      .addItem("Gửi nhắc lịch ngay (chưa gửi)", "menuSendPendingReminders")
       .addItem("Gửi nhắc lịch thử cho chính tôi", "menuSendTestReminder")
+      .addItem("Gửi thử nhắc lịch tới 1 khách (không tính lượt)", "menuSendTestReminderToGuest")
+      .addItem("Gửi nhắc lịch ngay (chưa gửi)", "menuSendPendingReminders")
       .addSeparator()
       .addItem("Bật nhắc tự động (trước 24 giờ)", "menuSetupReminder")
       .addItem("Tắt nhắc tự động", "menuRemoveReminder")
@@ -1366,6 +1368,114 @@ function menuSendTestInvitation() {
     ui.alert("Đã gửi thư mời thử tới " + to + ".\nMở Gmail để xem giao diện (bản thử cá nhân hoá: “Chào Minh Anh,”).");
   } catch (err) {
     ui.alert("Không gửi được thư mời thử: " + (err && err.message ? err.message : err));
+  }
+}
+
+function menuSendTestInvitationToGuest() {
+  var ui = SpreadsheetApp.getUi();
+  try {
+    var resp = ui.prompt(
+      "Gửi thử thư mời tới 1 khách",
+      "Nhập Gmail của khách (phải có trong tab \"" + GUESTS_SHEET_NAME + "\"):",
+      ui.ButtonSet.OK_CANCEL
+    );
+    if (resp.getSelectedButton() !== ui.Button.OK) return;
+    var to = cleanLine_(resp.getResponseText());
+    if (!isValidEmail_(to)) throw userError_("Gmail không hợp lệ.");
+    var sh = getGuestsSheet_();
+    var guest = findGuestByEmail_(sh, to);
+    if (!guest) throw userError_("Không tìm thấy Gmail " + to + " trong tab \"" + GUESTS_SHEET_NAME + "\". Thêm khách vào tab đó trước (cột email).");
+    var msg = buildInvitationEmail_(guest);
+    var mail = {
+      to: guest.email,
+      subject: "[Thử] " + msg.subject,
+      body: msg.text,
+      htmlBody: msg.html,
+      name: SENDER_NAME
+    };
+    if (REPLY_TO && isValidEmail_(REPLY_TO)) mail.replyTo = REPLY_TO;
+    MailApp.sendEmail(mail);
+    ui.alert(
+      "Đã gửi thư mời thử tới " + guest.email + ".\n\n" +
+      "• KHÔNG đánh dấu sentAt → khách vẫn sẽ nhận thư mời thật khi bạn bấm \"Gửi thư mời cho khách chưa gửi\".\n" +
+      "• Gửi thử thư mời không ảnh hưởng gì tới email nhắc lịch 24 giờ."
+    );
+  } catch (err) {
+    ui.alert("Không gửi được thư mời thử: " + (err && err.message ? err.message : err));
+  }
+}
+
+/** Tìm khách trong tab "Khách mời" theo Gmail (không phân biệt hoa thường). */
+function findGuestByEmail_(sh, email) {
+  var target = cleanLine_(email).toLowerCase();
+  if (!target) return null;
+  var last = sh.getLastRow();
+  if (last < 2) return null;
+  var values = sh.getRange(2, 1, last - 1, GUEST_HEADERS.length).getValues();
+  for (var i = 0; i < values.length; i++) {
+    var em = cleanLine_(values[i][2]);
+    if (em.toLowerCase() === target) {
+      return { name: cleanLine_(values[i][0]), rel: cleanLine_(values[i][1]), email: em };
+    }
+  }
+  return null;
+}
+
+/** Tìm phiếu RSVP theo Gmail (không phân biệt hoa thường); trả về null nếu không có. */
+function findRsvpRowByEmail_(email) {
+  var target = cleanLine_(email).toLowerCase();
+  if (!target) return null;
+  var sh = getSheet_();
+  var rows = readRows_(sh);
+  for (var i = 0; i < rows.length; i++) {
+    if (cleanLine_(rows[i].email).toLowerCase() === target) return rows[i];
+  }
+  return null;
+}
+
+function menuSendTestReminderToGuest() {
+  var ui = SpreadsheetApp.getUi();
+  try {
+    var resp = ui.prompt(
+      "Gửi thử nhắc lịch tới 1 khách",
+      "Nhập Gmail của khách (có trong tab \"" + SHEET_NAME + "\" hoặc \"" + GUESTS_SHEET_NAME + "\"):",
+      ui.ButtonSet.OK_CANCEL
+    );
+    if (resp.getSelectedButton() !== ui.Button.OK) return;
+    var to = cleanLine_(resp.getResponseText());
+    if (!isValidEmail_(to)) throw userError_("Gmail không hợp lệ.");
+    var eventMs = new Date(EVENT_ISO).getTime();
+    if (!isFinite(eventMs)) throw userError_("EVENT_ISO không hợp lệ: " + EVENT_ISO);
+
+    var sample = findRsvpRowByEmail_(to);
+    if (!sample) {
+      var guest = findGuestByEmail_(getGuestsSheet_(), to);
+      if (!guest) throw userError_("Không tìm thấy Gmail " + to + " trong tab \"" + SHEET_NAME + "\" hoặc \"" + GUESTS_SHEET_NAME + "\".");
+      sample = { name: guest.name, rel: guest.rel, plus: "0", email: guest.email };
+    }
+
+    // Giả lập đúng thời điểm 24 giờ trước lễ để nội dung email giống bản thật.
+    var remindMs = eventMs - REMINDER_HOURS_BEFORE * 3600000;
+    var msg = buildReminderEmail_(sample, eventMs, remindMs);
+    var mail = {
+      to: to,
+      subject: "[Thử] " + msg.subject,
+      body: msg.text,
+      htmlBody: msg.html,
+      name: SENDER_NAME
+    };
+    if (REPLY_TO && isValidEmail_(REPLY_TO)) mail.replyTo = REPLY_TO;
+    MailApp.sendEmail(mail);
+
+    var note = String(sample.attend || "").trim() === ATTEND_YES
+      ? "Khách đã RSVP \"" + ATTEND_YES + "\" → vẫn sẽ nhận nhắc thật đúng 24 giờ trước lễ (cột remindedAt còn trống)."
+      : "Lưu ý: khách chưa RSVP \"" + ATTEND_YES + "\" nên sẽ KHÔNG nhận nhắc tự động vào 24 giờ trước lễ — muốn nhận, khách cần xác nhận tham dự trên thiệp.";
+    ui.alert(
+      "Đã gửi nhắc lịch thử tới " + to + " (nội dung như lúc còn 24 giờ, tiêu đề có [Thử]).\n\n" +
+      "• KHÔNG đánh dấu remindedAt → không mất lượt nhắc.\n• " + note
+    );
+  } catch (err) {
+    ui.alert("Không gửi được nhắc lịch thử: " + (err && err.message ? err.message : err));
   }
 }
 

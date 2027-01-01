@@ -148,6 +148,7 @@ Cách bật (làm 1 lần, sau khi đã dán `Code.gs` mới vào Apps Script):
 3. Mở lại Google Sheet → menu **Thiệp tốt nghiệp** xuất hiện trên thanh menu. Chọn **Gửi nhắc lịch thử cho chính tôi** → cấp quyền gửi Gmail/trigger khi Google hỏi → mở Gmail xem trước giao diện.
 4. Chọn **Bật nhắc tự động (trước 24 giờ)**. (Hoặc chạy hàm `setupReminderTrigger()` trong Apps Script editor.) Muốn tắt: **Tắt nhắc tự động** / `removeReminderTrigger()`.
 5. Muốn gửi ngay cho toàn bộ khách chắc chắn đến chưa được nhắc (không chờ 24h): **Gửi nhắc lịch ngay (chưa gửi)**.
+6. Muốn gửi thử tới **1 khách** mà khách **vẫn nhận nhắc thật khi tới 24 giờ**: dùng **Gửi thử nhắc lịch tới 1 khách (không tính lượt)** → nhập Gmail khách (có trong tab `RSVP` hoặc `Khách mời`). Email gửi ngay với nội dung y như lúc còn 24 giờ, tiêu đề có `[Thử]`, **không** đánh dấu `remindedAt` nên khách vẫn được nhắc thật. **Không** dùng **Gửi nhắc lịch ngay (chưa gửi)** để thử với khách thật vì lệnh đó đánh dấu đã nhắc (mất lượt nhắc 24h). Khách chỉ được nhắc tự động nếu đã RSVP “Chắc chắn sẽ đến” trên thiệp.
 
 > **Lưu ý:** Gmail cá nhân (tài khoản Google thường) giới hạn khoảng **100 người nhận/ngày** qua `MailApp`; nếu danh sách lớn hơn, chia nhỏ hoặc dùng Google Workspace. Email được gửi từ chính tài khoản đang sở hữu Apps Script, tên hiển thị theo `SENDER_NAME`. Link bản đồ trong thiệp (`js/config.js → mapsUrl`) và trong email (`Code.gs → EVENT_MAPS_URL`) là hai chỗ riêng — nhớ sửa cả hai khi đổi địa điểm/link.
 
@@ -157,7 +158,7 @@ Ngoài email nhắc lịch, `Code.gs` có sẵn chức năng gửi **thư mời 
 
 Cách dùng (sau khi đã dán `Code.gs` mới và tạo **New version**):
 
-1. Trong Google Sheet, mở menu **Thiệp tốt nghiệp → Gửi thư mời thử cho chính tôi** (lần đầu cấp quyền Gmail nếu Google hỏi) để xem trước trong Gmail.
+1. Trong Google Sheet, mở menu **Thiệp tốt nghiệp → Gửi thư mời thử cho chính tôi** (lần đầu cấp quyền Gmail nếu Google hỏi) để xem trước trong Gmail. Muốn gửi thử tới **1 khách** mà khách vẫn nhận thư mời thật sau đó: dùng **Gửi thử thư mời tới 1 khách (không tính lượt)** → nhập Gmail khách (phải có trong tab `Khách mời`); thư có tiêu đề `[Thử]`, **không** đánh dấu `sentAt`, và không ảnh hưởng gì tới email nhắc lịch 24 giờ.
 2. Mở tab **Khách mời** (script tự tạo khi chạy lần đầu; nếu chưa thấy, chạy lại lệnh menu ở bước 1). Điền mỗi khách một dòng:
 
    | Cột | Ý nghĩa | Ví dụ |
