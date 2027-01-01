@@ -133,7 +133,7 @@ Khi `rsvp.endpoint` còn trống, form chỉ lưu trên trình duyệt của kh�
 
 ### Nhắc lịch Gmail tự động trước 24 giờ
 
-`backend/Code.gs` đã có sẵn phần gửi **email HTML nhắc hẹn** (cùng tông kem – xanh rêu – vàng đồng với thư mời, bố cục **1 cột** để hiển thị gọn trên Gmail điện thoại và có style cho chế độ tối; khung thông tin thời gian, địa điểm, trang phục, liên hệ kèm link `tel:`/Zalo; nút **Xem lại thiệp mời**, **Mở bản đồ**, **Thêm vào Google Calendar**; bản plain-text có URL Calendar và liên hệ cho ứng dụng không đọc HTML):
+`backend/Code.gs` đã có sẵn phần gửi **email HTML nhắc hẹn** đồng bộ với thư mời (nền kem `#FAF9F5`, xanh rêu `#0C2B1F`, vàng đồng): hero đếm ngược **“Còn 24 giờ nữa”** (thời gian còn lại tính lúc gửi), tên lễ + năm 2027; nút **Xem lại thiệp mời** và link **Thêm vào Google Calendar**; vé sự kiện xanh rêu xếp dọc **1 cột** (01 Thời gian 09:00, 02 Địa điểm + Mở bản đồ, 03 Trang phục, 04 Liên hệ kèm link `tel:`/Zalo, 05 Đi cùng nếu có); lời kết + chữ ký; tối ưu cho Gmail điện thoại (320–390px không tràn ngang, vẫn gọn khi Gmail bỏ CSS) và có style riêng cho **chế độ tối**; bản plain-text có URL Calendar và liên hệ cho ứng dụng không đọc HTML:
 
 - Chỉ gửi cho khách có xác nhận **“Chắc chắn sẽ đến”** và có **Gmail hợp lệ**. Khách “Chưa chắc” hoặc thiếu Gmail được bỏ qua.
 - Gửi **đúng 1 lần** cho mỗi khách: sau khi gửi, cột `remindedAt` (cột K trong tab `RSVP`) được đánh dấu thời gian. Trigger kiểm tra lại mỗi giờ nhưng không gửi trùng.
@@ -154,7 +154,7 @@ Cách bật (làm 1 lần, sau khi đã dán `Code.gs` mới vào Apps Script):
 
 ### Gửi thư mời hàng loạt qua Gmail (tab “Khách mời”)
 
-Ngoài email nhắc lịch, `Code.gs` có sẵn chức năng gửi **thư mời tốt nghiệp** theo mẫu thiệp điện tử trong `Thiệp (2).html` (nền kem `#FAF9F5`, xanh rêu `#0C2B1F`, font Newsreader/Roboto, vé sự kiện hai cột), đã cá nhân hoá theo từng khách và thêm nút **Xác nhận tham dự** (`?khach=…#dang-ky`), **Xem thiệp mời tương tác**, **Thêm vào Google Calendar**, **Mở bản đồ**; kèm bản plain-text cho ứng dụng không đọc HTML.
+Ngoài email nhắc lịch, `Code.gs` có sẵn chức năng gửi **thư mời tốt nghiệp** theo mẫu thiệp điện tử trong `Thiệp (2).html` (nền kem `#FAF9F5`, xanh rêu `#0C2B1F`, font Newsreader/Roboto, vé sự kiện xếp dọc 1 cột để hiển thị gọn trên Gmail điện thoại), đã cá nhân hoá theo từng khách và thêm nút **Xác nhận tham dự** (`?khach=…#dang-ky`), **Xem thiệp mời tương tác**, **Thêm vào Google Calendar**, **Mở bản đồ**; kèm bản plain-text cho ứng dụng không đọc HTML.
 
 Cách dùng (sau khi đã dán `Code.gs` mới và tạo **New version**):
 
