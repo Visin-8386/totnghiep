@@ -52,7 +52,7 @@ assets/
   full/clip00–14.mp4                       # 15 clip kỷ niệm (nổi/cuối + modal xem to)
   voice-hien.mp3 / voice-tri.mp3 / voice-wolf.mp3  # Giọng 3 thầy khi vào trận
   photos/…                                 # Ảnh tĩnh dùng trong thiệp
-  favicon.svg, apple-touch-icon.png, og-cover.jpg
+  favicon.png, icon-192.png, apple-touch-icon.png, og-cover.jpg
 ```
 Thư mục `_work/` (nháp, media gốc) và `Chưa có tiêu đề-1-001/` nằm trong `.gitignore`, không được đẩy lên.
 
