@@ -10,25 +10,25 @@
   const THEME = [
     { accent: "#F2B63D", light: "#FFF3C4", trail: "#B4834C", arc: 72 },  // 0 · ĐÁ LĂN NÚI
     { accent: "#50FFD8", light: "#D9FFF6", trail: "#1EAE96", arc: 82 },  // 1 · CODE BÃO
-    { accent: "#50FFD8", light: "#F2FFFB", trail: "#7FE4FF", arc: 0 },   // 2 · QUÉT MẶT
+    { accent: "#50FFD8", light: "#F2FFFB" },                            // 2 · QUÉT MẶT
     { accent: "#FF9A3C", light: "#FFE0A3", trail: "#C24617", arc: 128 }, // 3 · NÉM BÓNG 3 ĐIỂM
-    { accent: "#FF3131", light: "#FFF1E8", trail: "#FF8A6B", arc: 0 }    // 4 · TIA LAZE KÍNH CẬN
+    { accent: "#FF3131", light: "#FFF1E8" }                             // 4 · TIA LAZE KÍNH CẬN
   ];
   const IMPACT_MS = 370; // 90ms hit-stop + 370ms <= 90ms + 380ms trước khi mở câu hỏi mới
 
   function create(env) {
     const { ctx, scene, reduced, clamp, easeOut3, heroFlash, drawStar4, windupMs } = env;
 
-    function drawAttack(now, anim, pX, pY, bX, groundY, s) {
+    function drawAttack(now, anim, a) {
+      const { hand, eye, bX, groundY, s } = a;
       const kind = anim.kind || 0;
       const th = THEME[kind] || THEME[0];
       const wu = reduced() ? 0 : windupMs;
       const el = now - anim.t0;
       if (el < wu) {
-        if (reduced()) return;
         /* gồng: tia năng lượng hút về đầu bút, một nguồn sáng duy nhất */
         const k = clamp(el / wu, 0, 1);
-        const hx = pX + 28 * s, hy = groundY - 62 * s;
+        const hx = hand.x, hy = hand.y;
         ctx.save(); ctx.globalCompositeOperation = "lighter";
         for (let i = 0; i < 5; i++) {
           const a = i / 5 * 6.283 + now / 110;
@@ -53,7 +53,7 @@
       const hero = heroFlash(u, anim.dur - wu);
       /* chùm tia từ tròng kính tới tròng kính thầy: quét mặt / laze */
       if (kind === 2 || kind === 4) {
-        const ox = pX + 7 * s, oy = pY - 66 * s;
+        const ox = eye.x, oy = eye.y;
         const tx = bX - 8 * s, ty = groundY - 156 * s;
         const ex = ox + (tx - ox) * k, ey = oy + (ty - oy) * k;
         ctx.save(); ctx.globalCompositeOperation = "lighter";
@@ -114,7 +114,7 @@
         return;
       }
       /* vật thể bay: vệt kéo dài theo tốc độ + mảnh rơi phía sau */
-      const sx0 = pX + 30 * s, sy0 = groundY - 74 * s;
+      const sx0 = hand.x, sy0 = hand.y;
       const tx0 = bX - 30 * s, ty0 = groundY - 112 * s;
       const arcH = (th.arc || 60) * s;
       const at = (u2) => {

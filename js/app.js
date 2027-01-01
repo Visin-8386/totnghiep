@@ -10,7 +10,7 @@
   const Rsvp = window.RsvpCore;
   const Sfx = window.Sfx || {
     warm() {}, setEnabled() {}, isEnabled() { return false; },
-    tone() {}, noise() {}, stamp() {}, scan() {}, fanfare() {}, bossIntro() {}
+    tone() {}, noise() {}, stamp() {}, scan() {}, fanfare() {}
   };
   const BossGame = window.BossGame;
 
@@ -324,7 +324,7 @@
       el = $("#finaleHead");
     } else if (n === 4 && arenaIntro && arenaIntro.hidden) {
       el = $("#bossNext");
-      if (el && el.disabled) el = $("#bossResult");
+      if (el && el.disabled) el = $("#quizOpts .choice:not(:disabled)") || $("#quizQ");
     }
     if (!el) {
       const sec = screens[n];

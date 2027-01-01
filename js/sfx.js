@@ -59,10 +59,5 @@
     [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .3, "triangle", .13, i * .09));
     noise(.35, .05, 3200, .08);
   };
-  const bossIntro = (stage) => {
-    tone(150 - stage * 22, 70, .5, "sawtooth", .07);
-    noise(.4, .09, 1100);
-  };
-
-  window.Sfx = { warm, setEnabled, isEnabled, tone, noise, stamp, scan, fanfare, bossIntro };
+  window.Sfx = { warm, setEnabled, isEnabled, tone, noise, stamp, scan, fanfare };
 })();
