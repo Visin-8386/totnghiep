@@ -116,6 +116,15 @@ var MAX_ROWS = 5000;
 var MAX_BODY_CHARS = 64 * 1024;
 var LOCK_WAIT_MS = 25000;
 
+/**
+ * Chống lạm dụng trang công khai (đếm bằng CacheService, không cần cài đặt thêm):
+ *  - Mỗi khách thật chỉ gửi 1 phiếu; các giới hạn dưới đây chỉ chặn kẻ phá hoại
+ *    bơm hàng loạt phiếu rác hoặc lợi dụng máy chủ để gửi email rác.
+ */
+var MAX_NEW_ROWS_PER_10MIN = 30;
+var MAX_NEW_ROWS_PER_HOUR = 150;
+var MAX_REMINDER_EMAILS_PER_HOUR = 40;
+
 /* ============================================================
    HẰNG SỐ NỘI BỘ
    ============================================================ */
@@ -206,14 +215,25 @@ function handleSubmit_(data) {
   if (msg.length > 500) throw userError_("Lời nhắn tối đa 500 ký tự.");
 
   var clientId = sanitizeId_(data.id);
+  var clientAt = normalizeAt_(data.at, "");
   var now = new Date().toISOString();
   var sh = getSheet_();
   var existingRow = clientId ? findRowIndex_(sh, clientId) : -1;
+  var existing = null;
+  if (existingRow > 0) {
+    existing = readRowAt_(sh, existingRow);
+    // Chỉ cho sửa phiếu khi trình khách còn nhớ đúng thời điểm tạo phiếu ban đầu (at).
+    // Người khác dù đoán được id cũng không ghi đè được phiếu của khách.
+    if (!sameInstant_(existing.at, clientAt)) {
+      existingRow = -1;
+      existing = null;
+      clientId = "";
+    }
+  }
 
   var id, at, updated, remindedAt = "";
-  if (existingRow > 0) {
-    // Sửa phiếu đã có (cùng id): giữ nguyên thời điểm gửi ban đầu.
-    var existing = readRowAt_(sh, existingRow);
+  if (existingRow > 0 && existing) {
+    // Sửa phiếu đã có (cùng id + đúng at): giữ nguyên thời điểm gửi ban đầu.
     id = existing.id || clientId;
     at = existing.at || now;
     updated = true;
@@ -227,6 +247,7 @@ function handleSubmit_(data) {
     if (last - 1 >= MAX_ROWS) {
       throw userError_("Danh sách đã đạt giới hạn " + MAX_ROWS + " phiếu, không thể nhận thêm.");
     }
+    throttleNewRow_();
     id = clientId || Utilities.getUuid();
     at = normalizeAt_(data.at, now);
     updated = false;
@@ -261,7 +282,8 @@ function handleSubmit_(data) {
   var reminderSent = false;
   var eventMs = new Date(EVENT_ISO).getTime();
   var nowMs = Date.now();
-  if (isReminderEligible_(row, eventMs, nowMs, true)) {
+  if (isReminderEligible_(row, eventMs, nowMs, true) &&
+      !emailAlreadyReminded_(sh, row.email) && takeReminderBudget_()) {
     try {
       var mailMsg = buildReminderEmail_(row, eventMs, nowMs);
       var mail = {
@@ -286,7 +308,7 @@ function handleSubmit_(data) {
       console.error("Gửi nhắc ngay lỗi cho " + row.email + ": " + (mailErr && mailErr.stack ? mailErr.stack : mailErr));
     }
   }
-  return { ok: true, id: id, updated: updated, row: row, reminderSent: reminderSent };
+  return { ok: true, id: id, updated: updated, reminderSent: reminderSent };
 }
 
 function handleList_() {
@@ -544,6 +566,61 @@ function normalizeAt_(v, fallback) {
   return d.toISOString();
 }
 
+/** So sánh 2 mốc thời gian (chuỗi ISO / đối tượng Date) theo cùng một thời điểm. */
+function sameInstant_(a, b) {
+  var ta = new Date(String(a == null ? "" : a)).getTime();
+  var tb = new Date(String(b == null ? "" : b)).getTime();
+  return isFinite(ta) && isFinite(tb) && ta === tb;
+}
+
+/* ============================================================
+   CHỐNG LẠM DỤNG (giới hạn tần suất bằng CacheService)
+   ============================================================ */
+
+/** Tăng bộ đếm theo khóa, trả về giá trị sau khi tăng. Cache lỗi thì trả 0 (không chặn khách thật). */
+function cacheBump_(key, ttlSeconds) {
+  try {
+    var cache = CacheService.getScriptCache();
+    var cur = parseInt(cache.get(key), 10) || 0;
+    cur++;
+    cache.put(key, String(cur), ttlSeconds);
+    return cur;
+  } catch (err) {
+    return 0;
+  }
+}
+
+/** Chặn bơm phiếu rác: tối đa MAX_NEW_ROWS_PER_10MIN mỗi 10 phút và MAX_NEW_ROWS_PER_HOUR mỗi giờ. */
+function throttleNewRow_() {
+  var nowMs = Date.now();
+  var key1h = "rsvp_new1h_" + Math.floor(nowMs / 3600000);
+  var key10 = "rsvp_new10_" + Math.floor(nowMs / 600000);
+  if (cacheBump_(key1h, 7200) > MAX_NEW_ROWS_PER_HOUR ||
+      cacheBump_(key10, 900) > MAX_NEW_ROWS_PER_10MIN) {
+    throw userError_("Hệ thống đang nhận nhiều phiếu đăng ký, vui lòng thử lại sau ít phút.");
+  }
+}
+
+/** Lấy 1 lượt trong hạn mức gửi email nhắc mỗi giờ (trả false nếu đã hết lượt). */
+function takeReminderBudget_() {
+  var key = "rsvp_remind1h_" + Math.floor(Date.now() / 3600000);
+  return cacheBump_(key, 7200) <= MAX_REMINDER_EMAILS_PER_HOUR;
+}
+
+/** Đã có phiếu nào dùng đúng Gmail này và đã được nhắc chưa (tránh gửi trùng 1 địa chỉ). */
+function emailAlreadyReminded_(sh, email) {
+  var target = String(email == null ? "" : email).trim().toLowerCase();
+  if (!target) return false;
+  var last = sh.getLastRow();
+  if (last < 2) return false;
+  var values = sh.getRange(2, 1, last - 1, HEADERS.length).getValues();
+  for (var i = 0; i < values.length; i++) {
+    var r = valuesToRow_(values[i]);
+    if (String(r.email || "").trim().toLowerCase() === target && String(r.remindedAt || "").trim()) return true;
+  }
+  return false;
+}
+
 /* ============================================================
    TIỆN ÍCH PHẢN HỒI
    ============================================================ */
@@ -760,15 +837,29 @@ function sendReminders_(opts) {
     var sent = 0, failed = 0, skipped = 0, errors = [];
     var last = sh.getLastRow();
     var values = last >= 2 ? sh.getRange(2, 1, last - 1, HEADERS.length).getValues() : [];
+    // Gmail nào đã được nhắc (ở bất kỳ dòng nào) thì không gửi thêm lần nữa.
+    var remindedEmails = {};
+    for (var k = 0; k < values.length; k++) {
+      var rk = valuesToRow_(values[k]);
+      var ek = String(rk.email || "").trim().toLowerCase();
+      if (ek && String(rk.remindedAt || "").trim()) remindedEmails[ek] = true;
+    }
     for (var i = 0; i < values.length; i++) {
       var row = valuesToRow_(values[i]);
       if (!row.id && !row.name) continue;
+      var emailKey = String(row.email || "").trim().toLowerCase();
       var rowNow = Date.now();
-      if (!isReminderEligible_(row, eventMs, rowNow, enforceWindow)) {
+      if ((emailKey && remindedEmails[emailKey]) || !isReminderEligible_(row, eventMs, rowNow, enforceWindow)) {
         skipped++;
         continue;
       }
       if (opts.dryRun) { sent++; continue; }
+      // Trigger tự động (enforceWindow): giới hạn số email mỗi giờ để kẻ xấu không lợi dụng
+      // máy chủ làm nơi phát tán email rác; khách còn lại sẽ được gửi ở lượt trigger giờ sau.
+      if (enforceWindow && !takeReminderBudget_()) {
+        skipped++;
+        continue;
+      }
       try {
         var msg = buildReminderEmail_(row, eventMs, rowNow);
         var mail = {
@@ -786,6 +877,7 @@ function sendReminders_(opts) {
         } catch (markErr) {
           console.error("Đánh dấu remindedAt lỗi cho " + row.email + ": " + (markErr && markErr.stack ? markErr.stack : markErr));
         }
+        if (emailKey) remindedEmails[emailKey] = true;
         sent++;
         Utilities.sleep(300);
       } catch (mailErr) {

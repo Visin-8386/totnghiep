@@ -76,17 +76,6 @@
     } catch (err) { console.warn("Không tạo được UUID ngẫu nhiên, dùng mã dự phòng:", err); }
     return "r-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
   }
-  function hash32(str) {
-    let h = 0x811c9dc5;
-    for (let i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i);
-      h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
-    }
-    return h.toString(36);
-  }
-  function legacyId(raw) {
-    return "l" + hash32([raw.name, raw.phone, raw.email, raw.at].map(v => String(v || "")).join("|"));
-  }
   function canonicalAttend(v) {
     const s = String(v == null ? "" : v).trim();
     // Kiểm tra "chưa" trước: "Chưa chắc, sẽ báo lại" cũng chứa chữ "chắc".
@@ -114,7 +103,8 @@
     const email = String(raw.email == null ? "" : raw.email).trim().slice(0, 120);
     const rel = String(raw.rel == null ? "" : raw.rel).trim().slice(0, 40);
     const msg = String(raw.msg == null ? "" : raw.msg).replace(/\r\n?/g, "\n").trim().slice(0, 500);
-    const id = sanitizeId(raw.id) || legacyId({ name, phone, email, at });
+    // Mã phiếu mới luôn ngẫu nhiên (crypto.randomUUID) — không đoán được từ tên/SĐT/Gmail.
+    const id = sanitizeId(raw.id) || makeId();
     return {
       id,
       name,

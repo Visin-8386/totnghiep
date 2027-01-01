@@ -9,6 +9,16 @@
 (function () {
   "use strict";
 
+  // Chống clickjacking: GitHub Pages không cho đặt header X-Frame-Options / CSP frame-ancestors,
+  // nên nếu trang quản trị bị nhúng vào iframe thì ẩn nội dung và không chạy tiếp.
+  if (window.top !== window.self) {
+    try { window.top.location = window.self.location; }
+    catch (err) { /* khác origin: không điều hướng được thì ẩn trang bên dưới */ }
+    try { document.documentElement.style.display = "none"; }
+    catch (err) { /* bỏ qua */ }
+    return;
+  }
+
   const Rsvp = window.RsvpCore;
   const $ = (s, r) => (r || document).querySelector(s);
 

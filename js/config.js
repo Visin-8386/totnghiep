@@ -3,7 +3,7 @@
    Sau khi sửa, tăng `version` để trình duyệt tải lại file mới.
    ============================================================ */
 window.SITE_CONFIG = {
-  version: "20261241",
+  version: "20261242",
 
   /* --- Thông tin tân cử nhân --- */
   name: "LÊ HOÀNG",
