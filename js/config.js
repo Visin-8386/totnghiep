@@ -3,7 +3,7 @@
    Sau khi sửa, tăng `version` để trình duyệt tải lại file mới.
    ============================================================ */
 window.SITE_CONFIG = {
-  version: "20261239",
+  version: "20261240",
 
   /* --- Thông tin tân cử nhân --- */
   name: "LÊ HOÀNG",
@@ -43,7 +43,7 @@ window.SITE_CONFIG = {
      của khách và KHÔNG gửi tới chủ nhân.
      KHÔNG đặt mật khẩu quản trị trong file này — mật khẩu nằm trong Apps Script. */
   rsvp: {
-    endpoint: "",
+    endpoint: "https://script.google.com/macros/s/AKfycbz2mzGmrl5DvsHKxFFM_cfx5nWtWK4ULcE-KNMGAwRLAx04PeuPJcXMJrbFcqSr8llI/exec",
     maxGuests: 3
   }
 };
