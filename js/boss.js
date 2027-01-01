@@ -74,6 +74,8 @@
   const BOSS_INTRO_MS = 1500;    // thầy xuất hiện + biểu diễn tuyệt kỹ (bình thường)
   const ULT_CHARGE = .42;        // tỉ lệ thời gian gồng chiêu trong một chiêu cuối
   const ULT_IMPACT_MS = 820;     // thời gian hiệu ứng va chạm
+  const KO_FALL_MS = 900;        // thời gian thầy ngã gục xuống sàn
+  const KO_DUR = 980;            // thời lượng cắt cảnh hạ gục (bình thường)
 
   /* ---------- Trạng thái module ---------- */
   let els = null, cfg = {};
@@ -84,8 +86,8 @@
   let bossHP = 40, hearts = 3, qIdx = 0, combo = 0, qTimeLeft = Q_SECONDS;
   let stage = 0, bossMax = 40, bossEnterAt = 0, bossDeadAt = 0;
   let bossShake = 0, playerShake = 0, bossFlash = 0, playerFlash = 0;
-  let bSparks = [], bFloats = [], rings = [], bStars = [];
-  let ultImpact = null;
+  let bSparks = [], bFloats = [], rings = [], bStars = [], bPapers = [];
+  let ultImpact = null, koFx = null;
   const enragedShown = new Set();
   let ctx = null, BW = 0, BH = 0, dpr = 0;
   let scene = { px: 0, bx: 0, groundY: 0, s: 1, top: 0, bottom: 0, x0: 0, stageW: 0, availH: 0 };
@@ -187,12 +189,19 @@
     els.sec.style.setProperty("--arena-top", Math.round(top) + "px");
     els.sec.style.setProperty("--arena-bottom", Math.round(limit) + "px");
     if (!els.ult) return;
-    const rot = Math.abs(parseFloat(getComputedStyle(els.ult).getPropertyValue("--ult-rot")));
-    const rad = (isFinite(rot) ? rot : 3.2) * Math.PI / 180;
-    const bw = Math.min(els.ult.offsetWidth || W, W);
-    const bh = els.ult.offsetHeight || 0;
-    // bbox sau khi xoay + biên an toàn cho nhịp scale 1.05 của animation
-    const half = ((bh + bw * Math.sin(rad)) / 2) * 1.06 + 2;
+    // bbox sau khi xoay + biên an toàn cho nhịp scale của animation, lấy banner cao nhất
+    const halfOf = (el, varName, defRot) => {
+      if (!el) return 0;
+      const rot = Math.abs(parseFloat(getComputedStyle(el).getPropertyValue(varName)));
+      const rad = (isFinite(rot) ? rot : defRot) * Math.PI / 180;
+      const bw = Math.min(el.offsetWidth || W, W);
+      const bh = el.offsetHeight || 0;
+      return ((bh + bw * Math.sin(rad)) / 2) * 1.06 + 2;
+    };
+    const half = Math.max(
+      halfOf(els.ult, "--ult-rot", 3.2),
+      halfOf(els.ko, "--ko-rot", 2.4)
+    );
     let mid = (top + limit) / 2;
     if (els.speech && els.speech.classList.contains("show")) {
       const sr = els.speech.getBoundingClientRect();
@@ -207,7 +216,7 @@
     bSparks = []; bFloats = []; rings = [];
     bossShake = playerShake = 0; bossFlash = playerFlash = 0;
     ultImpact = null;
-    hideUltBanner();
+    hideUltBanner(); clearKoFx();
   }
 
   function ultKind(kind) {
@@ -228,6 +237,23 @@
     syncArenaLayout();
     void els.ult.offsetWidth;
     els.ult.classList.add("show");
+  }
+  function hideKoBanner() {
+    if (els && els.ko) els.ko.classList.remove("show");
+  }
+  function showKoBanner(idx) {
+    if (!els || !els.ko || reduced) return;
+    const boss = BOSSES[idx] || BOSSES[0];
+    if (els.koKicker) els.koKicker.textContent = boss.short + " · ẢI " + (idx + 1) + "/" + BOSSES.length;
+    if (els.koName) els.koName.textContent = "K.O.!";
+    els.ko.classList.remove("show");
+    syncArenaLayout();
+    void els.ko.offsetWidth;
+    els.ko.classList.add("show");
+  }
+  function clearKoFx() {
+    koFx = null; bPapers = [];
+    hideKoBanner();
   }
   function ultSfxStart(kind, durSec) {
     const k = ultKind(kind);
@@ -388,6 +414,19 @@
       bSparks.push({
         x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 50, life: 1,
         sz: 2 + Math.random() * 3.2, c: color || "#F2B63D"
+      });
+    }
+  }
+  function scatterPapers(x, y, s, n) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * 6.28, sp = (90 + Math.random() * 190) * s;
+      bPapers.push({
+        x: x + (Math.random() - .5) * 70 * s,
+        y: y + (Math.random() - .5) * 90 * s,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 130 * s,
+        rot: Math.random() * 6.28, vr: (Math.random() - .5) * 9,
+        w: (14 + Math.random() * 8) * s, h: (19 + Math.random() * 9) * s,
+        s: s, life: 1.7 + Math.random() * .7
       });
     }
   }
@@ -674,17 +713,22 @@
     const eK = bossEnterAt ? Math.min((now - bossEnterAt) / 700, 1) : 1;
     const easeOut = 1 - Math.pow(1 - eK, 3);
     const enterX = (1 - easeOut) * 260;
-    const deadK = bossDeadAt ? Math.min((now - bossDeadAt) / 650, 1) : 0;
+    const deadK = bossDeadAt ? clamp((now - bossDeadAt) / KO_FALL_MS, 0, 1) : 0;
+    const fall = easeOut3(deadK);
+    const impact = deadK > 0 && deadK < .35 ? Math.sin(deadK / .35 * Math.PI) : 0;
+    const deadAlpha = deadK > 0 ? 1 - .72 * smooth(clamp((deadK - .5) / .5, 0, 1)) : 1;
     const bob = Math.sin(t * 1.7) * 3 * (1 - deadK);
-    const rotK = deadK <= 0 ? 0 : Math.min(1.12, 1 + 2.3 * Math.pow(deadK - 1, 3) + 1.3 * Math.pow(deadK - 1, 2)) * 1.15;
+    const rotK = 1.32 * fall;
     /* bóng đổ vẽ ở toạ độ màn hình */
     ctx.save();
+    ctx.globalAlpha = deadAlpha;
     ctx.fillStyle = "rgba(0,0,0,.42)";
-    ctx.beginPath(); ctx.ellipse(x + enterX * s, scene.groundY + 8 + 60 * s * deadK, 56 * s, 11 * s, 0, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x + enterX * s + 72 * s * fall, scene.groundY + 8 + 14 * s * fall, (56 + 34 * fall) * s, 11 * s, 0, 0, 6.29); ctx.fill();
     ctx.restore();
     ctx.save();
-    ctx.translate(x + enterX * s, y + bob);
-    ctx.scale(s, s);
+    ctx.globalAlpha = deadAlpha;
+    ctx.translate(x + enterX * s + 8 * s * fall, y + bob + 10 * s * fall);
+    ctx.scale(s * (1 + .1 * impact), s * (1 - .14 * impact - .08 * fall));
     ctx.rotate(rotK);
     /* giấy bay hai bên (chỉ khi còn đứng) */
     if (!deadK) {
@@ -702,14 +746,14 @@
     drawChibiFigure(stage, t);
     /* chớp trắng khi trúng đòn */
     if (bossFlash && now - bossFlash < 220) {
-      ctx.globalAlpha = .45 * (1 - (now - bossFlash) / 220);
+      ctx.globalAlpha = deadAlpha * .45 * (1 - (now - bossFlash) / 220);
       ctx.fillStyle = "#fff";
       ctx.beginPath(); ctx.ellipse(0, -100, 56, 98, 0, 0, 6.29); ctx.fill();
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = deadAlpha;
     }
     ctx.restore();
     ctx.restore();
-    if (!deadK) drawNamePlate(x + enterX * s, scene.groundY + 9, BOSSES[stage].short, s, deadK ? 1 - deadK : 1);
+    if (deadK < 1) drawNamePlate(x + enterX * s, scene.groundY + 9, BOSSES[stage].short, s, 1 - smooth(clamp(deadK / .3, 0, 1)));
   }
 
   /* ---------- Diễn hoạt tuyệt kỹ của các thầy ---------- */
@@ -1214,9 +1258,113 @@
     }
   }
 
+  /* ---------- Hiệu ứng hạ gục boss ---------- */
+  function drawStar4(x, y, r, rot, color, alpha) {
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(rot);
+    ctx.globalAlpha = alpha; ctx.fillStyle = color;
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4, rr = i % 2 ? r * .38 : r;
+      const px = Math.cos(a) * rr, py = Math.sin(a) * rr;
+      if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  function drawKoBackdrop(now) {
+    if (!koFx || reduced) return;
+    const el = now - koFx.t0;
+    if (el >= koFx.dur) return;
+    const { x, y, s } = koFx;
+    const th = ULT_THEME[koFx.kind] || ULT_THEME.rule;
+    /* tia sáng bung ra từ cú đánh hạ gục */
+    const rayA = Math.pow(1 - clamp(el / 520, 0, 1), 1.5);
+    if (rayA > .01) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const reach = Math.max(BW, BH) * .95;
+      const k = el / koFx.dur;
+      for (let i = 0; i < 18; i++) {
+        const a = i / 18 * 6.283 + .18;
+        const r0 = (32 + 110 * k) * s;
+        ctx.strokeStyle = i % 2 ? th.c2 : "#FFFDF4";
+        ctx.globalAlpha = rayA * (i % 3 ? .3 : .5);
+        ctx.lineWidth = (1.6 + (i % 3) * 1.2) * s;
+        ctx.beginPath();
+        ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0 * .78);
+        ctx.lineTo(x + Math.cos(a) * reach, y + Math.sin(a) * reach * .78);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    /* sóng xung kích trên mặt sàn */
+    const gk = clamp(el / 620, 0, 1);
+    if (gk < 1) {
+      ctx.save();
+      ctx.translate(x, scene.groundY + 6);
+      ctx.scale(1, .24);
+      ctx.globalAlpha = (1 - gk) * .8;
+      ctx.strokeStyle = th.ring; ctx.lineWidth = Math.max(1, 5 * s * (1 - gk * .5));
+      ctx.beginPath(); ctx.arc(0, 0, (20 + 260 * gk) * s, 0, 6.283); ctx.stroke();
+      ctx.restore();
+    }
+  }
+  function drawKoOverlay(now) {
+    if (koFx) {
+      const el = now - koFx.t0;
+      if (el >= koFx.dur) koFx = null;
+      else {
+        const { x, y, s } = koFx;
+        /* chớp sáng toàn sân trong thoáng khắc (tắt khi giảm chuyển động) */
+        const flash = Math.pow(1 - clamp(el / 300, 0, 1), 2);
+        if (flash > .01 && !reduced) {
+          ctx.save();
+          const fg = ctx.createRadialGradient(x, y, 0, x, y, Math.max(BW, BH) * .85);
+          fg.addColorStop(0, "rgba(255,250,225," + (.7 * flash).toFixed(3) + ")");
+          fg.addColorStop(.42, "rgba(255,210,90," + (.26 * flash).toFixed(3) + ")");
+          fg.addColorStop(1, "rgba(255,210,90,0)");
+          ctx.fillStyle = fg; ctx.fillRect(0, 0, BW, BH);
+          ctx.restore();
+        }
+        /* sao lộn xộn trên đầu thầy vừa ngã */
+        const deadK = bossDeadAt ? clamp((now - bossDeadAt) / KO_FALL_MS, 0, 1) : 0;
+        if (!reduced && deadK > .3) {
+          const rot = 1.32 * easeOut3(deadK);
+          const hx = x + Math.sin(rot) * 165 * s;
+          const hy = scene.groundY - 2 - Math.cos(rot) * 165 * s - 20 * s;
+          const sa = clamp((deadK - .3) / .3, 0, 1) * clamp((1 - deadK) / .2, 0, 1);
+          for (let i = 0; i < 3; i++) {
+            const a = now / 230 + i * 2.094;
+            drawStar4(hx + Math.cos(a) * 24 * s, hy + Math.sin(a) * 9 * s, 6 * s, a, "#FFD257", sa * .95);
+          }
+        }
+      }
+    }
+    /* giấy bài bay tản khỏi người thầy */
+    const dt = 1 / 60;
+    for (let i = bPapers.length - 1; i >= 0; i--) {
+      const p = bPapers[i];
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.vy += 280 * p.s * dt; p.vx *= .99;
+      p.rot += p.vr * dt; p.life -= dt;
+      if (p.life <= 0 || p.y > BH + 40) { bPapers.splice(i, 1); continue; }
+      ctx.save();
+      ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.globalAlpha = clamp(p.life / .5, 0, 1);
+      ctx.fillStyle = "#FFFDF4"; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.strokeStyle = "rgba(23,19,12,.55)"; ctx.lineWidth = 1;
+      for (let l = -p.h / 2 + 4; l <= p.h / 2 - 4; l += 5) {
+        ctx.beginPath(); ctx.moveTo(-p.w / 2 + 3, l); ctx.lineTo(p.w / 2 - 3, l); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
   function drawBattle(now) {
     const t = now / 1000;
     drawArenaBg(t);
+    drawKoBackdrop(now);
     const { px, bx, groundY, s } = scene;
     const bossAtk = (attacking && attackAnim && attackAnim.from === "boss") ? attackAnim : null;
     const introK = introAnim ? clamp((now - introAnim.t0) / (introAnim.dur || BOSS_INTRO_MS), 0, 1) : 0;
@@ -1376,6 +1524,7 @@
       ctx.globalAlpha = .38 * (1 - (now - playerFlash) / 220); ctx.fillStyle = "#FF6B5E";
       ctx.beginPath(); ctx.arc(pX, groundY - 52 * s, 44 * s, 0, 6.29); ctx.fill(); ctx.globalAlpha = 1;
     }
+    drawKoOverlay(now);
 
     /* hạt */
     const dt = 1 / 60;
@@ -1597,6 +1746,7 @@
     q.opts.forEach((o, i) => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "choice";
+      b.setAttribute("aria-keyshortcuts", "ABC"[i]);
       const k = document.createElement("span");
       k.className = "key"; k.setAttribute("aria-hidden", "true"); k.textContent = "ABC"[i];
       const t = document.createElement("span");
@@ -1628,6 +1778,54 @@
         focusFirstChoice();
       }
     }, stage);
+  }
+
+  function triggerBossDefeat(idx) {
+    const now = performance.now();
+    const boss = BOSSES[idx] || BOSSES[0];
+    const uk = ultKind(idx);
+    const th = ULT_THEME[uk];
+    // khi giảm chuyển động: đặt thầy ở trạng thái đã ngã hẳn để không đứng hình giữa cú ngã
+    bossDeadAt = reduced ? now - KO_FALL_MS : now;
+    ensureScene();
+    const cx = scene.bx, cy = scene.groundY - 100 * scene.s, s = scene.s;
+    koFx = { t0: now, dur: reduced ? 380 : KO_DUR, x: cx, y: cy, s: s, kind: uk };
+    bossShake = reduced ? 0 : 2.4;
+    bossFlash = reduced ? 0 : now;
+    rings.push({ x: cx, y: cy, t0: now, col: "#FFD257", r0: 14, rMax: 240 * s, dur: 620, lw: 7 });
+    if (!reduced) {
+      rings.push({ x: cx, y: cy, t0: now + 90, col: th.c2, r0: 10, rMax: 320 * s, dur: 760, lw: 4 });
+      rings.push({ x: cx, y: scene.groundY + 6, t0: now + 60, col: "#FFD257", r0: 20 * s, rMax: 170 * s, dur: 520, lw: 3, alpha: .55 });
+    }
+    burstAt(cx, cy, reduced ? 16 : 46, "#FFD257");
+    if (!reduced) {
+      burstAt(cx, cy - 14 * s, 28, th.c2);
+      burstAt(cx, cy + 16 * s, 18, "#FFFDF4");
+      scatterPapers(cx, cy, s, 12);
+    }
+    addFloat(cx, cy - 150 * s, "HẠ GỤC!", "#FFD257", reduced ? 1.35 : 1.8);
+    if (!reduced) addFloat(cx, cy - 105 * s, boss.short + " · ẢI " + (idx + 1), "#FFFDF4", .85);
+    showKoBanner(idx);
+    announceArena(boss.short + " bị hạ gục! Ải " + (idx + 1) + " hoàn thành.");
+    /* cú ngã nặng + hợp âm chiến thắng */
+    sfx("tone", 240, 42, .55, "sawtooth", .16);
+    sfx("tone", 110, 30, .6, "sine", .22);
+    sfx("noise", .46, .2, 900);
+    if (!reduced) {
+      sfx("tone", 523, 523, .22, "triangle", .12, .26);
+      sfx("tone", 659, 659, .24, "triangle", .12, .34);
+      sfx("tone", 784, 784, .36, "triangle", .14, .42);
+    }
+    /* đợt tia lửa thứ hai sau cú ngã */
+    if (!reduced) {
+      const token = gen;
+      later(() => {
+        if (token !== gen) return;
+        const p = performance.now();
+        burstAt(scene.bx, scene.groundY - 42 * scene.s, 22, "#FFFDF4");
+        rings.push({ x: scene.bx, y: scene.groundY - 42 * scene.s, t0: p, col: th.c3, r0: 8, rMax: 150 * scene.s, dur: 480, lw: 3, alpha: .65 });
+      }, 190);
+    }
   }
 
   function answer(btn, opt) {
@@ -1664,13 +1862,12 @@
         updBoss();
         drawStill();
         if (bossHP <= 0) {
-          bossDeadAt = performance.now();
-          ensureScene();
-          rings.push({ x: scene.bx, y: scene.groundY - 100 * scene.s, t0: performance.now() });
-          burstAt(scene.bx, scene.groundY - 100 * scene.s, 36, "#FFD257");
-          if (stage < BOSSES.length - 1) {
+          const defIdx = stage;
+          triggerBossDefeat(defIdx);
+          if (defIdx < BOSSES.length - 1) {
             later(() => {
               if (token !== gen) return;
+              clearKoFx();
               stage++;
               bossMax = BOSSES[stage].max; bossHP = bossMax;
               bossDeadAt = 0; bossEnterAt = performance.now();
@@ -1684,9 +1881,9 @@
               focusEl(els.q);
               drawStill();
               later(triggerBossIntro, 500);
-            }, reduced ? 250 : 800);
+            }, reduced ? 260 : 980);
           } else {
-            later(() => { if (token === gen) winBattle(false); }, reduced ? 250 : 650);
+            later(() => { if (token === gen) winBattle(false); }, reduced ? 260 : 820);
           }
         } else {
           qIdx++;
@@ -1778,7 +1975,7 @@
     stopQTimer(); stopSpeech(); stopVoice();
     battling = false; attacking = false; attackAnim = null; introAnim = null; retry = true;
     combo = 0;
-    ultImpact = null; hideUltBanner();
+    ultImpact = null; hideUltBanner(); clearKoFx();
     if (els) {
       els.sec.classList.remove("introing");
       els.status.textContent = "Hết tim! Bạn đã thua trận. Bấm Đánh lại từ đầu để chơi lại.";
@@ -1799,7 +1996,14 @@
     stopQTimer(); stopSpeech(); stopVoice();
     won = true; battling = false; attacking = false; attackAnim = null; introAnim = null; combo = 0;
     ultImpact = null; hideUltBanner();
-    if (skipped) { bossHP = 0; bossDeadAt = performance.now(); }
+    bPapers = []; // giấy bay không bị kẹt ở tốc độ 20fps (hoặc đứng im khi giảm chuyển động)
+    if (skipped) {
+      bossHP = 0;
+      if (!bossDeadAt) bossDeadAt = performance.now(); // không làm ngã lại thầy đang hạ gục
+      clearKoFx();
+    } else if (reduced) {
+      clearKoFx();
+    }
     updBoss();
     if (!els) return;
     els.opts.textContent = "";
@@ -1861,11 +2065,40 @@
   }
 
   /* ---------- Sự kiện ---------- */
+  function isTypingTarget(t) {
+    if (!t || t.nodeType !== 1) return false;
+    if (t.isContentEditable) return true;
+    return /^(INPUT|TEXTAREA|SELECT|OPTION)$/.test(t.tagName || "");
+  }
+  function onBossKeydown(e) {
+    if (!active || !battling || won || attacking || introAnim) return;
+    if (e.defaultPrevented || e.repeat || e.isComposing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if (isTypingTarget(e.target)) return;
+    if (document.querySelector('[role="dialog"]:not([hidden]), dialog[open]')) return;
+    if (e.target && e.target.closest && e.target.closest("[inert]")) return;
+    if (els.sec && els.sec.closest("[inert]")) return;
+    const buttons = qsa(".choice", els.opts);
+    if (!buttons.length || buttons.some(b => b.disabled)) return;
+    const code = String(e.code || "");
+    const key = String(e.key || "").toLowerCase();
+    let idx = -1;
+    if (code === "KeyA" || key === "a") idx = 0;
+    else if (code === "KeyB" || key === "b") idx = 1;
+    else if (code === "KeyC" || key === "c") idx = 2;
+    if (idx < 0) return;
+    const btn = buttons[idx];
+    if (!btn || btn.disabled) return;
+    e.preventDefault();
+    btn.click();
+  }
   function bind() {
     els.start.addEventListener("click", startBattle);
     els.skipGame.addEventListener("click", () => winBattle(true));
     els.skipBattle.addEventListener("click", () => winBattle(true));
     els.next.addEventListener("click", () => { if (cfg.onNext) cfg.onNext(); });
+    if (els.ko) els.ko.addEventListener("animationend", e => { if (e.target === els.ko) els.ko.classList.remove("show"); });
+    document.addEventListener("keydown", onBossKeydown);
     if (mq) {
       mqHandler = () => {
         const wasReduced = reduced;
@@ -1875,7 +2108,8 @@
         if (reduced) {
           // đang mở băng tuyệt kỹ mà người dùng bật giảm chuyển động: gỡ băng ngay,
           // rút ngắn nốt intro/đòn đang chờ để không khoá đáp án lâu
-          hideUltBanner();
+          hideUltBanner(); clearKoFx();
+          bossShake = 0; bossFlash = 0;
           stopLoop();
           if (introAnim) {
             if (talkTimerId) { clearInterval(talkTimerId); talkTimerId = null; }
@@ -1898,6 +2132,7 @@
     }
     resizeHandler = () => {
       if (!active) return;
+      if (koFx) koFx = null; // toạ độ hiệu ứng lấy lúc hạ gục có thể lệch sau khi đổi khung
       if (fitBattle()) computeScene();
       syncArenaLayout();
       drawStill();
@@ -1923,7 +2158,8 @@
       hudLeft: qs(".hud-left"), hudRight: qs(".hud-right"),
       segs: qsa(".segbar i"), speech: qs("#bossSpeech"), speechText: qs("#bossSpeechText"),
       status: qs("#battleStatus"), arenaLive: qs("#arenaLive"),
-      ult: qs("#bossUlt"), ultKicker: qs("#ultKicker"), ultName: qs("#ultName")
+      ult: qs("#bossUlt"), ultKicker: qs("#ultKicker"), ultName: qs("#ultName"),
+      ko: qs("#bossKo"), koKicker: qs("#koKicker"), koName: qs("#koName")
     };
     if (els.q) els.q.tabIndex = -1;
     if (!els.sec || !els.canvas) return;
@@ -1963,8 +2199,7 @@
       stopVoice();
       if (introAnim) introAnim = null;
       els.sec.classList.remove("introing");
-      ultImpact = null;
-      hideUltBanner();
+      ultImpact = null; hideUltBanner(); clearKoFx();
     }
   }
 

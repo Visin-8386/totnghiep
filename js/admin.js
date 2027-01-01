@@ -455,6 +455,11 @@
     }
     // Đồng bộ lại đúng trạng thái thật trên máy chủ (kể cả khi phải dừng giữa chừng)
     const synced = await loadRemote({ quiet: true });
+    if (!synced && state.remoteRows) {
+      // Không đồng bộ được: bỏ danh sách cũ thay vì trình bày nó như dữ liệu máy chủ.
+      state.remoteRows = null;
+      refresh();
+    }
     setBusy(false);
     if (failure) {
       if (synced) refresh();

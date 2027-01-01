@@ -105,7 +105,9 @@
     const atRaw = String(raw.at == null ? "" : raw.at).trim().slice(0, 40);
     const atDate = atRaw ? new Date(atRaw) : null;
     const at = (atDate && !isNaN(atDate.getTime())) ? atRaw : new Date().toISOString();
-    const maxPlus = 3;
+    const rawMax = window.SITE_CONFIG && window.SITE_CONFIG.rsvp && window.SITE_CONFIG.rsvp.maxGuests;
+    const cfgMax = rawMax === "" || rawMax == null ? NaN : Number(rawMax);
+    const maxPlus = Number.isFinite(cfgMax) && cfgMax >= 0 ? Math.min(Math.round(cfgMax), 20) : 3;
     const plusNum = parseInt(raw.plus, 10);
     const plus = String(Number.isFinite(plusNum) && plusNum >= 0 && plusNum <= maxPlus ? plusNum : 0);
     const phone = String(raw.phone == null ? "" : raw.phone).trim().slice(0, 24);
@@ -189,8 +191,6 @@
     if (idx < 0) idx = arr.findIndex(x => sameContact(x, row));
     const updated = idx >= 0;
     if (updated) {
-      // giữ mã cũ nếu bản ghi máy chủ chưa trả về mã mới
-      if (!row.id) row.id = arr[idx].id;
       arr[idx] = row;
     } else {
       arr.push(row);
@@ -272,7 +272,8 @@
     const endpoint = getEndpoint();
     if (!endpoint) throw new Error("Chưa cấu hình máy chủ nhận xác nhận.");
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), timeoutMs || 15000);
+    // Gửi phiếu trong khung 24h có thể kèm gửi email nhắc ngay trên máy chủ.
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs || 30000);
     let res, text;
     try {
       res = await fetch(endpoint, {
@@ -309,19 +310,19 @@
     if (!row) throw new Error("Thiếu họ tên.");
     if (opts.website) {
       // Honeypot: bot điền vào trường ẩn — báo thành công giả, không lưu, không gửi.
-      return { ok: true, mode: hasRemote() ? "remote" : "local", id: row.id, spam: true, localStored: false };
+      return { ok: true, mode: hasRemote() ? "remote" : "local", id: row.id, spam: true, localStored: false, reminderSent: false };
     }
     if (!hasRemote()) {
       const res = upsertLocal(row);
       if (res.ok) saveLast(res.row);
-      return { ok: res.ok, mode: "local", id: res.row ? res.row.id : row.id, updated: res.updated, localStored: res.ok };
+      return { ok: res.ok, mode: "local", id: res.row ? res.row.id : row.id, updated: res.updated, localStored: res.ok, reminderSent: false };
     }
     const json = await callRemote(Object.assign({ action: "submit", website: "" }, row));
     const savedId = sanitizeId(json.id) || (json.row && sanitizeId(json.row.id)) || row.id;
     row.id = savedId;
     const local = upsertLocal(row);
     if (local.ok) saveLast(row);
-    return { ok: true, mode: "remote", id: savedId, updated: !!json.updated, localStored: local.ok };
+    return { ok: true, mode: "remote", id: savedId, updated: !!json.updated, localStored: local.ok, reminderSent: !!json.reminderSent };
   }
   async function remoteList(token) {
     if (!String(token || "").trim()) throw new Error("Nhập mã quản trị trước khi tải danh sách.");
