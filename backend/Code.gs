@@ -871,7 +871,7 @@ function reminderPronoun_(rel) {
   return "Quý khách";
 }
 
-/** Tạo subject + HTML + plain-text cho email nhắc lịch. */
+/** Tạo subject + HTML + plain-text cho email nhắc lịch (mẫu vé mũ tốt nghiệp). */
 function buildReminderEmail_(row, eventMs, nowMs) {
   if (!isFinite(eventMs)) eventMs = new Date(EVENT_ISO).getTime();
   if (nowMs == null || !isFinite(nowMs)) nowMs = Date.now();
@@ -882,25 +882,9 @@ function buildReminderEmail_(row, eventMs, nowMs) {
   var safeGreeting = escapeHtml_(greeting);
   var pronoun = reminderPronoun_(rel);
   var safePronoun = escapeHtml_(pronoun);
+  var safePronounCap = escapeHtml_(pronoun === "bạn" ? "Bạn" : pronoun);
   var safeTitle = escapeHtml_(EVENT_TITLE);
   var safeDate = escapeHtml_(EVENT_DATE_LABEL);
-  var safeTime = escapeHtml_(EVENT_TIME_LABEL);
-  var safeContactName = escapeHtml_(CONTACT_NAME);
-  var contactRaw = String(CONTACT_PHONE || "").replace(/[^\d+]/g, "");
-  var contactDigits = contactRaw.replace(/\D+/g, "");
-  var contactTelHref = escapeHtml_("tel:" + contactRaw);
-  var contactZaloHref = escapeHtml_("https://zalo.me/" + contactDigits);
-  var contactTextParts = [CONTACT_NAME, CONTACT_PHONE_DISPLAY];
-  if (contactRaw) contactTextParts.push("tel:" + contactRaw);
-  if (contactDigits) contactTextParts.push("Zalo: https://zalo.me/" + contactDigits);
-  var contactText = contactTextParts.filter(function (p) { return String(p == null ? "" : p).trim(); }).join(" · ");
-  var contactHtml = '<span style="color:#3B6351;text-decoration:none;" class="clnk">' + safeContactName + '</span>';
-  if (contactRaw) {
-    contactHtml += ' &middot; <a href="' + contactTelHref + '" class="clnk" style="color:#3B6351;text-decoration:underline;">' + escapeHtml_(String(CONTACT_PHONE_DISPLAY || contactRaw)) + '</a>';
-  }
-  if (contactDigits) {
-    contactHtml += ' &middot; <a href="' + contactZaloHref + '" class="clnk" target="_blank" rel="noopener" style="color:#3B6351;text-decoration:underline;">Zalo</a>';
-  }
   var safeVenue = escapeHtml_(EVENT_VENUE_NAME);
   var safeSchool = escapeHtml_(INVITE_SCHOOL_LINE || EVENT_VENUE_ADDRESS);
   var safeMaps = escapeHtml_(EVENT_MAPS_URL);
@@ -909,17 +893,34 @@ function buildReminderEmail_(row, eventMs, nowMs) {
   var calUrl = escapeHtml_(calRaw);
   var leftText = formatRemaining_(eventMs, nowMs);
   var safeLeft = escapeHtml_(leftText);
-  var year = Utilities.formatDate(new Date(eventMs), TIMEZONE, "yyyy");
-  var safeYear = escapeHtml_(year);
-  var kickerDate = Utilities.formatDate(new Date(eventMs), TIMEZONE, "dd.MM.yyyy");
-  var safeKickerDate = escapeHtml_(kickerDate);
-
-  var subject = "Nhắc hẹn " + leftText + ": " + EVENT_TITLE + " · " + EVENT_TIME_LABEL + ", " + EVENT_DATE_LABEL;
+  var hoursLeft = (eventMs - nowMs) / 3600000;
+  var isTomorrowMorning = hoursLeft > 20 && hoursLeft <= 28;
+  var headlineHtml = isTomorrowMorning
+    ? 'Hẹn bạn 9&nbsp;giờ<br>sáng&nbsp;mai'
+    : 'Còn ' + safeLeft + '<br>nữa là đến lễ';
+  var subject = isTomorrowMorning
+    ? '9 giờ sáng mai: ' + EVENT_TITLE + ' (' + EVENT_DATE_LABEL + ')'
+    : 'Nhắc hẹn ' + leftText + ': ' + EVENT_TITLE + ' · ' + EVENT_TIME_LABEL + ', ' + EVENT_DATE_LABEL;
   var safeSubject = escapeHtml_(subject);
-  var preheader = "Còn " + leftText + " nữa là đến " + EVENT_TITLE + " — " + EVENT_TIME_LABEL + ", " + EVENT_DATE_LABEL + " tại " + EVENT_VENUE_NAME + ".";
+  var preheader = EVENT_DATE_LABEL + ', ' + EVENT_VENUE_NAME + '. Bản đồ chỉ đường ở ngay trong email.';
   var safePreheader = escapeHtml_(preheader);
-  var plusNoteText = plus > 0 ? pronoun + " đã đăng ký đi cùng " + plus + " người." : "";
-  var safePlusNote = escapeHtml_(plusNoteText);
+  var plusNoteText = plus > 0 ? pronoun + ' đã đăng ký đi cùng ' + plus + ' người.' : '';
+  var plusHtml = plus > 0 ? '<br>' + escapeHtml_(plusNoteText) : '';
+  var safeWeekday = escapeHtml_(String(EVENT_DATE_LABEL).split(",")[0].trim());
+  var safeDay = escapeHtml_(Utilities.formatDate(new Date(eventMs), TIMEZONE, "d"));
+  var safeMonth = escapeHtml_(Utilities.formatDate(new Date(eventMs), TIMEZONE, "M"));
+  var safeArrival = escapeHtml_("Đón khách lúc " + EVENT_TIME_LABEL);
+  var safeGradNbsp = escapeHtml_(GRADUATE_NAME).replace(/ /g, "&nbsp;");
+  var greetingHtml = safeGreeting + ' cảm ơn ' + safePronoun + ' đã xác nhận tham dự. Rất mong được gặp ' + safePronoun + ' trong ngày vui này.';
+  var contactRaw = String(CONTACT_PHONE || "").replace(/[^\d+]/g, "");
+  var contactDigits = contactRaw.replace(/\D+/g, "");
+  var contactDisplay = escapeHtml_(String(CONTACT_PHONE_DISPLAY || contactRaw)).replace(/ /g, "&nbsp;");
+  var contactTelHref = escapeHtml_("tel:" + contactRaw);
+  var contactZaloHref = escapeHtml_("https://zalo.me/" + contactDigits);
+  var contactTextParts = [CONTACT_NAME, CONTACT_PHONE_DISPLAY];
+  if (contactRaw) contactTextParts.push("tel:" + contactRaw);
+  if (contactDigits) contactTextParts.push("Zalo: https://zalo.me/" + contactDigits);
+  var contactText = contactTextParts.filter(function (p) { return String(p == null ? "" : p).trim(); }).join(" · ");
 
   var text = [
     greeting,
@@ -941,132 +942,167 @@ function buildReminderEmail_(row, eventMs, nowMs) {
     GRADUATE_NAME
   ].join("\n").replace(/\n{3,}/g, "\n\n");
 
-  /* Một hệ font sans duy nhất, hiện đại và có đủ dấu tiếng Việt ngay cả khi
-     Gmail chặn font Google: Be Vietnam Pro -> Segoe UI / Roboto / SF Pro. */
-  var F = "font-family:'Be Vietnam Pro',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;";
-
   var html =
     '<!DOCTYPE html>' +
-    '<html lang="vi" xmlns="http://www.w3.org/1999/xhtml">' +
+    '<html lang="vi" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">' +
     '<head>' +
-      '<meta charset="utf-8">' +
-      '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
-      '<meta http-equiv="X-UA-Compatible" content="IE=edge">' +
-      '<meta name="x-apple-disable-message-reformatting">' +
-      '<meta name="format-detection" content="telephone=no,address=no,email=no,date=no,url=no">' +
-      '<meta name="color-scheme" content="light dark">' +
-      '<meta name="supported-color-schemes" content="light dark">' +
-      '<title>' + safeSubject + '</title>' +
-      '<link rel="preconnect" href="https://fonts.googleapis.com">' +
-      '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
-      '<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">' +
-      '<style type="text/css">' +
-        'body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }' +
-        'table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }' +
-        'body { margin:0 !important; padding:0 !important; width:100% !important; background-color:#EFEEE9; }' +
-        ':root { color-scheme: light dark; supported-color-schemes: light dark; }' +
-        'a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; font-size: inherit !important; font-family: inherit !important; font-weight: inherit !important; line-height: inherit !important; }' +
-        '@media only screen and (max-width: 580px) {' +
-          '.mn-outer { padding: 16px 8px 28px !important; }' +
-          '.mn-pad { padding-left: 26px !important; padding-right: 26px !important; }' +
-          '.mn-mast { padding-top: 32px !important; }' +
-          '.mn-hero { padding-top: 28px !important; padding-bottom: 16px !important; }' +
-          '.mn-h1 { font-size: 40px !important; line-height: 46px !important; letter-spacing: -1px !important; }' +
-          '.mn-body { padding-top: 28px !important; }' +
-          '.mn-details { padding-top: 26px !important; }' +
-          '.mn-cta { padding-top: 30px !important; }' +
-          '.mn-close { padding-top: 28px !important; }' +
-          '.mn-foot { padding-top: 28px !important; padding-bottom: 34px !important; }' +
-        '}' +
-        '@media only screen and (max-width: 360px) {' +
-          '.mn-h1 { font-size: 36px !important; line-height: 42px !important; }' +
-        '}' +
-        '@media (prefers-color-scheme: dark) {' +
-          'body { background-color: #0E100F !important; }' +
-          '.mn-bg, .mn-card { background-color: #161A17 !important; }' +
-          '.mn-ink { color: #F0EEE8 !important; }' +
-          '.mn-soft { color: #A7ADA7 !important; }' +
-          '.mn-accent { color: #8FC2A6 !important; }' +
-          '.mn-rule { background-color: #313A34 !important; }' +
-          '.mn-btn { background-color: #2E6248 !important; }' +
-          '.mn-btn span { color: #F7F6F2 !important; }' +
-          '.mn-lnk, .mn-lnk span, .mn-clnk { color: #8FC2A6 !important; }' +
-          '.mn-lnk { border-bottom-color: #4C6658 !important; }' +
-        '}' +
-      '</style>' +
+    '<meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+    '<meta http-equiv="X-UA-Compatible" content="IE=edge">' +
+    '<meta name="x-apple-disable-message-reformatting">' +
+    '<meta name="format-detection" content="telephone=no,address=no,email=no,date=no,url=no">' +
+    '<meta name="color-scheme" content="light dark">' +
+    '<meta name="supported-color-schemes" content="light dark">' +
+    '<title>' + safeSubject + '</title>' +
+    '<!--[if mso]>' +
+    '<noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>' +
+    '<style>table,td,p,h1,a,span { font-family:\'Segoe UI\',Arial,sans-serif !important; } .mn-notch { background-color:#FFFFFF !important; } h1 { font-size:50px !important; line-height:58px !important; } .mn-htext { padding:36px 0 34px 36px !important; } .mn-pad { padding-left:36px !important; padding-right:36px !important; } .mn-col { display:table-cell !important; width:50% !important; } .mn-col-l { padding-left:0 !important; padding-right:5px !important; } .mn-col-r { padding-right:0 !important; padding-left:5px !important; } .mn-tassel { width:64px !important; padding-right:24px !important; }</style>' +
+    '<![endif]-->' +
+    '<!--[if !mso]><!-->' +
+    '<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">' +
+    '<!--<![endif]-->' +
+    '<style type="text/css">' +
+    ':root { color-scheme: light dark; supported-color-schemes: light dark; }' +
+    'body, table, td, a { -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }' +
+    'table, td { mso-table-lspace:0pt; mso-table-rspace:0pt; }' +
+    'body { margin:0 !important; padding:0 !important; width:100% !important; }' +
+    'h1, p { text-wrap:pretty; }' +
+    'a[x-apple-data-detectors] { color:inherit !important; text-decoration:none !important; }' +
+    'a:focus-visible { outline:3px solid #1B5A3B; outline-offset:2px; }' +
+    '@media only screen and (min-width:520px) {' +
+    '  .mn-col { display:table-cell !important; width:50% !important; }' +
+    '  .mn-col-l { padding-right:5px !important; }' +
+    '  .mn-col-r { padding-left:5px !important; }' +
+    '}' +
+    '@media only screen and (min-width:361px) {' +
+    '  .mn-h1 { font-size:36px !important; line-height:44px !important; }' +
+    '}' +
+    '@media only screen and (min-width:581px) {' +
+    '  .mn-outer { padding:32px 12px 40px !important; }' +
+    '  .mn-pad { padding-left:36px !important; padding-right:36px !important; }' +
+    '  .mn-h1 { font-size:50px !important; line-height:58px !important; }' +
+    '  .mn-htext { padding:36px 0 34px 36px !important; }' +
+    '  .mn-tassel { width:64px !important; padding-right:24px !important; }' +
+    '}' +
+    '@media only screen and (max-width:360px) {' +
+    '  .mn-pad { padding-left:18px !important; padding-right:18px !important; }' +
+    '  .mn-htext { padding-left:18px !important; }' +
+    '  .mn-tassel { padding-right:10px !important; }' +
+    '}' +
+    '@media (prefers-color-scheme:dark) {' +
+    '  body, .mn-bg, .mn-notch { background-color:#0C100E !important; }' +
+    '  .mn-card, .mn-btn2 { background-color:#19211C !important; }' +
+    '  .mn-head { background-color:#1D4A33 !important; }' +
+    '  .mn-ink { color:#EEF3EF !important; }' +
+    '  .mn-soft { color:#AEBCB2 !important; }' +
+    '  .mn-lnk, .mn-btn2-t { color:#A6DABB !important; }' +
+    '  .mn-line { border-color:#3A483F !important; }' +
+    '  .mn-leaf { border-color:#4A5D51 !important; }' +
+    '  .mn-btn { background-color:#A6DABB !important; border-color:#A6DABB !important; }' +
+    '  .mn-btn-t { color:#0C1F14 !important; }' +
+    '  .mn-btn2 { border-color:#5E7567 !important; }' +
+    '  a:focus-visible { outline-color:#F6D77E; }' +
+    '}' +
+    '[data-ogsc] .mn-ink { color:#EEF3EF !important; }' +
+    '[data-ogsc] .mn-soft { color:#AEBCB2 !important; }' +
+    '[data-ogsc] .mn-lnk, [data-ogsc] .mn-btn2-t { color:#A6DABB !important; }' +
+    '</style>' +
     '</head>' +
-    '<body class="body" style="margin:0;padding:0;background-color:#EFEEE9;">' +
-
-      /* Preheader ẩn */
-      '<div style="display:none;font-size:1px;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;mso-hide:all;color:#EFEEE9;">' +
-        safePreheader +
-        '&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;' +
-      '</div>' +
-
-      /* Nền ngoài */
-      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EFEEE9" class="mn-bg" style="width:100%;background-color:#EFEEE9;border-collapse:collapse;">' +
-      '<tr><td align="center" class="mn-outer" style="padding:38px 12px 46px;">' +
-
-        /* Thẻ trắng tối giản 560px */
-        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" class="mn-card" style="width:100%;max-width:560px;margin:0 auto;background-color:#FFFFFF;border-collapse:collapse;">' +
-
-          /* Kicker nhỏ */
-          '<tr><td align="center" class="mn-pad mn-mast" style="padding:48px 36px 0;">' +
-            '<div class="mn-accent" style="' + F + 'font-size:10px;line-height:16px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#3B6351;">LỄ TỐT NGHIỆP &middot; ' + safeKickerDate + '</div>' +
-          '</td></tr>' +
-
-          /* Tiêu đề chủ đạo */
-          '<tr><td align="center" class="mn-pad mn-hero" style="padding:30px 36px 14px;">' +
-            '<div class="mn-h1 mn-ink" style="' + F + 'font-size:52px;line-height:58px;font-weight:300;letter-spacing:-1.6px;color:#141815;">Còn ' + safeLeft + ' nữa</div>' +
-            '<div class="mn-soft" style="' + F + 'padding-top:14px;font-size:16px;line-height:24px;font-weight:400;color:#6B706A;">' + safeTitle + '</div>' +
-          '</td></tr>' +
-
-          /* Vạch mảnh ngắn */
-          '<tr><td align="center" style="padding:28px 0 0;"><div class="mn-rule" style="width:36px;height:1px;background-color:#C8D3CC;font-size:1px;line-height:1px;">&nbsp;</div></td></tr>' +
-
-          /* Lời chào ngắn */
-          '<tr><td align="center" class="mn-pad mn-body" style="padding:28px 44px 0;">' +
-            '<div class="mn-ink" style="' + F + 'font-size:15px;line-height:1.8;font-weight:400;color:#3B403B;">' + safeGreeting + ' cảm ơn ' + safePronoun + ' đã xác nhận tham dự. Rất mong được gặp ' + safePronoun + ' trong ngày vui này.</div>' +
-          '</td></tr>' +
-
-          /* Chi tiết sự kiện — thuần văn bản, không khung/nhãn */
-          '<tr><td align="center" class="mn-pad mn-details" style="padding:30px 36px 0;">' +
-            '<div class="mn-ink" style="' + F + 'font-size:17px;line-height:26px;font-weight:500;color:#141815;">' + safeDate + ' &middot; ' + safeTime + '</div>' +
-            '<div class="mn-ink" style="' + F + 'padding-top:6px;font-size:16px;line-height:25px;font-weight:400;color:#141815;">' + safeVenue + '</div>' +
-            '<div class="mn-soft" style="' + F + 'padding-top:2px;font-size:14px;line-height:22px;font-weight:400;color:#6B706A;">' + safeSchool + '</div>' +
-            '<div style="' + F + 'padding-top:18px;font-size:12px;line-height:20px;font-weight:500;">' +
-              '<a href="' + safeMaps + '" target="_blank" rel="noopener" class="mn-lnk" style="display:inline-block;color:#1D4E38;text-decoration:none;border-bottom:1px solid #B8C9C0;padding-bottom:2px;"><span style="color:#1D4E38;text-decoration:none;">Mở bản đồ &nbsp;&#8599;</span></a>' +
-              '<span class="mn-soft" style="color:#9BA19A;">&nbsp;&nbsp;&middot;&nbsp;&nbsp;</span>' +
-              '<a href="' + calUrl + '" target="_blank" rel="noopener" class="mn-lnk" style="display:inline-block;color:#1D4E38;text-decoration:none;border-bottom:1px solid #B8C9C0;padding-bottom:2px;"><span style="color:#1D4E38;text-decoration:none;">Thêm vào Google Calendar</span></a>' +
-            '</div>' +
-            '<div class="mn-soft" style="' + F + 'padding-top:16px;font-size:12.5px;line-height:20px;color:#6B706A;">Liên hệ: ' + contactHtml + '</div>' +
-          '</td></tr>' +
-
-          /* Một CTA duy nhất */
-          '<tr><td align="center" class="mn-pad mn-cta" style="padding:34px 36px 0;">' +
-            '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;border-collapse:collapse;"><tr>' +
-              '<td align="center" bgcolor="#143A2A" class="mn-btn" style="background-color:#143A2A;border-radius:28px;">' +
-                '<a href="' + safeInvite + '" target="_blank" rel="noopener" style="display:inline-block;padding:16px 34px;border-radius:28px;' + F + 'font-size:14px;line-height:20px;font-weight:600;letter-spacing:0.2px;color:#FFFFFF;text-decoration:none;"><span style="color:#FFFFFF;text-decoration:none;">Xem lại thiệp mời &nbsp;&#8594;</span></a>' +
-              '</td>' +
-            '</tr></table>' +
-          '</td></tr>' +
-
-          /* Lời kết + chữ ký */
-          '<tr><td align="center" class="mn-pad mn-close" style="padding:34px 36px 0;">' +
-            '<div class="mn-soft" style="' + F + 'font-size:14px;line-height:24px;color:#6B706A;">Vui lòng có mặt đúng giờ để buổi lễ diễn ra trọn vẹn.' + (plus > 0 ? '<br>' + safePlusNote : '') + '<br>Hẹn gặp ' + safePronoun + ' tại buổi lễ!</div>' +
-            '<div class="mn-ink" style="' + F + 'padding-top:14px;font-size:15px;line-height:22px;font-weight:600;color:#141815;">' + escapeHtml_(GRADUATE_NAME) + '</div>' +
-          '</td></tr>' +
-
-          /* Footer tối giản */
-          '<tr><td align="center" class="mn-pad mn-foot" style="padding:44px 36px 36px;">' +
-            '<div class="mn-soft" style="' + F + 'font-size:11px;line-height:19px;color:#8A8E87;">Email nhắc hẹn được gửi vì ' + safePronoun + ' đã xác nhận tham dự Lễ tốt nghiệp của ' + escapeHtml_(GRADUATE_NAME) + '.<br>Nếu cần thay đổi thông tin, vui lòng trả lời email này.</div>' +
-          '</td></tr>' +
-
-        '</table>' +
-      '</td></tr>' +
-      '</table>' +
+    '<body class="mn-bg" style="margin:0;padding:0;background-color:#E7ECE7;">' +
+    '<div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;">' + safePreheader + '&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#E7ECE7" class="mn-bg" style="width:100%;background-color:#E7ECE7;">' +
+    '<tr><td align="center" class="mn-outer" style="padding:12px 8px 24px;">' +
+    '<!--[if mso]><table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td><![endif]-->' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;margin:0 auto;border-collapse:separate;text-align:left;">' +
+    '' +
+    '<!-- HEADER -->' +
+    '<tr><td bgcolor="#173F2A" class="mn-head" style="background-color:#173F2A;padding:0;border-radius:18px 18px 0 0;">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">' +
+    '<tr>' +
+    '<td align="left" valign="top" class="mn-htext" style="padding:30px 0 28px 24px;">' +
+    '<h1 class="mn-h1" style="margin:0px 0 0;font-family:\'Be Vietnam Pro\',-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:32px;line-height:40px;font-weight:700;color:#FFFFFF;letter-spacing:-1px;">' + headlineHtml + '</h1>' +
+    '<p class="" style="margin:14px 0 0;font-family:\'Be Vietnam Pro\',-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:16px;line-height:25px;font-weight:500;color:#F6D77E;">' + safeTitle + '</p>' +
+    '<p class="" style="margin:2px 0 0;font-family:\'Be Vietnam Pro\',-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:16px;line-height:25px;font-weight:500;color:#FFFFFF;">' + safeDate + '</p>' +
+    '</td>' +
+    '<td width="40" valign="top" aria-hidden="true" class="mn-tassel" style="width:40px;padding:0 16px 0 0;"><table role="presentation" width="2" cellpadding="0" cellspacing="0" border="0" align="center" style="width:2px;margin:0 auto;border-collapse:separate;"><tr><td class="mn-gold" bgcolor="#F6D77E" height="66" style="width:2px;height:66px;background-color:#F6D77E;border-radius:0;font-size:1px;line-height:66px;mso-line-height-rule:exactly;">&nbsp;</td></tr></table><table role="presentation" width="12" cellpadding="0" cellspacing="0" border="0" align="center" style="width:12px;margin:0 auto;border-collapse:separate;"><tr><td class="mn-gold" bgcolor="#F6D77E" height="12" style="width:12px;height:12px;background-color:#F6D77E;border-radius:6px;font-size:1px;line-height:12px;mso-line-height-rule:exactly;">&nbsp;</td></tr></table><div style="height:1px;font-size:1px;line-height:1px;">&nbsp;</div><table role="presentation" width="20" cellpadding="0" cellspacing="0" border="0" align="center" style="width:20px;margin:0 auto;border-collapse:separate;"><tr><td class="mn-gold" bgcolor="#F6D77E" height="6" style="width:20px;height:6px;background-color:#F6D77E;border-radius:3px 3px 0 0;font-size:1px;line-height:6px;mso-line-height-rule:exactly;">&nbsp;</td></tr></table><table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;border-collapse:collapse;"><tr><td width="2" valign="top" style="width:2px;"><table role="presentation" width="2" cellpadding="0" cellspacing="0" border="0" align="center" style="width:2px;margin:0 auto;border-collapse:separate;"><tr><td class="mn-gold" bgcolor="#F6D77E" height="30" style="width:2px;height:30px;background-color:#F6D77E;border-radius:0 0 2px 2px;font-size:1px;line-height:30px;mso-line-height-rule:exactly;">&nbsp;</td></tr></table></td><td width="1" style="width:1px;font-size:1px;line-height:1px;">&nbsp;</td><td width="2" valign="top" style="width:2px;"><table role="presentation" width="2" cellpadding="0" cellspacing="0" border="0" align="center" style="width:2px;margin:0 auto;border-collapse:separate;"><tr><td class="mn-gold" bgcolor="#F6D77E" height="34" style="width:2px;height:34px;background-color:#F6D77E;border-radius:0 0 2px 2px;font-size:1px;line-height:34px;mso-line-height-rule:exactly;">&nbsp;</td></tr></table></td><td width="1" style="width:1px;font-size:1px;line-height:1px;">&nbsp;</td><td width="2" valign="top" style="width:2px;"><table role="presentation" width="2" cellpadding="0" cellspacing="0" border="0" align="center" style="width:2px;margin:0 auto;border-collapse:separate;"><tr><td class="mn-gold" bgcolor="#F6D77E" height="37" style="width:2px;height:37px;background-color:#F6D77E;border-radius:0 0 2px 2px;font-size:1px;line-height:37px;mso-line-height-rule:exactly;">&nbsp;</td></tr></table></td><td width="1" style="width:1px;font-size:1px;line-height:1px;">&nbsp;</td><td width="2" valign="top" style="width:2px;"><table role="presentation" width="2" cellpadding="0" cellspacing="0" border="0" align="center" style="width:2px;margin:0 auto;border-collapse:separate;"><tr><td class="mn-gold" bgcolor="#F6D77E" height="39" style="width:2px;height:39px;background-color:#F6D77E;border-radius:0 0 2px 2px;font-size:1px;line-height:39px;mso-line-height-rule:exactly;">&nbsp;</td></tr></table></td><td width="1" style="width:1px;font-size:1px;line-height:1px;">&nbsp;</td><td width="2" valign="top" style="width:2px;"><table role="presentation" width="2" cellpadding="0" cellspacing="0" border="0" align="center" style="width:2px;margin:0 auto;border-collapse:separate;"><tr><td class="mn-gold" bgcolor="#F6D77E" height="37" style="width:2px;height:37px;background-color:#F6D77E;border-radius:0 0 2px 2px;font-size:1px;line-height:37px;mso-line-height-rule:exactly;">&nbsp;</td></tr></table></td><td width="1" style="width:1px;font-size:1px;line-height:1px;">&nbsp;</td><td width="2" valign="top" style="width:2px;"><table role="presentation" width="2" cellpadding="0" cellspacing="0" border="0" align="center" style="width:2px;margin:0 auto;border-collapse:separate;"><tr><td class="mn-gold" bgcolor="#F6D77E" height="34" style="width:2px;height:34px;background-color:#F6D77E;border-radius:0 0 2px 2px;font-size:1px;line-height:34px;mso-line-height-rule:exactly;">&nbsp;</td></tr></table></td><td width="1" style="width:1px;font-size:1px;line-height:1px;">&nbsp;</td><td width="2" valign="top" style="width:2px;"><table role="presentation" width="2" cellpadding="0" cellspacing="0" border="0" align="center" style="width:2px;margin:0 auto;border-collapse:separate;"><tr><td class="mn-gold" bgcolor="#F6D77E" height="30" style="width:2px;height:30px;background-color:#F6D77E;border-radius:0 0 2px 2px;font-size:1px;line-height:30px;mso-line-height-rule:exactly;">&nbsp;</td></tr></table></td></tr></table></td>' +
+    '</tr></table>' +
+    '</td></tr>' +
+    '' +
+    '<!-- THE PASS: date, place -->' +
+    '<tr><td bgcolor="#FFFFFF" class="mn-card mn-pad" style="background-color:#FFFFFF;padding:28px 24px 0;">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">' +
+    '<tr>' +
+    '<td width="72" valign="top" style="width:72px;">' +
+    '  <table role="presentation" width="72" cellpadding="0" cellspacing="0" border="0" class="mn-leaf" style="width:72px;border-collapse:separate;border:1px solid #C5D0C8;border-radius:10px;">' +
+    '  <tr><td align="center" style="padding:8px 0 0;"><p class="mn-soft" style="margin:0px 0 0;font-family:\'Be Vietnam Pro\',-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:12px;line-height:16px;font-weight:600;color:#4E5F54;">' + safeWeekday + '</p></td></tr>' +
+    '  <tr><td align="center"><p class="mn-ink" style="margin:0px 0 0;font-family:\'Be Vietnam Pro\',-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:32px;line-height:38px;font-weight:700;color:#15201A;">' + safeDay + '</p></td></tr>' +
+    '  <tr><td align="center" style="padding:0 0 8px;"><p class="mn-soft" style="margin:0px 0 0;font-family:\'Be Vietnam Pro\',-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:12px;line-height:16px;font-weight:500;color:#4E5F54;">tháng&nbsp;' + safeMonth + '</p></td></tr>' +
+    '  </table>' +
+    '</td>' +
+    '<td valign="middle" style="padding-left:18px;">' +
+    '<p class="mn-ink" style="margin:0px 0 0;font-family:\'Be Vietnam Pro\',-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:19px;line-height:27px;font-weight:700;color:#15201A;">' + safeVenue + '</p>' +
+    '<p class="mn-soft" style="margin:2px 0 0;font-family:\'Be Vietnam Pro\',-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:14px;line-height:21px;font-weight:400;color:#4E5F54;">' + safeSchool + '</p>' +
+    '<p class="mn-ink" style="margin:4px 0 0;font-family:\'Be Vietnam Pro\',-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:14px;line-height:21px;font-weight:600;color:#15201A;">' + safeArrival + '</p>' +
+    '</td>' +
+    '</tr>' +
+    '</table>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">' +
+    '<tr><td height="20" style="height:20px;font-size:1px;line-height:20px;">&nbsp;</td></tr>' +
+    '<tr><td class="mn-line" style="border-top:1px solid #DCE3DD;padding:14px 0 0;">' +
+    '<p class="mn-soft" style="margin:0px 0 0;font-family:\'Be Vietnam Pro\',-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:14px;line-height:22px;font-weight:400;color:#4E5F54;">Bạn nhớ đến đúng giờ để buổi lễ diễn ra trọn&nbsp;vẹn nhé.</p>' +
+    '</td></tr></table>' +
+    '</td></tr>' +
+    '' +
+    '<!-- ACTIONS -->' +
+    '<tr><td bgcolor="#FFFFFF" class="mn-card mn-pad" style="background-color:#FFFFFF;padding:22px 24px 12px;">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;">' +
+    '<tr><td align="center" bgcolor="#173F2A" class="mn-btn" style="background-color:#173F2A;border:1px solid #173F2A;border-radius:10px;mso-padding-alt:14px 8px;">' +
+    '<a href="' + safeMaps + '" target="_blank" rel="noopener" class="mn-btn-t" style="display:block;padding:14px 8px;font-family:\'Be Vietnam Pro\',-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:16px;line-height:22px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:10px;">Mở bản đồ chỉ đường</a>' +
+    '</td></tr></table>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">' +
+    '<tr>' +
+    '<td class="mn-col mn-col-l" width="50%" valign="top" style="display:block;width:100%;padding:10px 0 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;">' +
+    '<tr><td align="center" bgcolor="#FFFFFF" class="mn-btn2" style="background-color:#FFFFFF;border:1px solid #8A9C90;border-radius:10px;mso-padding-alt:14px 8px;">' +
+    '<a href="' + calUrl + '" target="_blank" rel="noopener" class="mn-btn2-t" style="display:block;padding:14px 8px;font-family:\'Be Vietnam Pro\',-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:14px;line-height:22px;font-weight:600;color:#173F2A;text-decoration:none;border-radius:10px;">Thêm vào Google&nbsp;Calendar</a>' +
+    '</td></tr></table></td>' +
+    '<td class="mn-col mn-col-r" width="50%" valign="top" style="display:block;width:100%;padding:10px 0 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;">' +
+    '<tr><td align="center" bgcolor="#FFFFFF" class="mn-btn2" style="background-color:#FFFFFF;border:1px solid #8A9C90;border-radius:10px;mso-padding-alt:14px 8px;">' +
+    '<a href="' + safeInvite + '" target="_blank" rel="noopener" class="mn-btn2-t" style="display:block;padding:14px 8px;font-family:\'Be Vietnam Pro\',-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:14px;line-height:22px;font-weight:600;color:#173F2A;text-decoration:none;border-radius:10px;">Xem thiệp mời</a>' +
+    '</td></tr></table></td>' +
+    '</tr></table>' +
+    '</td></tr>' +
+    '' +
+    '<!-- PERFORATION -->' +
+    '<tr><td bgcolor="#FFFFFF" class="mn-card" style="background-color:#FFFFFF;padding:0;">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">' +
+    '<tr><td width="12" class="mn-notch" bgcolor="#E7ECE7" style="width:12px;height:24px;background-color:#E7ECE7;border-radius:0 12px 12px 0;font-size:1px;line-height:24px;mso-line-height-rule:exactly;">&nbsp;</td>' +
+    '<td valign="middle" style="padding:0 10px;"><div class="mn-line" style="border-top:2px dashed #C5D0C8;height:0;font-size:0;line-height:0;">&nbsp;</div></td>' +
+    '<td width="12" class="mn-notch" bgcolor="#E7ECE7" style="width:12px;height:24px;background-color:#E7ECE7;border-radius:12px 0 0 12px;font-size:1px;line-height:24px;mso-line-height-rule:exactly;">&nbsp;</td></tr></table>' +
+    '</td></tr>' +
+    '' +
+    '<!-- PERSONAL NOTE + CONTACT -->' +
+    '<tr><td bgcolor="#FFFFFF" class="mn-card mn-pad" style="background-color:#FFFFFF;padding:16px 24px 28px;border-radius:0 0 18px 18px;">' +
+    '<p class="mn-ink" style="margin:0px 0 0;font-family:\'Be Vietnam Pro\',-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:15px;line-height:25px;font-weight:400;color:#15201A;">' + greetingHtml + '' + plusHtml + '</p>' +
+    '<p class="mn-ink" style="margin:8px 0 0;font-family:\'Be Vietnam Pro\',-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:15px;line-height:25px;font-weight:600;color:#15201A;">' + safeGradNbsp + '</p>' +
+    '<p class="mn-soft" style="margin:18px 0 0;font-family:\'Be Vietnam Pro\',-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:14px;line-height:22px;font-weight:400;color:#4E5F54;">Cần hỏi đường hay đổi thông tin? Trả&nbsp;lời email này, hoặc:</p>' +
+    '<table role="presentation" cellpadding="0" cellspacing="0" border="0">' +
+    '<tr>' +
+    '<td style="padding-right:24px;"><a href="' + contactTelHref + '" class="mn-lnk" style="display:inline-block;padding:11px 0;font-family:\'Be Vietnam Pro\',-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:15px;line-height:22px;font-weight:600;color:#1B5A3B;text-decoration:underline;white-space:nowrap;">Gọi ' + contactDisplay + '</a></td>' +
+    '<td><a href="' + contactZaloHref + '" target="_blank" rel="noopener" class="mn-lnk" style="display:inline-block;padding:11px 0;font-family:\'Be Vietnam Pro\',-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:15px;line-height:22px;font-weight:600;color:#1B5A3B;text-decoration:underline;white-space:nowrap;">Nhắn Zalo</a></td>' +
+    '</tr></table>' +
+    '</td></tr>' +
+    '' +
+    '<!-- FOOTER -->' +
+    '<tr><td align="center" class="mn-pad" style="padding:20px 24px 0;">' +
+    '<p class="mn-soft" style="margin:0px 0 0;font-family:\'Be Vietnam Pro\',-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:12px;line-height:19px;font-weight:400;color:#4E5F54;text-align:center;">' + safePronounCap + ' nhận email này vì đã xác&nbsp;nhận tham&nbsp;dự ' + safeTitle + '.</p>' +
+    '</td></tr>' +
+    '</table>' +
+    '<!--[if mso]></td></tr></table><![endif]-->' +
+    '</td></tr></table>' +
     '</body>' +
-    '</html>';
+    '</html>' +
+    ''
+  ;
 
   return { subject: subject, text: text, html: html };
 }
