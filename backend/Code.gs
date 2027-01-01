@@ -99,6 +99,9 @@ var GUEST_HEADERS = ["name", "rel", "email", "sentAt"];
 /** Dòng học vị hiển thị dưới tên Lê Hoàng trong thư mời. */
 var GRADUATE_DEGREE_LINE = "Tân cử nhân Công nghệ thông tin";
 
+/** Dòng trường học hiển thị dưới địa điểm trong thư mời (gọn, không lặp "HUTECH — Khu E"). */
+var INVITE_SCHOOL_LINE = "Đại học Công nghệ TP.HCM";
+
 /** Tên người gửi hiển thị trong Gmail. */
 var SENDER_NAME = "Lê Hoàng · Thiệp mời tốt nghiệp";
 
@@ -1073,7 +1076,7 @@ function buildInvitationEmail_(guest) {
   var safeDate = escapeHtml_(EVENT_DATE_LABEL);
   var safeTime = escapeHtml_(EVENT_TIME_LABEL);
   var safeVenue = escapeHtml_(EVENT_VENUE_NAME);
-  var safeAddress = escapeHtml_(EVENT_VENUE_ADDRESS);
+  var safeAddress = escapeHtml_(INVITE_SCHOOL_LINE);
   var safeMaps = escapeHtml_(EVENT_MAPS_URL);
   var safeGrad = escapeHtml_(GRADUATE_NAME);
   var safeGradNbsp = safeGrad.replace(/\s+/g, "&nbsp;");
@@ -1144,7 +1147,6 @@ function buildInvitationEmail_(guest) {
         'body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }' +
         'table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }' +
         'body { margin: 0 !important; padding: 0 !important; width: 100% !important; background-color: #E7E4DC; }' +
-        'u + .body a { color: inherit !important; text-decoration: none !important; font-size: inherit !important; font-family: inherit !important; font-weight: inherit !important; line-height: inherit !important; }' +
         'a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; font-size: inherit !important; font-family: inherit !important; font-weight: inherit !important; line-height: inherit !important; }' +
         '@media only screen and (max-width: 580px) {' +
           '.outer-pad { padding: 12px 8px !important; }' +
@@ -1208,12 +1210,14 @@ function buildInvitationEmail_(guest) {
             '<div style="font-family:\'Newsreader\',Georgia,\'Times New Roman\',serif;font-size:21px;line-height:28px;font-weight:400;color:#121413;padding-bottom:12px;">' + safeGreeting + '</div>' +
             '<div style="font-family:Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:15px;line-height:1.75;font-weight:400;color:#333632;">Hoàng sắp khép lại chặng đường đại học và ' + safeVerb + ' ' + safePronoun + ' đến dự Lễ tốt nghiệp. Được đón ' + safePronoun + ' trong ngày vui này là niềm vinh dự của Hoàng.</div>' +
             '<div style="padding-top:22px;">' +
-              '<a href="' + safeRsvp + '" target="_blank" rel="noopener" style="display:inline-block;background-color:#0C2B1F;color:#FAF9F5;font-family:Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:12px;line-height:16px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;text-decoration:none;padding:14px 24px;">Xác nhận tham dự &nbsp;&#8594;</a>' +
+              '<a href="' + safeRsvp + '" target="_blank" rel="noopener" style="display:inline-block;background-color:#0C2B1F;text-decoration:none;padding:14px 24px;">' +
+                '<span style="display:inline-block;color:#FAF9F5 !important;font-family:Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:12px;line-height:16px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;text-decoration:none;">Xác nhận tham dự &nbsp;&#8594;</span>' +
+              '</a>' +
             '</div>' +
             '<div style="padding-top:16px;font-family:Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:12px;line-height:20px;font-weight:500;letter-spacing:0.6px;">' +
-              '<a href="' + safeInvite + '" target="_blank" rel="noopener" style="color:#0C2B1F;text-decoration:none;border-bottom:1px solid #8C8778;padding-bottom:2px;">Xem thiệp mời tương tác</a>' +
+              '<a href="' + safeInvite + '" target="_blank" rel="noopener" style="color:#0C2B1F;text-decoration:none;border-bottom:1px solid #8C8778;padding-bottom:2px;"><span style="color:#0C2B1F !important;text-decoration:none;">Xem thiệp mời tương tác</span></a>' +
               '&nbsp;&nbsp;&middot;&nbsp;&nbsp;' +
-              '<a href="' + safeCal + '" target="_blank" rel="noopener" style="color:#0C2B1F;text-decoration:none;border-bottom:1px solid #8C8778;padding-bottom:2px;">Thêm vào Google Calendar</a>' +
+              '<a href="' + safeCal + '" target="_blank" rel="noopener" style="color:#0C2B1F;text-decoration:none;border-bottom:1px solid #8C8778;padding-bottom:2px;"><span style="color:#0C2B1F !important;text-decoration:none;">Thêm vào Google Calendar</span></a>' +
             '</div>' +
             '<div style="padding-top:14px;font-family:Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:13px;line-height:1.7;color:#5A5750;">Vui lòng xác nhận tham dự để Hoàng chuẩn bị đón tiếp chu đáo.</div>' +
           '</td></tr>' +
@@ -1244,7 +1248,7 @@ function buildInvitationEmail_(guest) {
                       '<div style="font-family:Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:13.5px;line-height:21px;font-weight:400;color:#B8CAC1;padding-top:8px;">' + safeAddress + '</div>' +
                       '<div style="padding-top:14px;">' +
                         '<a href="' + safeMaps + '" target="_blank" rel="noopener" style="display:inline-block;font-family:Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:11px;line-height:16px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:#FAF9F5;text-decoration:none;border-bottom:1px solid #6C9180;padding-bottom:2px;">' +
-                          '<span style="color:#FAF9F5;text-decoration:none;">Mở bản đồ &nbsp;&#8599;</span>' +
+                          '<span style="color:#FAF9F5 !important;text-decoration:none;">Mở bản đồ &nbsp;&#8599;</span>' +
                         '</a>' +
                       '</div>' +
                     '</td>' +

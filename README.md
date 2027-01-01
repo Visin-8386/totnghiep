@@ -170,7 +170,7 @@ Cách dùng (sau khi đã dán `Code.gs` mới và tạo **New version**):
 3. Chọn **Gửi thư mời cho khách chưa gửi**: chỉ gửi các dòng có Gmail hợp lệ và `sentAt` trống, hỏi xác nhận số lượng trước khi gửi; gửi xong tự đánh dấu `sentAt` để lần sau không gửi trùng.
 4. Cần gửi lại cho tất cả: **Gửi lại thư mời cho tất cả khách** (vẫn hỏi xác nhận).
 5. Quy tắc cá nhân hoá: `Thầy cô` → “Kính gửi (Thầy/Cô) …” và gọi “Thầy/Cô”; `Gia đình` → “Thân gửi …”; `Bạn bè` / `Bạn bè cùng lớp` → “Chào …” và gọi “bạn” (dùng “trân trọng mời” thay vì “kính mời”); `Khác` → “Kính gửi …”; thiếu tên → “Kính gửi Quý khách,”. Tên khách được escape HTML trước khi chèn vào thư.
-6. Nội dung thư lấy từ các hằng đầu `Code.gs`: `GRADUATE_DEGREE_LINE` (“Tân cử nhân Công nghệ thông tin”), `EVENT_TIME_LABEL` (09:00 — hiển thị lớn, không ghi 09:30 để khách không đi trễ), `EVENT_VENUE_NAME`, `EVENT_VENUE_ADDRESS`, `EVENT_MAPS_URL`, `INVITATION_URL`, `SENDER_NAME`, `REPLY_TO`. Sửa các hằng này rồi tạo **New version** là thư mời đổi theo.
+6. Nội dung thư lấy từ các hằng đầu `Code.gs`: `GRADUATE_DEGREE_LINE` (“Tân cử nhân Công nghệ thông tin”), `INVITE_SCHOOL_LINE` (“Đại học Công nghệ TP.HCM”), `EVENT_TIME_LABEL` (09:00 — hiển thị lớn, không ghi 09:30 để khách không đi trễ), `EVENT_VENUE_NAME`, `EVENT_VENUE_ADDRESS`, `EVENT_MAPS_URL`, `INVITATION_URL`, `SENDER_NAME`, `REPLY_TO`. Sửa các hằng này rồi tạo **New version** là thư mời đổi theo.
 7. Giới hạn ~**100 người nhận/ngày** với Gmail cá nhân — nếu danh sách dài hơn, chia nhỏ nhiều ngày hoặc dùng Google Workspace; nên gửi thử cho chính mình trước khi gửi hàng loạt.
 
 ## 6. Trang quản trị `admin.html`
