@@ -3,12 +3,12 @@
    Sau khi sửa, tăng `version` để trình duyệt tải lại file mới.
    ============================================================ */
 window.SITE_CONFIG = {
-  version: "20261244",
+  version: "20270101",
 
   /* --- Thông tin tân cử nhân --- */
   name: "LÊ HOÀNG",
   shortName: "Sin",
-  school: "HUTECH — Khu E",
+  school: "HUTECH Khu E",
   course: "Khóa 2022",
 
   /* --- Thời gian & địa điểm lễ --- */
@@ -20,8 +20,8 @@ window.SITE_CONFIG = {
   eventDurationMinutes: 120, // dùng cho nút "Thêm vào Google Calendar" (09:00 + 120 phút = 11:00)
   inviteUrl: "https://visin-8386.github.io/totnghiep/",
   dressCode: "Trang phục lịch sự",
-  venueName: "HUTECH — Khu E",
-  venueAddress: "Đại học Công nghệ TP.HCM (HUTECH) — Khu E",
+  venueName: "HUTECH Khu E",
+  venueAddress: "Đại học Công nghệ TP.HCM (HUTECH), Khu E",
   mapsQuery: "HUTECH Khu E",
   mapsUrl: "https://maps.app.goo.gl/mHEHDEuCUNYWUnF16", // link Google Maps chính thức (nút "Mở Google Maps")
 

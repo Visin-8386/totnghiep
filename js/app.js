@@ -554,7 +554,7 @@
     void s2Card.offsetWidth;
     s2Card.classList.add("shake");
     s2Verify.disabled = true;
-    s2Verify.textContent = "✓ Đã xác thực — chuyển hồ sơ…";
+    s2Verify.textContent = "✓ Đã xác thực, chuyển hồ sơ…";
     s2Card.style.transform = "";
     fitActiveScreen();
     clearTimeout(s2Timer);
@@ -602,7 +602,7 @@
     s3Stamp.classList.remove("on");
     void s3Stamp.offsetWidth;
     s3Stamp.classList.add("on");
-    s3Hint.textContent = "🎉 BỊCH! Kỷ niệm bay ra đầy vali!";
+    s3Hint.textContent = "BỊCH! Kỷ niệm bay ra đầy vali!";
     s3Next.disabled = false;
     Sfx.stamp();
   }
@@ -792,8 +792,8 @@
     armS4Watchdog();
     if (tlSkip) tlSkip.hidden = false;
     tlPlay.disabled = true;
-    tlPlay.textContent = "⏳ Ảnh đang bay chậm…";
-    flyStatus.textContent = "Đang phát ảnh bay 4 năm thanh xuân.";
+    tlPlay.textContent = "Ảnh đang bay chậm…";
+    flyStatus.textContent = "Đang phát video 4 năm đại học.";
     let p;
     try { p = flyVideo.play(); } catch (err) { p = null; }
     if (p && typeof p.then === "function") {
@@ -833,11 +833,11 @@
     tlBarFill.style.width = "100%";
     tlBar.setAttribute("aria-valuenow", "100");
     tlPlay.disabled = false;
-    tlPlay.textContent = "✓ Bay xong 4 năm — gặp boss cuối →";
+    tlPlay.textContent = "✓ Xem xong 4 năm, vào đấu trường →";
     if (tlSkip) tlSkip.hidden = true;
     flyStatus.textContent = skipped
       ? "Đã bỏ qua video ảnh bay. 15 clip kỷ niệm đã sẵn sàng."
-      : "Đã bay xong 4 năm thanh xuân. 15 clip kỷ niệm đã sẵn sàng.";
+      : "Đã phát xong video 4 năm đại học. 15 clip kỷ niệm đã sẵn sàng.";
     if (currentStep === 3 && !clipOpen) {
       try { finaleHead.focus({ preventScroll: true }); } catch (err) { /* bỏ qua */ }
     }
@@ -855,7 +855,7 @@
       try { flyVideo.pause(); } catch (err) { /* bỏ qua */ }
       s4SetState("done");
       tlPlay.disabled = false;
-      tlPlay.textContent = "✓ Bay xong 4 năm — gặp boss cuối →";
+      tlPlay.textContent = "✓ Xem xong 4 năm, vào đấu trường →";
       if (tlSkip) tlSkip.hidden = true;
       // Quay lại S4 sau khi đã xong: giữ nguyên 15 clip, không tự phát lại.
       return;
@@ -919,9 +919,9 @@
     flyOverlay.classList.add("playing");
     s4SetState("playing");
     tlPlay.disabled = true;
-    tlPlay.textContent = "⏳ Ảnh đang bay chậm…";
+    tlPlay.textContent = "Ảnh đang bay chậm…";
     if (tlSkip) tlSkip.hidden = false;
-    flyStatus.textContent = "Đang phát ảnh bay 4 năm thanh xuân.";
+    flyStatus.textContent = "Đang phát video 4 năm đại học.";
     armS4Watchdog();
   });
   flyVideo.addEventListener("pause", () => {
@@ -1062,10 +1062,10 @@
   const guestNameEl = $("#guestName");
   const leRsvpBtn = $("#leRsvpBtn");
   const rsvpTitleEl = $("#s5Title"), rsvpLeadEl = $("#s5Lead");
-  const RSVP_TITLE_DEFAULT = ["Cho tân cử nhân", "biết bạn là ai"];
+  const RSVP_TITLE_DEFAULT = ["Để Hoàng biết", "bạn là ai"];
   const RSVP_TITLE_SAVED = ["Xác nhận tham dự", "đã được lưu"];
-  const RSVP_LEAD_DEFAULT = "Điền vài thông tin để chủ nhân chào đón đúng người — tên của bạn sẽ được in lên visa dự lễ ở trang cuối.";
-  const RSVP_LEAD_SAVED = "Thông tin bên dưới là phiếu hiện tại của bạn. Bạn có thể sửa bất cứ lúc nào — tên của bạn sẽ được in lên visa dự lễ ở trang cuối.";
+  const RSVP_LEAD_DEFAULT = "Điền vài thông tin để Hoàng đón bạn cho đúng nhé. Tên của bạn sẽ được in lên visa dự lễ ở trang cuối.";
+  const RSVP_LEAD_SAVED = "Thông tin bên dưới là phiếu hiện tại của bạn. Bạn sửa lúc nào cũng được, tên vẫn sẽ hiện trên visa dự lễ ở trang cuối.";
 
   const urlParams = new URLSearchParams(location.search);
   const rawGuest = urlParams.get("khach") || urlParams.get("guest") || "";
@@ -1094,7 +1094,7 @@
     if (rsvpLeadEl) rsvpLeadEl.textContent = saved ? RSVP_LEAD_SAVED : RSVP_LEAD_DEFAULT;
   }
   function updateRsvpSubmitLabel() {
-    if (rsvpSubmit) rsvpSubmit.textContent = rsvpEditingId ? "Lưu thay đổi ✓" : "Xác nhận danh dự ✓";
+    if (rsvpSubmit) rsvpSubmit.textContent = rsvpEditingId ? "Lưu thay đổi" : "Xác nhận tham dự";
   }
   function updateLeRsvpBtn() {
     if (leRsvpBtn) leRsvpBtn.textContent = rsvpHasSaved ? "Xem / sửa xác nhận tham dự →" : "Xác nhận tham dự →";
@@ -1109,15 +1109,15 @@
     if (kind === "remote-saved") {
       rsvpModeNote.hidden = false;
       rsvpModeNote.setAttribute("data-mode", "remote");
-      rsvpModeNote.textContent = "✓ Phiếu đã được gửi tới chủ nhân qua máy chủ xác nhận.";
+      rsvpModeNote.textContent = "✓ Phiếu đã được gửi tới Hoàng.";
     } else if (kind === "local-saved") {
       rsvpModeNote.hidden = false;
       rsvpModeNote.setAttribute("data-mode", "local");
-      rsvpModeNote.textContent = "⚠ Phiếu mới chỉ lưu trên trình duyệt này — CHƯA gửi tới chủ nhân. Hãy liên hệ trực tiếp chủ nhân để xác nhận tham dự.";
+      rsvpModeNote.textContent = "⚠ Phiếu mới lưu trên trình duyệt này, chưa gửi tới Hoàng. Bạn gọi hoặc nhắn Zalo cho Hoàng để xác nhận lại nhé.";
     } else if (kind === "local-preview") {
       rsvpModeNote.hidden = false;
       rsvpModeNote.setAttribute("data-mode", "local");
-      rsvpModeNote.textContent = "⚠ Chế độ xem trước: chưa cấu hình máy chủ nhận xác nhận. Phiếu sẽ chỉ lưu trên trình duyệt này và chưa gửi tới chủ nhân.";
+      rsvpModeNote.textContent = "⚠ Chưa cấu hình máy chủ nhận phiếu. Phiếu chỉ lưu trên trình duyệt này và chưa gửi tới Hoàng.";
     } else {
       rsvpModeNote.hidden = true;
       rsvpModeNote.removeAttribute("data-mode");
@@ -1242,7 +1242,7 @@
   }
   function renderSummary(row) {
     rsvpSummaryBody.textContent = "";
-    rsvpSummaryBody.appendChild(summaryLine([{ b: row.name }, " — " + (row.rel || "Khách mời")]));
+    rsvpSummaryBody.appendChild(summaryLine([{ b: row.name }, " · " + (row.rel || "Khách mời")]));
     const attParts = ["Tham dự: ", { b: row.attend }];
     if (row.plus && String(row.plus) !== "0") attParts.push(" · đi kèm ", { b: "+" + row.plus + " người" });
     else attParts.push(" · đi một mình");
@@ -1284,7 +1284,7 @@
     rsvpSubmitting = true;
     rsvpForm.setAttribute("aria-busy", "true");
     rsvpSubmit.disabled = true;
-    rsvpSubmit.textContent = "⏳ Đang gửi phiếu…";
+    rsvpSubmit.textContent = "Đang gửi phiếu…";
     try {
       const res = await Rsvp.submit(payload, { website: honeypot });
       if (!res || !res.ok) {
@@ -1300,9 +1300,9 @@
       updateLeRsvpBtn();
       renderSummary(row);
       if (res.mode === "remote" && !res.spam) {
-        let status = (res.updated ? "Phiếu đã được cập nhật tới chủ nhân." : "Phiếu đã được ghi nhận tới chủ nhân.") +
+        let status = (res.updated ? "Đã cập nhật phiếu của bạn." : "Đã gửi phiếu tới Hoàng.") +
           " Gửi lúc " + Rsvp.formatDate(row.at) + ". " +
-          (res.localStored === false ? "Trình duyệt không cho lưu bản sao cục bộ." : "Bạn có thể quay lại sửa thông tin bất cứ lúc nào.");
+          (res.localStored === false ? "Trình duyệt không cho lưu bản sao trên máy này." : "Bạn quay lại sửa lúc nào cũng được.");
         if (res.reminderSent) status += " Email nhắc lịch đã được gửi ngay tới Gmail của bạn.";
         rsvpSummaryStatus.textContent = status;
         showModeNote("remote-saved");
@@ -1447,7 +1447,7 @@
     cap.classList.remove("fly", "dragging");
     cap.style.transform = "";
     trail.classList.remove("go");
-    tossBtn.textContent = "🎓 Tung mũ!";
+    tossBtn.textContent = "Tung mũ!";
     if (capSub) capSub.textContent = CAP_SUB_DEFAULT;
     if (tossStatus) tossStatus.textContent = "";
     stopConfetti();
@@ -1476,7 +1476,7 @@
     cap.style.transform = "";
     cap.classList.add("fly");
     trail.classList.add("go");
-    tossBtn.textContent = "🎓 Đã tung mũ!";
+    tossBtn.textContent = "Đã tung mũ!";
     if (capSub) capSub.textContent = "Mũ đã bay lên trời! Lời mời dự lễ, đường đi và đồng hồ đếm ngược ở ngay bên dưới.";
     if (tossStatus) tossStatus.textContent = "Đã tung mũ! Chúc mừng tốt nghiệp. Lời mời dự lễ và bản đồ ở bên dưới.";
     Sfx.fanfare();
@@ -1520,7 +1520,7 @@
       if (cdCells.h) cdCells.h.textContent = "00";
       if (cdCells.m) cdCells.m.textContent = "00";
       if (cdCells.s) cdCells.s.textContent = "00";
-      if (cdLabel && !cdEnded) cdLabel.textContent = "LỄ ĐÃ DIỄN RA — CẢM ƠN QUÝ KHÁCH ĐÃ ĐẾN DỰ";
+      if (cdLabel && !cdEnded) cdLabel.textContent = "LỄ ĐÃ DIỄN RA · CẢM ƠN BẠN ĐÃ ĐẾN DỰ";
       cdEnded = true;
       return;
     }
@@ -1567,7 +1567,7 @@
       mapLoaded = false;
       mapFrameWrap.hidden = true;
       mapFrameWrap.textContent = "";
-      if (loadMapBtn) { loadMapBtn.hidden = false; loadMapBtn.textContent = "🗺 Thử tải lại bản đồ"; }
+      if (loadMapBtn) { loadMapBtn.hidden = false; loadMapBtn.textContent = "Thử tải lại bản đồ"; }
       if (tossStatus) tossStatus.textContent = "Không tải được bản đồ nhúng. Bạn vẫn có thể bấm “Mở Google Maps”.";
       if (hadFocus && currentStep === 6) { try { loadMapBtn.focus({ preventScroll: true }); } catch (err) { /* bỏ qua */ } }
     };

@@ -13,34 +13,34 @@
   const BOSSES = [
     {
       name: "THẦY VŨ THANH HIỀN", short: "THẦY HIỀN", max: 40,
-      quote: "\"Muốn qua ải của thầy thì phải trả lời đúng đấy!\" — Trả lời đúng gây sát thương; sai hoặc hết giờ mất 1 tim, chuỗi 3 câu đúng hồi 1 tim. Hết 3 tim là thua.",
+      quote: "\"Muốn qua ải của thầy thì phải trả lời đúng đấy!\"",
       special: { kind: "rule", name: "LUẬT LÀ LUẬT", line: "Luật là luật!" },
-      enrage: "Luật là luật — lần này trừ điểm thật!"
+      enrage: "Luật là luật, lần này trừ điểm thật đấy!"
     },
     {
       name: "THẦY PHAN ĐỨC TRÍ", short: "THẦY TRÍ", max: 40,
-      quote: "\"Trang trọng đấy... nhưng đề của thầy hôm nay khó hơn đấy em.\" — Cố lên, sắp tới boss cuối rồi!",
+      quote: "\"Trang trọng đấy... nhưng đề của thầy hôm nay khó hơn đấy em.\"",
       special: { kind: "choice", name: "LỰA CHỌN CỦA BẠN", line: "Đó là sự lựa chọn của các bạn..." },
       enrage: "Đó là sự lựa chọn của các bạn... lần này!"
     },
     {
       name: "THẦY WOLF", short: "THẦY WOLF", max: 20,
-      quote: "\"Sói già rừng thông đây. Ải cuối cùng — qua được thì cổng lễ mở!\"",
+      quote: "\"Sói già rừng thông đây. Qua được ải cuối thì cổng lễ mở!\"",
       special: { kind: "fail", name: "RỚT MÔN", line: "Rớt môn!" },
       enrage: "Gừ... rớt môn thật đấy!"
     }
   ];
 
   const QUESTIONS = [
-    { q: "Chuyến dã ngoại trong vali kỷ niệm: cả nhóm đã đi đâu?", move: "ĐÁ LĂN NÚI",
+    { q: "Trong vali kỷ niệm, cả nhóm đã đi dã ngoại ở đâu?", move: "ĐÁ LĂN NÚI",
       opts: [{ t: "Đi biển tắm nắng", ok: false }, { t: "Leo núi ngắm cảnh", ok: true }, { t: "Về quê thăm họ hàng", ok: false }] },
-    { q: "Ngành học của nhân vật trong hồ sơ là gì?", move: "CODE BÃO",
+    { q: "Ngành học ghi trong hồ sơ là gì?", move: "CODE BÃO",
       opts: [{ t: "Kiến trúc", ok: false }, { t: "Ngôn ngữ Anh", ok: false }, { t: "Công nghệ thông tin", ok: true }] },
-    { q: "Trạng thái của nhân vật trong hồ sơ là gì?", move: "QUÉT MẶT",
+    { q: "Hồ sơ ghi trạng thái gì?", move: "QUÉT MẶT",
       opts: [{ t: "Đã tốt nghiệp", ok: false }, { t: "Sắp tốt nghiệp", ok: true }, { t: "Đang thực tập", ok: false }] },
-    { q: "Môn thể thao nào xuất hiện trong ảnh vali kỷ niệm?", move: "NÉM BÓNG 3 ĐIỂM",
+    { q: "Môn thể thao nào có trong ảnh ở vali kỷ niệm?", move: "NÉM BÓNG 3 ĐIỂM",
       opts: [{ t: "Bóng đá", ok: false }, { t: "Cầu lông", ok: false }, { t: "Bóng rổ", ok: true }] },
-    { q: "Vật gì gắn liền với tân cử nhân trong mọi bức ảnh?", move: "TIA LAZE KÍNH CẬN",
+    { q: "Vật gì luôn đi cùng Hoàng trong các bức ảnh?", move: "TIA LAZE KÍNH CẬN",
       opts: [{ t: "Mũ lưỡi trai", ok: false }, { t: "Tai nghe chụp tai", ok: false }, { t: "Cặp kính cận", ok: true }] }
   ];
 
@@ -51,8 +51,8 @@
   ];
 
   const Q_SECONDS = 20;
-  const IDLE_SUB = "Vượt qua 3 thầy bằng 5 câu hỏi vui. Sai hoặc hết giờ mất 1 tim; chuỗi 3 câu đúng hồi 1 tim. Hết 3 tim là thua — hoặc bỏ qua để tới trang đăng ký.";
-  const GAMEOVER_SUB = "💀 Hết tim rồi! Bấm “Đánh lại từ đầu” để phục thù 3 thầy nhé.";
+  const IDLE_SUB = "Trả lời 5 câu hỏi vui để hạ 3 thầy. Đúng thì thầy mất máu; sai hoặc hết giờ thì bạn mất 1 tim (có 3 tim). Đúng 3 câu liên tiếp sẽ hồi 1 tim. Không chơi cũng không sao, cứ bỏ qua.";
+  const GAMEOVER_SUB = "Hết tim rồi! Bấm “Đánh lại từ đầu” để phục thù 3 thầy nhé.";
 
   /* ---------- Chiêu cuối của 3 thầy ---------- */
   const ULT_THEME = {
@@ -179,7 +179,7 @@
     if (idle) {
       els.start.style.display = "";
       els.start.disabled = false;
-      els.start.textContent = retry ? "↻ ĐÁNH LẠI TỪ ĐẦU" : "⚔ VÀO TRẬN";
+      els.start.textContent = retry ? "↻ Đánh lại từ đầu" : "Vào trận";
       els.introSub.textContent = retry ? GAMEOVER_SUB : IDLE_SUB;
       els.introSub.classList.toggle("is-warn", !!retry);
     }
@@ -331,7 +331,7 @@
     els.status.textContent = "";
     if (els.arenaLive) els.arenaLive.textContent = "";
     els.quote.textContent = BOSSES[0].quote;
-    els.q.textContent = "Bấm VÀO TRẬN để bắt đầu — 3 thầy đang chờ!";
+    els.q.textContent = "Bấm “Vào trận” để bắt đầu, 3 thầy đang chờ!";
     els.skipBattle.hidden = false;
     els.next.disabled = true;
     els.sec.classList.remove("introing");
@@ -1758,7 +1758,7 @@
     stopQTimer();
     els.sec.classList.add("introing");
     applyView();
-    els.status.textContent = b.short + " xuất hiện! Tuyệt kỹ " + b.special.name + " — " + b.special.line;
+    els.status.textContent = b.short + " xuất hiện! Tuyệt kỹ " + b.special.name + ": " + b.special.line;
     announceArena("");
     showSpeech(b.special.line);
     playVoice();
@@ -1801,7 +1801,7 @@
   function renderQuestion() {
     stopVoice();
     const q = QUESTIONS[qIdx % QUESTIONS.length];
-    els.q.textContent = "Câu " + ((qIdx % QUESTIONS.length) + 1) + "/" + QUESTIONS.length + " — " + q.q;
+    els.q.textContent = "Câu " + ((qIdx % QUESTIONS.length) + 1) + "/" + QUESTIONS.length + ": " + q.q;
     els.opts.textContent = "";
     q.opts.forEach((o, i) => {
       const b = document.createElement("button");
@@ -2083,12 +2083,12 @@
     if (els.arenaLive) els.arenaLive.textContent = "";
     els.skipBattle.hidden = true;
     els.next.disabled = false;
-    els.q.textContent = skipped ? "Bỏ qua trận đấu — tới trang đăng ký nhé!" : "Cả 3 thầy đều gục ngã!";
+    els.q.textContent = skipped ? "Bỏ qua trận đấu rồi, sang trang xác nhận tham dự nhé!" : "Cả 3 thầy đều gục ngã!";
     els.result.textContent = skipped
-      ? "Đã bỏ qua trò chơi — cổng vào lễ đã mở!"
+      ? "Đã bỏ qua trò chơi, cổng vào lễ đã mở!"
       : (hearts >= 3
-        ? "🎉 Hạ cả 3 thầy tuyệt đối — không mất tim nào! Cổng đăng ký đã mở!"
-        : "🎉 Hạ cả 3 thầy! Cổng đăng ký đã mở!");
+        ? "Hạ cả 3 thầy không mất tim nào! Cổng vào lễ đã mở."
+        : "Hạ cả 3 thầy! Cổng vào lễ đã mở.");
     els.status.textContent = els.result.textContent;
     applyView();
     ensureScene();
@@ -2118,7 +2118,7 @@
       els.next.disabled = true;
       els.quote.textContent = BOSSES[0].quote;
       if (els.arenaLive) els.arenaLive.textContent = "";
-      els.status.textContent = "Bắt đầu trận đấu! " + BOSSES[0].name + " — " + bossMax + " HP.";
+      els.status.textContent = "Bắt đầu trận đấu! " + BOSSES[0].name + ", " + bossMax + " HP.";
     }
     applyView();
     ensureScene();

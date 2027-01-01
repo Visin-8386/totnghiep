@@ -361,7 +361,7 @@
         } else if (hasRemote()) {
           msg = "Trên trình duyệt này chưa có phiếu nào. Nhập mã quản trị ở trên để tải danh sách từ máy chủ — hoặc phiếu khách gửi trên chính trình duyệt này sẽ hiện tại đây.";
         } else {
-          msg = "Chưa có phiếu đăng ký nào trên trình duyệt này. Phiếu khách điền ở trang “Đăng ký danh dự” sẽ được lưu tại đây — nhưng chỉ trên đúng trình duyệt này và chưa gửi tới chủ nhân.";
+          msg = "Chưa có phiếu đăng ký nào trên trình duyệt này. Phiếu khách điền ở trang “Xác nhận tham dự” sẽ được lưu tại đây, nhưng chỉ trên đúng trình duyệt này và chưa gửi tới chủ thiệp.";
         }
       } else {
         msg = "Không có phiếu nào khớp bộ lọc. Hãy xoá từ khoá tìm kiếm hoặc đổi mục “Xác nhận”.";
