@@ -74,7 +74,7 @@ Mọi thông tin quan trọng nằm trong `window.SITE_CONFIG`:
 
 | Trường | Ý nghĩa |
 |---|---|
-| `version` | Chuỗi phiên bản tài nguyên (vd `"20261240"`). Dùng để chống cache cho video, poster và giọng 3 thầy do `app.js`/`boss.js` ghép `?v=`. **Mỗi lần sửa CSS/JS/media, tăng số này** trong `config.js` và thay `?v=20261240` trong `index.html`, `admin.html` |
+| `version` | Chuỗi phiên bản tài nguyên (vd `"20261241"`). Dùng để chống cache cho video, poster và giọng 3 thầy do `app.js`/`boss.js` ghép `?v=`. **Mỗi lần sửa CSS/JS/media, tăng số này** trong `config.js` và thay `?v=20261241` trong `index.html`, `admin.html` |
 | `name`, `shortName` | Họ tên đầy đủ (in hoa) và tên ngắn trên nametag |
 | `school`, `course` | Trường/khu và khóa học |
 | `ceremonyISO` | Giờ bắt đầu lễ hiển thị cho khách, ISO 8601 có múi giờ, vd `"2027-01-15T09:00:00+07:00"` — dùng cho đồng hồ đếm ngược và nút Google Calendar. **Phải trùng `EVENT_ISO` trong `backend/Code.gs`** để email nhắc 24h đúng giờ |
