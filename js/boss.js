@@ -372,7 +372,7 @@
     els.hpShell.setAttribute("aria-label", "Máu " + BOSSES[stage].name);
     if (els.canvas) els.canvas.setAttribute("aria-label",
       "Sân đấu trường: Lê Hoàng đối mặt " + BOSSES[stage].name);
-    const angry = enragedShown.has(stage);
+    const angry = enragedShown.has(stage) && bossHP > 0 && !won;
     els.quote.textContent = angry ? BOSSES[stage].enrage : BOSSES[stage].quote;
     els.bossName.classList.toggle("enraged", angry);
     els.hpShell.classList.toggle("enraged", angry);
@@ -2442,6 +2442,7 @@
       clearKoFx();
     }
     updBoss();
+    updBossTitle();
     if (!els) return;
     els.opts.textContent = "";
     els.sec.classList.remove("introing");
