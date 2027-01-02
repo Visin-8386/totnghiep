@@ -32,6 +32,16 @@
     }
   ];
 
+  const ARENA_IMG = { macbook: null, apple: null, siri: null };
+  function loadArenaImg(key, path, cfg) {
+    const im = new Image();
+    im.onload = drawStill;
+    ARENA_IMG[key] = im;
+    im.src = typeof cfg.asset === "function"
+      ? cfg.asset(path)
+      : path + (cfg.version ? "?v=" + encodeURIComponent(cfg.version) : "");
+  }
+
   const ENRAGE_THEME = [
     { id: "law", kicker: "⚠ AI QUÁ TẢI · LUẬT LÀ LUẬT", burst: "#FFB347", tone: [220, 80, .42, "sawtooth", .14], noise: [.28, .18, 900] },
     { id: "choice", kicker: "⚠ SQL: NGHỈ LỚP? CHỌN ĐI!", burst: "#7FE9FF", tone: [660, 1320, .38, "sine", .12], noise: [.18, .1, 2600] },
@@ -982,57 +992,52 @@
       ctx.strokeStyle = angry ? "rgba(255,210,87,.35)" : "rgba(255,210,87,.18)";
       ctx.beginPath(); ctx.moveTo(0, lintel + 14); ctx.lineTo(BW, lintel + 14); ctx.stroke();
 
-      /* cửa sổ macOS + mạng nơ-ron AI (to & sáng để nhận ra ngay) */
-      const wx = BW * .5 - 126 * s, wy = lintel + 26 * s, ww = 252 * s, wh = 132 * s;
-      const iy = drawGlassWin(wx, wy, ww, wh, angry ? "rgba(255,217,87,.72)" : "rgba(235,240,250,.5)");
-      ctx.fillStyle = "rgba(242,246,255,.62)";
-      ctx.font = "700 " + Math.max(9, Math.round(10 * s)) + "px ui-monospace, monospace";
-      ctx.textAlign = "left"; ctx.textBaseline = "middle";
-      ctx.fillText("AI · LAB  ▸ CoreML", wx + 36 * s, wy + 6 * s + (iy - wy - 14 * s) / 2);
+      /* MacBook Pro THẬT (PNG nền trong suốt) + mạng AI chiếu ngay trong màn hình */
+      const mw = Math.min(292 * s, BW * .5, 500), mh = mw * 643 / 800;
+      const mx = BW * .5 - mw / 2, my = Math.max(lintel + 16 * s, gy - mh - 22 * s);
+      if (ARENA_IMG.macbook && ARENA_IMG.macbook.complete && ARENA_IMG.macbook.naturalWidth) {
+        ctx.globalAlpha = angry ? .92 : .75;
+        ctx.drawImage(ARENA_IMG.macbook, mx, my, mw, mh);
+        ctx.globalAlpha = 1;
+      }
+      /* chiếu mạng nơ-ron AI vào đúng vùng màn hình đen của MacBook */
+      const sx = mx + mw * .095, sy = my + mh * .075, sw = mw * .63, sh = mh * .47;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(sx, sy, sw, sh); ctx.clip();
+      ctx.fillStyle = "rgba(8,14,26,.55)"; ctx.fillRect(sx, sy, sw, sh);
       const nodes = [];
       for (let layer = 0; layer < 3; layer++) {
         for (let k = 0; k < 3; k++) {
-          nodes.push({ x: wx + (44 + layer * 82) * s, y: iy + (22 + k * 40) * s, layer, k });
+          nodes.push({ x: sx + sw * (.18 + layer * .32), y: sy + sh * (.2 + k * .3), layer, k });
         }
       }
-      ctx.strokeStyle = angry ? "rgba(255,217,87,.7)" : "rgba(159,232,255,.48)"; ctx.lineWidth = 1.4;
+      ctx.strokeStyle = angry ? "rgba(255,217,87,.85)" : "rgba(159,232,255,.65)"; ctx.lineWidth = 1.4;
       for (const a of nodes) for (const b of nodes) {
         if (b.layer !== a.layer + 1) continue;
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
       }
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
-        const pulse = reduced ? 1 : .65 + .35 * Math.sin(t * 4 + i * .9);
-        ctx.globalAlpha = .6 + .4 * pulse;
+        const pulse = reduced ? 1 : .6 + .4 * Math.sin(t * 4 + i * .9);
+        ctx.globalAlpha = .65 + .35 * pulse;
         ctx.fillStyle = angry ? "#FFD257" : "#9FE8FF";
-        ctx.beginPath(); ctx.arc(n.x, n.y, (4.2 + pulse * 2) * s, 0, 6.29); ctx.fill();
+        ctx.beginPath(); ctx.arc(n.x, n.y, (3.2 + pulse * 1.6) * s, 0, 6.29); ctx.fill();
       }
       ctx.globalAlpha = 1;
+      ctx.restore();
 
-      /* bộ đồ Apple: laptop + iPhone + biểu tượng táo viền bạc, hai bên cửa sổ */
+      /* logo Apple thật + biểu tượng Siri thật (SVG cục bộ) */
       ctx.save();
-      ctx.strokeStyle = "rgba(238,242,250,.52)"; ctx.fillStyle = "rgba(225,232,245,.14)"; ctx.lineWidth = 1.6;
-      const lx = wx - 76 * s, ly = wy + 38 * s;
-      rrPath(lx, ly, 58 * s, 38 * s, 4 * s); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(lx - 8 * s, ly + 42 * s); ctx.lineTo(lx + 66 * s, ly + 42 * s); ctx.stroke();
-      ctx.fillStyle = "rgba(238,242,250,.4)"; ctx.fillRect(lx + 22 * s, ly + 2 * s, 14 * s, 2 * s);
-      const px = wx + ww + 22 * s, py = wy + 24 * s;
-      rrPath(px, py, 30 * s, 56 * s, 6 * s); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "rgba(238,242,250,.55)"; rrPath(px + 10 * s, py + 4 * s, 10 * s, 3 * s, 1.5 * s); ctx.fill();
-      /* táo viền (không tô đặc nên không lệch nền) */
-      const ax = wx + ww + 40 * s, ay = wy + 108 * s, ar = 14 * s;
-      ctx.beginPath(); ctx.arc(ax - ar * .28, ay, ar * .72, 0, 6.29); ctx.stroke();
-      ctx.beginPath(); ctx.arc(ax + ar * .28, ay, ar * .72, 0, 6.29); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(ax + ar * .25, ay - ar * 1.05, ar * .3, ar * .14, -.5, 0, 6.29); ctx.stroke();
-      if (!reduced) {
-        /* vòng sáng kiểu Siri khi nổi giận */
-        ctx.globalAlpha = angry ? .55 : .24;
-        const sr = 46 * s + (angry ? 6 * Math.sin(t * 6) * s : 0);
-        const sg = ctx.createLinearGradient(scene.bx - sr, scene.groundY - 160 * s, scene.bx + sr, scene.groundY - 160 * s);
-        sg.addColorStop(0, "#FF6B6B"); sg.addColorStop(.35, "#FFD257"); sg.addColorStop(.7, "#7FE9FF"); sg.addColorStop(1, "#C78BFF");
-        ctx.strokeStyle = sg; ctx.lineWidth = 3 * s;
-        ctx.beginPath(); ctx.arc(scene.bx, scene.groundY - 160 * s, sr, 0, 6.29); ctx.stroke();
-        ctx.globalAlpha = 1;
+      if (ARENA_IMG.apple && ARENA_IMG.apple.complete && ARENA_IMG.apple.naturalWidth) {
+        ctx.globalAlpha = angry ? .42 : .26;
+        const asz = 58 * s;
+        ctx.drawImage(ARENA_IMG.apple, BW * .09, gy * .42 - asz / 2, asz * .84, asz);
+      }
+      if (ARENA_IMG.siri && ARENA_IMG.siri.complete && ARENA_IMG.siri.naturalWidth) {
+        const ssz = (angry ? 48 : 36) * s;
+        const pulse = reduced ? 1 : 1 + .08 * Math.sin(t * 7);
+        ctx.globalAlpha = angry ? .95 : .6;
+        ctx.drawImage(ARENA_IMG.siri, BW * .9 - ssz / 2, my + 22 * s - ssz / 2, ssz * pulse, ssz * pulse);
       }
       ctx.restore();
     } else if (d === 1) {
@@ -2753,6 +2758,9 @@
     playerImg.src = typeof cfg.asset === "function"
       ? cfg.asset("assets/player-graduate.svg")
       : "assets/player-graduate.svg" + v;
+    loadArenaImg("macbook", "assets/arena/macbook-pro.png", cfg);
+    loadArenaImg("apple", "assets/arena/apple-logo.svg", cfg);
+    loadArenaImg("siri", "assets/arena/siri.svg", cfg);
     bind();
     resetBattleState();
     applyView();
