@@ -131,14 +131,17 @@
 .ko-kicker{font-family:"Oswald",sans-serif;font-weight:700;font-size:clamp(10px,1.8vw,14px);letter-spacing:.24em;text-transform:uppercase;color:#FFD257;text-shadow:0 1px 0 rgba(0,0,0,.75);white-space:nowrap}
 .ko-name{font-family:"Oswald",sans-serif;font-weight:700;font-size:clamp(28px,10vw,78px);line-height:1;letter-spacing:.06em;text-transform:uppercase;color:#FFFDF4;text-shadow:0 4px 0 rgba(0,0,0,.45),0 0 28px #FFD257,0 8px 22px rgba(0,0,0,.55);margin-top:2px;white-space:nowrap}
 
-/* cắt cảnh NỔI GIẬN + tín hiệu duy trì trên HUD */
+/* cắt cảnh NỔI GIẬN + tín hiệu duy trì trên HUD (mỗi thầy một tông riêng) */
+#dau-truong[data-enrage="law"]{--er-bg:#8E1F14;--er-mid:#D6301C;--er-acc:#FFD257;--er-glow:rgba(255,90,40,.75);--er-flash:rgba(216,40,22,.62)}
+#dau-truong[data-enrage="choice"]{--er-bg:#123C7A;--er-mid:#2571D6;--er-acc:#9FE8FF;--er-glow:rgba(90,200,255,.78);--er-flash:rgba(40,120,230,.6)}
+#dau-truong[data-enrage="wolf"]{--er-bg:#5C0E1C;--er-mid:#B51D33;--er-acc:#FF8F8F;--er-glow:rgba(255,48,64,.8);--er-flash:rgba(190,20,48,.65)}
 #bossEnrage{
   --enrage-rot:-1.8deg;
   position:absolute;left:8px;right:8px;top:var(--ult-mid,clamp(150px,29%,270px));z-index:10;pointer-events:none;
   opacity:0;transform:translateY(-50%) scale(.8) rotate(var(--enrage-rot));text-align:center;
-  padding:10px 14px 12px;border-top:3px solid #FFD257;border-bottom:3px solid #FFD257;
-  background:linear-gradient(100deg,transparent 0%,rgba(122,18,14,.96) 9%,rgba(214,48,28,.95) 50%,rgba(122,18,14,.96) 91%,transparent 100%);
-  box-shadow:0 0 42px rgba(255,64,36,.6);
+  padding:10px 14px 12px;border-top:3px solid var(--er-acc,#FFD257);border-bottom:3px solid var(--er-acc,#FFD257);
+  background:linear-gradient(100deg,transparent 0%,var(--er-bg,#8E1F14) 9%,var(--er-mid,#D6301C) 50%,var(--er-bg,#8E1F14) 91%,transparent 100%);
+  box-shadow:0 0 42px var(--er-glow,rgba(255,64,36,.6));
 }
 #bossEnrage.show{animation:enrageCutin 1.15s cubic-bezier(.16,.9,.24,1) both;will-change:transform,opacity}
 @keyframes enrageCutin{
@@ -148,12 +151,12 @@
   74%{opacity:1;transform:translateY(-50%) scale(1.03) rotate(-1.8deg)}
   100%{opacity:0;transform:translateY(-50%) scale(1.12) rotate(0)}
 }
-.enrage-kicker{font-family:"Oswald",sans-serif;font-weight:700;font-size:clamp(10px,1.8vw,14px);letter-spacing:.24em;text-transform:uppercase;color:#FFD257;text-shadow:0 1px 0 rgba(0,0,0,.8);white-space:nowrap}
-.enrage-name{font-family:"Oswald",sans-serif;font-weight:700;font-size:clamp(22px,7.4vw,56px);line-height:1.04;letter-spacing:.05em;text-transform:uppercase;color:#FFFDF4;text-shadow:0 3px 0 rgba(0,0,0,.45),0 0 26px #FF9A8A,0 8px 22px rgba(0,0,0,.55);margin-top:2px;white-space:nowrap}
-.hud-name.enraged{background:#8E1F14;box-shadow:0 0 0 2px #FFD257,0 0 18px rgba(255,80,50,.75);animation:enragePulse 1.4s ease-in-out infinite}
-.hp-shell.enraged{border-color:#FFD257;box-shadow:0 0 16px rgba(255,80,50,.75),2px 2px 0 rgba(0,0,0,.4)}
-@keyframes enragePulse{0%,100%{box-shadow:0 0 0 2px #FFD257,0 0 10px rgba(255,80,50,.5)}50%{box-shadow:0 0 0 2px #FFD257,0 0 26px rgba(255,80,50,.95)}}
-#arenaStage::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(216,40,22,.62) 100%)}
+.enrage-kicker{font-family:"Oswald",sans-serif;font-weight:700;font-size:clamp(10px,1.8vw,14px);letter-spacing:.24em;text-transform:uppercase;color:var(--er-acc,#FFD257);text-shadow:0 1px 0 rgba(0,0,0,.8);white-space:nowrap}
+.enrage-name{font-family:"Oswald",sans-serif;font-weight:700;font-size:clamp(22px,7.4vw,56px);line-height:1.04;letter-spacing:.05em;text-transform:uppercase;color:#FFFDF4;text-shadow:0 3px 0 rgba(0,0,0,.45),0 0 26px var(--er-acc,#FF9A8A),0 8px 22px rgba(0,0,0,.55);margin-top:2px;white-space:nowrap}
+.hud-name.enraged{background:var(--er-bg,#8E1F14);box-shadow:0 0 0 2px var(--er-acc,#FFD257),0 0 18px var(--er-glow,rgba(255,80,50,.75));animation:enragePulse 1.4s ease-in-out infinite}
+.hp-shell.enraged{border-color:var(--er-acc,#FFD257);box-shadow:0 0 16px var(--er-glow,rgba(255,80,50,.75)),2px 2px 0 rgba(0,0,0,.4)}
+@keyframes enragePulse{0%,100%{box-shadow:0 0 0 2px var(--er-acc,#FFD257),0 0 10px var(--er-glow,rgba(255,80,50,.5))}50%{box-shadow:0 0 0 2px var(--er-acc,#FFD257),0 0 26px var(--er-glow,rgba(255,80,50,.95))}}
+#arenaStage::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 40%,var(--er-flash,rgba(216,40,22,.62)) 100%)}
 #dau-truong.enrage-flash #arenaStage::after{animation:enrageFlash .68s ease-out both}
 @keyframes enrageFlash{0%{opacity:0}16%{opacity:1}100%{opacity:0}}
 

@@ -32,6 +32,12 @@
     }
   ];
 
+  const ENRAGE_THEME = [
+    { id: "law", kicker: "⚠ PHÁN QUYẾT · LUẬT LÀ LUẬT", burst: "#FFB347", tone: [220, 80, .42, "sawtooth", .14], noise: [.28, .18, 900] },
+    { id: "choice", kicker: "⚠ LỰA CHỌN CUỐI CÙNG", burst: "#7FE9FF", tone: [660, 1320, .38, "sine", .12], noise: [.18, .1, 2600] },
+    { id: "wolf", kicker: "⚠ SÓI MÁU · RỚT MÔN", burst: "#FF3B3B", tone: [140, 55, .5, "sawtooth", .15], noise: [.32, .2, 520] }
+  ];
+
   const QUESTIONS = [
     { q: "Trong vali kỷ niệm, cả nhóm đã đi dã ngoại ở đâu?", move: "ĐÁ LĂN NÚI",
       opts: [{ t: "Đi biển tắm nắng", ok: false }, { t: "Leo núi ngắm cảnh", ok: true }, { t: "Về quê thăm họ hàng", ok: false }] },
@@ -346,6 +352,7 @@
     els.skipBattle.hidden = false;
     els.next.disabled = true;
     els.sec.classList.remove("introing", "enrage-flash");
+    delete els.sec.dataset.enrage;
     if (els.enrage) els.enrage.classList.remove("show");
     els.bossName.classList.remove("enraged");
     els.hpShell.classList.remove("enraged");
@@ -369,13 +376,23 @@
     els.quote.textContent = angry ? BOSSES[stage].enrage : BOSSES[stage].quote;
     els.bossName.classList.toggle("enraged", angry);
     els.hpShell.classList.toggle("enraged", angry);
-    if (!angry && els.enrage) els.enrage.classList.remove("show");
+    if (!angry) {
+      if (els.enrage) els.enrage.classList.remove("show");
+      delete els.sec.dataset.enrage;
+    } else {
+      const th = ENRAGE_THEME[stage] || ENRAGE_THEME[0];
+      els.sec.dataset.enrage = th.id;
+      if (els.enrageKicker) els.enrageKicker.textContent = th.kicker;
+    }
   }
 
   /* Chỉ hiệu ứng/âm thanh/thông báo — không đổi HP, tim hay luật chơi */
   function showEnrage() {
     if (!els || !els.enrage) return;
+    const th = ENRAGE_THEME[stage] || ENRAGE_THEME[0];
     ensureScene();
+    els.sec.dataset.enrage = th.id;
+    if (els.enrageKicker) els.enrageKicker.textContent = th.kicker;
     els.bossName.classList.add("enraged");
     els.hpShell.classList.add("enraged");
     if (els.enrageName) els.enrageName.textContent = BOSSES[stage].short + " NỔI GIẬN!";
@@ -386,9 +403,9 @@
     void els.sec.offsetWidth;
     els.sec.classList.add("enrage-flash");
     later(() => els.sec.classList.remove("enrage-flash"), 720);
-    if (!reduced) burstAt(scene.bx, scene.groundY - 120 * scene.s, 22, "#FF6B4A");
-    sfx("tone", 220, 80, .42, "sawtooth", .14);
-    sfx("noise", .28, .18, 900);
+    if (!reduced) burstAt(scene.bx, scene.groundY - 120 * scene.s, 22, th.burst);
+    sfx("tone", th.tone[0], th.tone[1], th.tone[2], th.tone[3], th.tone[4]);
+    sfx("noise", th.noise[0], th.noise[1], th.noise[2]);
     announceArena(BOSSES[stage].short + " nổi giận! " + BOSSES[stage].enrage);
   }
 
@@ -563,87 +580,163 @@
     ctx.restore();
   }
 
-  /* Vầng hào quang kiểu Siêu Saiyan khi boss nổi giận (chỉ vẽ, không đổi trạng thái game) */
-  function drawSaiyanAura(now, calm) {
-    const t = calm ? 0 : now / 1000;
-    const cx = 0, cy = -98;
-    const pulse = calm ? 1 : .88 + .12 * Math.sin(t * 10);
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-
-    /* lõi sáng & hào quang tỏa ra */
-    const bloom = ctx.createRadialGradient(cx, cy, 6, cx, cy, 132 * pulse);
-    bloom.addColorStop(0, "rgba(255,246,190,.62)");
-    bloom.addColorStop(.38, "rgba(255,176,54,.38)");
-    bloom.addColorStop(.72, "rgba(255,78,28,.18)");
-    bloom.addColorStop(1, "rgba(255,60,20,0)");
-    ctx.fillStyle = bloom;
-    ctx.beginPath(); ctx.arc(cx, cy, 132 * pulse, 0, 6.29); ctx.fill();
-
-    /* hai lớp gai lửa xoay ngược chiều */
-    const layers = [
-      { n: 16, r: 96, amp: 26, rot: t * .55, c0: "rgba(255,216,87,.66)", c1: "rgba(255,90,28,0)", w: .17 },
-      { n: 12, r: 62, amp: 18, rot: -t * .8, c0: "rgba(255,251,214,.86)", c1: "rgba(255,178,45,0)", w: .21 }
-    ];
-    for (const L of layers) {
-      for (let i = 0; i < L.n; i++) {
-        const a = -Math.PI / 2 + i * (6.28318 / L.n) + L.rot;
-        const len = L.r + (calm ? 0 : L.amp * Math.sin(t * 9 + i * 1.7));
-        const tx = cx + Math.cos(a) * len, ty = cy + Math.sin(a) * len;
-        const g = ctx.createLinearGradient(cx, cy, tx, ty);
-        g.addColorStop(0, L.c0); g.addColorStop(1, L.c1);
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(a - L.w) * 26, cy + Math.sin(a - L.w) * 26);
-        ctx.lineTo(tx, ty);
-        ctx.lineTo(cx + Math.cos(a + L.w) * 26, cy + Math.sin(a + L.w) * 26);
-        ctx.closePath(); ctx.fill();
-      }
+  /* Ba hào quang RIÊNG cho ba thầy — chỉ vẽ, không đổi trạng thái/trạng thái game */
+  /* 1) Thầy Hiền · PHÁN QUYẾT: đỏ-vàng, gai vuông góc, vòng luật, ký hiệu §/= */
+  function drawLawAura(now, calm) {
+    const t = calm ? 0 : now / 1000, cx = 0, cy = -98;
+    const pulse = calm ? 1 : .9 + .1 * Math.sin(t * 9);
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    const bloom = ctx.createRadialGradient(cx, cy, 8, cx, cy, 128 * pulse);
+    bloom.addColorStop(0, "rgba(255,226,140,.55)");
+    bloom.addColorStop(.4, "rgba(220,62,28,.34)");
+    bloom.addColorStop(1, "rgba(150,20,10,0)");
+    ctx.fillStyle = bloom; ctx.beginPath(); ctx.arc(cx, cy, 128 * pulse, 0, 6.29); ctx.fill();
+    const beam = ctx.createLinearGradient(0, -260, 0, 0);
+    beam.addColorStop(0, "rgba(255,210,87,0)");
+    beam.addColorStop(.5, "rgba(255,180,60,.22)");
+    beam.addColorStop(1, "rgba(200,40,20,0)");
+    ctx.fillStyle = beam; ctx.fillRect(-58, -260, 116, 260);
+    for (let i = 0; i < 12; i++) {
+      const a = i * (6.28318 / 12) + (calm ? 0 : t * .28);
+      const len = 86 + (calm ? 0 : 20 * Math.abs(Math.sin(t * 7 + i * 1.3)));
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(a);
+      const g = ctx.createLinearGradient(0, -26, 0, -len);
+      g.addColorStop(0, "rgba(255,210,87,.7)"); g.addColorStop(1, "rgba(214,48,28,0)");
+      ctx.fillStyle = g; ctx.fillRect(-7, -len, 14, len - 22);
+      ctx.restore();
     }
-
-    /* vòng xung dưới chân */
-    const ringR = 48 + (calm ? 0 : 6 * Math.sin(t * 8));
-    ctx.strokeStyle = "rgba(255,217,87,.85)"; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.ellipse(0, -2, ringR, 10, 0, 0, 6.29); ctx.stroke();
-    ctx.strokeStyle = "rgba(255,92,40,.6)"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(0, -2, ringR + 16, 14, 0, 0, 6.29); ctx.stroke();
-
+    ctx.setLineDash([13, 9]);
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(calm ? 0 : t * .6);
+    ctx.strokeStyle = "rgba(255,215,87,.85)"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(0, 0, 88, 0, 6.29); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(calm ? 0 : -t * .9);
+    ctx.strokeStyle = "rgba(255,140,70,.75)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, 64, 0, 6.29); ctx.stroke(); ctx.restore();
+    ctx.setLineDash([]);
     if (!calm) {
-      /* tia lửa bay lên quanh thân */
-      for (let i = 0; i < 14; i++) {
-        const p = (t * .55 + i * .137) % 1;
-        const x = Math.sin(i * 2.3 + t * 2) * (34 + (i % 4) * 11);
-        const y = -18 - p * 210;
-        const sz = 2 + (i % 3);
-        ctx.globalAlpha = (1 - p) * .9;
-        ctx.fillStyle = i % 2 ? "#FFF3B0" : "#FF9A3C";
-        ctx.beginPath(); ctx.arc(x, y, sz, 0, 6.29); ctx.fill();
+      const glyphs = ["§", "=", "!", "¶"];
+      ctx.font = "700 20px Oswald, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      for (let i = 0; i < 4; i++) {
+        const a = t * .8 + i * 1.57, r = 76 + 10 * Math.sin(t * 4 + i);
+        ctx.globalAlpha = .75; ctx.fillStyle = "#FFD257";
+        ctx.fillText(glyphs[i], cx + Math.cos(a) * r, cy + Math.sin(a) * r);
       }
       ctx.globalAlpha = 1;
+    }
+    ctx.strokeStyle = "rgba(255,217,87,.85)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(0, -2, 50 + (calm ? 0 : 5 * Math.sin(t * 8)), 10, 0, 0, 6.29); ctx.stroke();
+    ctx.restore();
+  }
 
-      /* tia sét vàng chớp quanh hào quang */
-      const seed = Math.floor(now / 110);
+  /* 2) Thầy Trí · LỰA CHỌN TÂM TRÍ: xanh dương–cyan, vòng xoay, 3 thẻ A/B/C, tia điện */
+  function drawChoiceAura(now, calm) {
+    const t = calm ? 0 : now / 1000, cx = 0, cy = -98;
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    const bloom = ctx.createRadialGradient(cx, cy, 8, cx, cy, 130);
+    bloom.addColorStop(0, "rgba(190,245,255,.58)");
+    bloom.addColorStop(.42, "rgba(42,120,232,.34)");
+    bloom.addColorStop(1, "rgba(20,60,160,0)");
+    ctx.fillStyle = bloom; ctx.beginPath(); ctx.arc(cx, cy, 130, 0, 6.29); ctx.fill();
+    const rings = [
+      { r: 58, w: 2.4, sp: .7, a0: 0, span: 4.2, col: "rgba(200,248,255,.9)" },
+      { r: 82, w: 3, sp: -1.05, a0: 1.1, span: 3.5, col: "rgba(120,220,255,.8)" },
+      { r: 108, w: 2, sp: .45, a0: 2.4, span: 4.6, col: "rgba(70,150,255,.7)" }
+    ];
+    for (const R of rings) {
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(calm ? 0 : t * R.sp);
+      ctx.strokeStyle = R.col; ctx.lineWidth = R.w;
+      ctx.beginPath(); ctx.arc(0, 0, R.r, R.a0, R.a0 + R.span); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, R.r, R.a0 + Math.PI, R.a0 + Math.PI + R.span * .6); ctx.stroke();
+      ctx.restore();
+    }
+    const labels = ["A", "B", "C"];
+    for (let i = 0; i < 3; i++) {
+      const a = (calm ? 0 : t * .55) + i * (6.28318 / 3) - Math.PI / 2;
+      const x = cx + Math.cos(a) * 96, y = cy + Math.sin(a) * 96;
+      ctx.fillStyle = "rgba(20,70,150,.85)"; rrPath(x - 12, y - 12, 24, 24, 6); ctx.fill();
+      ctx.strokeStyle = "#9FE8FF"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = "#FFFDF4"; ctx.font = "700 15px Oswald, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(labels[i], x, y + 1);
+    }
+    if (!calm) {
+      const seed = Math.floor(now / 100);
       for (let k = 0; k < 3; k++) {
-        const a = (seed * 1.7 + k * 2.1) % 6.28318;
-        let px = cx + Math.cos(a) * 52, py = cy + Math.sin(a) * 52;
+        const a = (seed * 1.3 + k * 2.1) % 6.28318;
+        let px = cx + Math.cos(a) * 56, py = cy + Math.sin(a) * 56;
         ctx.beginPath(); ctx.moveTo(px, py);
         for (let j = 1; j <= 4; j++) {
-          const aa = a + Math.sin(seed * 3 + k * 5 + j * 2) * .32;
-          const rr = 52 + j * 17;
-          px = cx + Math.cos(aa) * rr; py = cy + Math.sin(aa) * rr;
+          const aa = a + Math.sin(seed * 2 + k * 4 + j) * .22;
+          px = cx + Math.cos(aa) * (56 + j * 15); py = cy + Math.sin(aa) * (56 + j * 15);
           ctx.lineTo(px, py);
         }
-        ctx.strokeStyle = "rgba(255,196,60,.75)"; ctx.lineWidth = 4.5; ctx.stroke();
-        ctx.strokeStyle = "#FFFDF4"; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.strokeStyle = "rgba(90,200,255,.7)"; ctx.lineWidth = 4; ctx.stroke();
+        ctx.strokeStyle = "#FFFDF4"; ctx.lineWidth = 1.5; ctx.stroke();
       }
     }
+    ctx.strokeStyle = "rgba(159,232,255,.9)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(0, -2, 54 + (calm ? 0 : 5 * Math.sin(t * 7)), 10, 0, 0, 6.29); ctx.stroke();
     ctx.restore();
+  }
+
+  /* 3) Thầy Wolf · SÓI MÁU: trăng máu, gai lông dựng bất đối xứng, vệt vuốt, tàn than */
+  function drawWolfAura(now, calm) {
+    const t = calm ? 0 : now / 1000, cx = 0, cy = -100;
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    const moon = ctx.createRadialGradient(0, -152, 8, 0, -152, 62);
+    moon.addColorStop(0, "rgba(180,26,42,.8)");
+    moon.addColorStop(.78, "rgba(120,12,28,.62)");
+    moon.addColorStop(1, "rgba(90,8,20,0)");
+    ctx.fillStyle = moon; ctx.beginPath(); ctx.arc(0, -152, 62, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = "rgba(255,90,74,.85)"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(0, -152, 56, 0, 6.29); ctx.stroke();
+    for (let i = 0; i < 18; i++) {
+      const a = -Math.PI / 2 + (i - 8.5) * .29 + (calm ? 0 : .04 * Math.sin(t * 11 + i));
+      const len = 74 + ((i * 37) % 48) + (calm ? 0 : 10 * Math.sin(t * 12 + i * 2.1));
+      const w = (i % 3 === 0) ? .12 : .07;
+      const tx = cx + Math.cos(a) * len, ty = cy + Math.sin(a) * len;
+      const g = ctx.createLinearGradient(cx, cy, tx, ty);
+      g.addColorStop(0, "rgba(220,38,50,.78)"); g.addColorStop(1, "rgba(140,10,30,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a - w) * 30, cy + Math.sin(a - w) * 30);
+      ctx.lineTo(tx, ty);
+      ctx.lineTo(cx + Math.cos(a + w) * 30, cy + Math.sin(a + w) * 30);
+      ctx.closePath(); ctx.fill();
+    }
+    if (!calm) {
+      const seed = Math.floor(now / 130);
+      for (let k = 0; k < 3; k++) {
+        const off = (seed * 2 + k * 17) % 40 - 20;
+        const y = -112 + k * 34 + off * .3;
+        ctx.beginPath(); ctx.moveTo(-76, y + 26); ctx.lineTo(76, y - 26);
+        ctx.strokeStyle = "rgba(255,52,64,.7)"; ctx.lineWidth = 6; ctx.stroke();
+        ctx.strokeStyle = "rgba(255,220,210,.75)"; ctx.lineWidth = 1.8; ctx.stroke();
+      }
+      for (let i = 0; i < 12; i++) {
+        const p = (t * .7 + i * .19) % 1;
+        const x = Math.sin(i * 3.1 + t) * (40 + (i % 4) * 10);
+        const y = -12 - p * 200;
+        ctx.globalAlpha = (1 - p) * .85;
+        ctx.fillStyle = i % 2 ? "#FF9A6A" : "#FF3B3B";
+        ctx.beginPath(); ctx.arc(x, y, 2 + (i % 3), 0, 6.29); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    ctx.strokeStyle = "rgba(255,72,80,.85)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(0, -2, 52 + (calm ? 0 : 7 * Math.sin(t * 9)), 11, 0, 0, 6.29); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawEnrageAura(now, calm) {
+    if (stage === 0) drawLawAura(now, calm);
+    else if (stage === 1) drawChoiceAura(now, calm);
+    else drawWolfAura(now, calm);
   }
 
   function drawChibiFigure(variant, nowArg, calm) {
     const now = nowArg || performance.now();
     const enragedStatic = bossHP > 0 && (bossHP <= bossMax * .5 || enragedShown.has(stage));
-    if (enragedStatic) drawSaiyanAura(now, calm);
+    if (enragedStatic) drawEnrageAura(now, calm);
     const skin = "#F5C6A8", skinD = "#E0A07D";
     const legCols = ["#31353C", "#2E4A8F", "#274A75"][variant];
     const torsoCols = ["#BCD6F2", "#2E4A8F", "#66705E"];
@@ -2410,7 +2503,7 @@
       status: qs("#battleStatus"), arenaLive: qs("#arenaLive"),
       ult: qs("#bossUlt"), ultKicker: qs("#ultKicker"), ultName: qs("#ultName"),
       ko: qs("#bossKo"), koKicker: qs("#koKicker"), koName: qs("#koName"),
-      enrage: qs("#bossEnrage"), enrageName: qs("#enrageName")
+      enrage: qs("#bossEnrage"), enrageKicker: qs("#enrageKicker"), enrageName: qs("#enrageName")
     };
     if (els.q) els.q.tabIndex = -1;
     if (!els.sec || !els.canvas) return;
