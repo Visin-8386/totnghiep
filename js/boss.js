@@ -118,7 +118,7 @@
   let bSparks = [], bFloats = [], rings = [], bStars = [], bPapers = [];
   let ultImpact = null, koFx = null, playerImpact = null, hitFreeze = null, bossHitAt = 0;
   const enragedShown = new Set();
-  let ctx = null, moves = null, playerImg = null, BW = 0, BH = 0, dpr = 0;
+  let ctx = null, moves = null, ascend = null, ascendAt = 0, ascending = false, heroImgs = null, playerImg = null, BW = 0, BH = 0, dpr = 0;
   let scene = { px: 0, bx: 0, groundY: 0, s: 1, top: 0, bottom: 0, x0: 0, stageW: 0, availH: 0 };
   let sceneDirty = true;
   let timers = new Set(), qTimerId = null, talkTimerId = null, qLast = 0;
@@ -287,6 +287,10 @@
     els.ult.setAttribute("data-kind", k);
     if (els.ultKicker) els.ultKicker.textContent = boss.short + " · TUYỆT KỸ";
     if (els.ultName) els.ultName.textContent = boss.special.name;
+    /* các băng chữ chỉ hiện một cái một lúc — tránh đè chữ lên nhau */
+    if (els.realmCard) els.realmCard.classList.remove("show");
+    if (els.enrage) els.enrage.classList.remove("show");
+    if (els.ko) els.ko.classList.remove("show");
     els.ult.classList.remove("show");
     syncArenaLayout();
     void els.ult.offsetWidth;
@@ -300,13 +304,16 @@
     const boss = BOSSES[idx] || BOSSES[0];
     if (els.koKicker) els.koKicker.textContent = boss.short + " · ẢI " + (idx + 1) + "/" + BOSSES.length;
     if (els.koName) els.koName.textContent = "K.O.!";
+    if (els.ult) els.ult.classList.remove("show");
+    if (els.enrage) els.enrage.classList.remove("show");
+    if (els.realmCard) els.realmCard.classList.remove("show");
     els.ko.classList.remove("show");
     syncArenaLayout();
     void els.ko.offsetWidth;
     els.ko.classList.add("show");
   }
   function clearKoFx() {
-    koFx = null; bPapers = [];
+    koFx = null; bPapers = []; bFloats = [];
     hideKoBanner();
   }
   function ultSfxStart(kind, durSec) {
@@ -358,6 +365,7 @@
     qIdx = 0; hearts = 3; combo = 0; qTimeLeft = Q_SECONDS;
     enragedShown.clear();
     resetVisualFx();
+    clearAscension();
     if (!els) return;
     els.opts.textContent = "";
     els.result.textContent = "";
@@ -414,6 +422,9 @@
     if (els.realmKicker) els.realmKicker.textContent = r.kicker;
     if (els.realmTitle) els.realmTitle.textContent = r.title;
     if (els.realmSub) els.realmSub.textContent = r.sub;
+    if (els.ult) els.ult.classList.remove("show");
+    if (els.enrage) els.enrage.classList.remove("show");
+    if (els.ko) els.ko.classList.remove("show");
     els.realmCard.classList.remove("show");
     void els.realmCard.offsetWidth;
     els.realmCard.classList.add("show");
@@ -427,6 +438,9 @@
     ensureScene();
     els.sec.dataset.enrage = th.id;
     els.sec.dataset.enraged = "1";
+    if (els.realmCard) els.realmCard.classList.remove("show");
+    if (els.ult) els.ult.classList.remove("show");
+    if (els.ko) els.ko.classList.remove("show");
     if (els.enrageKicker) els.enrageKicker.textContent = th.kicker;
     els.bossName.classList.add("enraged");
     els.hpShell.classList.add("enraged");
@@ -768,7 +782,9 @@
     else drawWolfAura(now, calm);
   }
 
-  function drawChibiFigure(variant, nowArg, calm) {
+  /* clap: undefined = dáng thường; số 0..1 = đang vỗ tay (0 là hai tay chạm nhau) */
+  function drawChibiFigure(variant, nowArg, calm, clap) {
+    const cheer = clap !== undefined;
     const now = nowArg || performance.now();
     const enragedStatic = bossHP > 0 && (bossHP <= bossMax * .5 || enragedShown.has(stage));
     if (enragedStatic) drawEnrageAura(now, calm);
@@ -793,7 +809,8 @@
     }
     /* tay */
     ctx.lineCap = "round"; ctx.lineJoin = "round";
-    if (variant === 0) { /* Thầy Hiền: tay phải giơ dấu V */
+    if (cheer) { /* tay vỗ vẽ sau cùng để nằm trước thân */
+    } else if (variant === 0) { /* Thầy Hiền: tay phải giơ dấu V */
       ctx.strokeStyle = torsoCols[0]; ctx.lineWidth = 13;
       ctx.beginPath(); ctx.moveTo(-28, -118); ctx.quadraticCurveTo(-52, -128, -56, -146); ctx.stroke();
       ctx.strokeStyle = skin; ctx.lineWidth = 6;
@@ -894,8 +911,9 @@
       ctx.restore();
     }
     ctx.strokeStyle = enraged ? "#7A1F16" : "#3A2517"; ctx.lineWidth = enraged ? 5.5 : 4; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(-24, hy - (enraged ? 17 : 13)); ctx.lineTo(-7, hy - (enraged ? 5 : 8)); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(24, hy - (enraged ? 17 : 13)); ctx.lineTo(7, hy - (enraged ? 5 : 8)); ctx.stroke();
+    const browOut = enraged ? 17 : cheer ? 14 : 13, browIn = enraged ? 5 : cheer ? 16 : 8; // vui thì mày giãn ra
+    ctx.beginPath(); ctx.moveTo(-24, hy - browOut); ctx.lineTo(-7, hy - browIn); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(24, hy - browOut); ctx.lineTo(7, hy - browIn); ctx.stroke();
     /* mắt */
     const hurtNow = bossFlash && now - bossFlash < 450;
     for (const ex of [-14, 14]) {
@@ -938,7 +956,11 @@
     const bossAtk = attacking && attackAnim && attackAnim.from === "boss";
     const talkingNow = (talkingUntil && now < talkingUntil) || false;
     ctx.strokeStyle = "#6C3C28"; ctx.lineWidth = 2.8;
-    if (talkingNow) {
+    if (cheer) { /* cười tươi */
+      ctx.fillStyle = "#A83A44";
+      ctx.beginPath(); ctx.moveTo(-11, hy + 20); ctx.quadraticCurveTo(0, hy + 37, 11, hy + 20); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#4A3228"; ctx.lineWidth = 2; ctx.stroke();
+    } else if (talkingNow) {
       const oh = reduced ? 6 : 4.5 + 3.5 * Math.abs(Math.sin(now / 75));
       ctx.fillStyle = "#A83A44";
       ctx.beginPath(); ctx.ellipse(0, hy + 24, 9.5, oh, 0, 0, 6.29); ctx.fill();
@@ -952,6 +974,29 @@
       for (let i = 1; i <= 4; i++) ctx.lineTo(-11 + i * 5.5, hy + 23 + (i % 2 ? 3.6 : 0));
       ctx.stroke();
     }
+    if (cheer) drawClapArms(torsoCols[variant], skin, clap);
+  }
+  function drawClapArms(sleeve, skin, clap) {
+    const gap = 3 + 17 * clap;
+    ctx.save();
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for (const d of [-1, 1]) {
+      for (const [lw, col] of [[17, "rgba(20,14,10,.85)"], [12.5, sleeve]]) {
+        ctx.strokeStyle = col; ctx.lineWidth = lw;
+        ctx.beginPath(); ctx.moveTo(d * 30, -115); ctx.quadraticCurveTo(d * 49, -86, d * (gap + 8), -95); ctx.stroke();
+      }
+      ctx.save(); ctx.translate(d * gap, -101); ctx.rotate(d * .22);
+      ctx.fillStyle = skin; ctx.strokeStyle = "rgba(74,50,40,.9)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(0, 0, 6.5, 12, 0, 0, 6.29); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    if (clap < .2) { /* tia "bốp" lúc hai tay chạm nhau */
+      ctx.strokeStyle = "#FFE9A3"; ctx.lineWidth = 3;
+      for (const [x1, y1, x2, y2] of [[-9, -119, -16, -129], [0, -121, 0, -133], [9, -119, 16, -129]]) {
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      }
+    }
+    ctx.restore();
   }
 
   function drawNamePlate(x, y, text, s, alpha) {
@@ -2137,6 +2182,119 @@
     }
   }
 
+  /* ---------- Đột phá cảnh giới (màn thắng) ---------- */
+  /* ba thầy lần lượt đứng dậy rồi vỗ tay chúc mừng */
+  function drawCheeringTeachers(el, now, slots) {
+    slots.forEach((q, i) => {
+      const t0 = ascend.T.RISE + i * ascend.T.RISE_GAP;
+      if (el < t0) return;
+      const k = easeOut3(clamp((el - t0) / ascend.T.RISE_MS, 0, 1));
+      const stood = k > .96;
+      const phase = reduced ? .6 : Math.abs(Math.sin((now / 360 + i * .17) * Math.PI));
+      const hop = (reduced || !stood) ? 0 : Math.max(0, Math.sin(now / 230 + i * 2.1)) * 5;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, k * 1.6);
+      ctx.translate(q.x, q.y);
+      ctx.fillStyle = "rgba(0,0,0,.42)";
+      ctx.beginPath(); ctx.ellipse(0, 6 * q.s, 48 * q.s, 9 * q.s, 0, 0, 6.29); ctx.fill();
+      ctx.scale(q.s, q.s);
+      ctx.translate(0, -hop);
+      ctx.rotate((1 - k) * (i === 0 ? -1.25 : 1.25));
+      drawChibiFigure(i, now, true, stood ? phase : 1);
+      ctx.restore();
+      if (stood) drawNamePlate(q.x, q.y + 9, BOSSES[i].short, q.s);
+    });
+  }
+  function drawAscension(now, dt) {
+    const el = now - ascendAt;
+    const W = BW, H = BH;
+    const textBottom = els.ascendCard ? els.ascendCard.offsetTop + els.ascendCard.offsetHeight + 8 : H * .25;
+    /* màn ngang thấp: khay nút nằm bên phải nên nhân vật được dùng hết chiều cao */
+    const sideTray = els.bottom.offsetWidth < W * .6;
+    const view = sideTray ? Object.assign({}, scene, { bottom: H - 8 }) : scene;
+    const plan = ascend.layout(view, textBottom, H);
+    const p = ascend.pose(el, scene, plan.hero, now);
+    const sh = ascend.shake(el);
+    ctx.save();
+    ctx.translate(sh.x, sh.y);
+    drawArenaBg(now / 1000, [
+      { x: p.x, s: p.s, top: p.x - 60 * p.s },
+      { x: p.x, s: p.s, top: p.x + 60 * p.s }
+    ], stage);
+    ascend.drawBack(el, now, p, W, H);
+    ctx.save(); ctx.translate(p.x, p.y); ctx.scale(p.s, p.s);
+    if (!ascend.drawHero(el, now)) drawPlayer(0, 0, 0, null, now);
+    ctx.restore();
+    drawCheeringTeachers(el, now, plan.teachers);
+    ascend.drawFront(el, now, p, W, H);
+    ctx.restore();
+  }
+  function ascendText(kicker, title, sub, phase) {
+    const card = els.ascendCard;
+    if (!card) return;
+    els.ascendKicker.textContent = kicker;
+    els.ascendTitle.textContent = title;
+    els.ascendSub.textContent = sub;
+    card.className = "";
+    void card.offsetWidth;
+    card.className = "show " + phase;
+  }
+  function ascendFinalText() {
+    const grade = hearts >= 3 ? "Thiên phẩm" : hearts === 2 ? "Địa phẩm" : "Huyền phẩm";
+    ascendText("Đột phá thành công", "Cử Nhân Kỳ", grade + " đạo cơ", "final");
+  }
+  function startAscension() {
+    ascending = true;
+    ascendAt = performance.now();
+    clearKoFx(); resetVisualFx(); bFloats = [];
+    els.sec.classList.add("ascending");
+    sceneDirty = true;
+    const T = ascend.T, token = gen;
+    const at = (ms, fn) => later(() => { if (token === gen && ascending) fn(); }, ms);
+    ascendText("Sinh viên kỳ · Đại viên mãn", "Đột phá", "Chuẩn bị phá cảnh", "calm");
+    sfx("tone", 110, 440, 2.4, "sine", .09);
+    at(T.GATHER, () => {
+      ascendText("Sinh viên kỳ · Đại viên mãn", "Tụ linh khí", "4 năm tích luỹ", "calm");
+      sfx("tone", 220, 880, 1.5, "triangle", .06);
+    });
+    at(T.CRACK, () => {
+      ascendText("Cảnh báo", "Bình cảnh rạn nứt", "Thiên kiếp giáng xuống", "warn");
+      sfx("noise", .35, .1, 600);
+    });
+    T.BOLTS.forEach(ms => at(ms, () => {
+      sfx("noise", .3, .22, 2200);
+      sfx("tone", 160, 40, .34, "sawtooth", .14);
+    }));
+    at(T.BURST, () => {
+      ascendFinalText();
+      sfx("noise", .6, .22, 800);
+      sfx("tone", 90, 30, .8, "sine", .22);
+      sfx("fanfare");
+    });
+    at(T.RISE + 2 * T.RISE_GAP + T.RISE_MS, () => {
+      announceArena("Ba thầy đứng dậy vỗ tay chúc mừng!");
+      for (let i = 0; i < 20; i++) sfx("noise", .05, .07 + .05 * Math.random(), 1500 + 900 * Math.random(), i * .16 + Math.random() * .05);
+    });
+    at(T.END, finishAscension);
+  }
+  function finishAscension() {
+    if (!ascending) return;
+    ascending = false;
+    /* dời mốc về sau đoạn cuối để bấm bỏ qua cũng ra đúng khung dư âm */
+    ascendAt = Math.min(ascendAt, performance.now() - ascend.T.END);
+    ascendFinalText();
+    els.sec.classList.remove("ascending");
+    sceneDirty = true;
+    focusEl(els.next);
+    drawStill();
+  }
+  function clearAscension() {
+    ascending = false; ascendAt = 0;
+    if (!els) return;
+    els.sec.classList.remove("ascending");
+    if (els.ascendCard) els.ascendCard.className = "";
+  }
+
   function drawBattle(now, frameDt) {
     /* đứng hình khi trúng đòn (hit-stop): giữ khung hình tại khoảnh khắc va chạm,
        vẫn rung nhẹ, rồi buông mọi thứ tiếp tục — nguyên tắc hits[].stop của PixelFX */
@@ -2146,6 +2304,7 @@
       shiftFxTime(hitFreeze.until - hitFreeze.t0);
       hitFreeze = null;
     }
+    if (ascendAt) { drawAscension(effNow, frozen ? 0 : frameDt); return; }
     const t = effNow / 1000;
     const { px, bx, groundY, s } = scene;
     drawArenaBg(t, [
@@ -2331,7 +2490,7 @@
   function loop(now) {
     rafId = 0;
     if (!active) return;
-    const fighting = battling && !won;
+    const fighting = (battling && !won) || ascending;
     const minGap = fighting ? 0 : 50;
     if (!lastDraw || now - lastDraw >= minGap) {
       const dt = lastFrameNow ? clamp((now - lastFrameNow) / 1000, 0, .05) : 1 / 60;
@@ -2563,6 +2722,7 @@
       burstAt(cx, cy + 16 * s, 18, "#FFFDF4");
       scatterPapers(cx, cy, s, 12);
     }
+    bFloats = []; /* dọn chữ bay sát thương vừa rồi để "HẠ GỤC!" không đè lên */
     addFloat(cx, cy - 150 * s, "HẠ GỤC!", "#FFD257", reduced ? 1.35 : 1.8);
     if (!reduced) addFloat(cx, cy - 105 * s, boss.short + " · ẢI " + (idx + 1), "#FFFDF4", .85);
     showKoBanner(idx);
@@ -2635,8 +2795,9 @@
               /* boss cuối một đòn hạ gục: nổi giận ngay khi vào trận để enrage không chết */
               if (BOSSES[stage].enrageOnEnter) enragedShown.add(stage);
               updBossTitle(); updBoss();
+              /* ẩn khay đáp án ngay từ lúc thẻ lãnh địa mở màn, thay vì chờ tới màn tuyệt kỹ */
+              els.sec.classList.add("introing");
               showRealmCard();
-              if (BOSSES[stage].enrageOnEnter) showEnrage();
               ensureScene();
               addFloat(BW / 2, scene.groundY - 250 * scene.s, BOSSES[stage].short + " XUẤT HIỆN!", "#FFE9A3");
               sfx("tone", 440, 880, .3, "triangle", .1);
@@ -2645,10 +2806,15 @@
               setOptsDisabled(true);
               focusEl(els.q);
               drawStill();
-              later(triggerBossIntro, 500);
+              /* xếp hàng nối tiếp: thẻ lãnh địa (1,25s) → nổi giận nếu có → tuyệt kỹ, không bắn cùng lúc */
+              if (BOSSES[stage].enrageOnEnter) {
+                if (reduced) showEnrage();
+                else later(() => { if (token === gen) showEnrage(); }, 1400);
+              }
+              later(triggerBossIntro, reduced ? 300 : (BOSSES[stage].enrageOnEnter ? 2650 : 1400));
             }, reduced ? 260 : 980);
           } else {
-            later(() => { if (token === gen) winBattle(false); }, reduced ? 260 : 820);
+            later(() => { if (token === gen) winBattle(false); }, reduced ? 260 : 1100);
           }
         } else {
           qIdx++;
@@ -2793,8 +2959,8 @@
     els.next.disabled = false;
     if (els.canvas) els.canvas.setAttribute("aria-label", skipped
       ? "Đã bỏ qua trận đấu trong sân đấu trường tốt nghiệp"
-      : "Sân đấu trường: cả 3 thầy đều đã gục ngã");
-    els.q.textContent = skipped ? "Bỏ qua trận đấu rồi, sang trang xác nhận tham dự nhé!" : "Cả 3 thầy đều gục ngã!";
+      : "Sân đấu trường: bạn đã thắng, ba thầy đứng vỗ tay chúc mừng");
+    els.q.textContent = skipped ? "Bỏ qua trận đấu rồi, sang trang xác nhận tham dự nhé!" : "Cả 3 thầy đứng dậy chúc mừng!";
     els.result.textContent = skipped
       ? "Đã bỏ qua trò chơi, cổng vào lễ đã mở!"
       : (hearts >= 3
@@ -2802,11 +2968,26 @@
         : "Hạ cả 3 thầy! Cổng vào lễ đã mở.");
     els.status.textContent = els.result.textContent;
     applyView();
+    if (!skipped && ascend && !reduced) {
+      stopLoop();
+      startAscension();
+      ensureScene();
+      syncArenaLayout();
+      startLoop();
+      drawStill();
+      return;
+    }
+    if (!skipped && ascend) { // giảm chuyển động: hiện thẳng khung cuối, không chớp/rung
+      ascendAt = performance.now() - ascend.T.END;
+      ascendFinalText();
+    }
     ensureScene();
     focusEl(els.next);
     syncArenaLayout();
-    rings.push({ x: scene.bx, y: scene.groundY - 100 * scene.s, t0: performance.now() });
-    burstAt(scene.bx, scene.groundY - 90 * scene.s, 40, "#FFD257");
+    if (!ascendAt) {
+      rings.push({ x: scene.bx, y: scene.groundY - 100 * scene.s, t0: performance.now() });
+      burstAt(scene.bx, scene.groundY - 90 * scene.s, 40, "#FFD257");
+    }
     sfx("fanfare");
     startLoop();
     drawStill();
@@ -2844,7 +3025,8 @@
     startLoop();
     drawStill();
     const token = gen;
-    later(() => { if (token === gen) triggerBossIntro(); }, reduced ? 300 : 650);
+    /* chờ thẻ lãnh địa mở màn xong (1,25s) rồi mới tung tuyệt kỹ, tránh hai băng chữ đè nhau */
+    later(() => { if (token === gen) triggerBossIntro(); }, reduced ? 300 : 1400);
   }
 
   /* ---------- Sự kiện ---------- */
@@ -2881,6 +3063,11 @@
     els.skipBattle.addEventListener("click", () => winBattle(true));
     els.next.addEventListener("click", () => { if (cfg.onNext) cfg.onNext(); });
     if (els.ko) els.ko.addEventListener("animationend", e => { if (e.target === els.ko) els.ko.classList.remove("show"); });
+    /* chạm vào sân để bỏ qua màn đột phá */
+    els.stage.addEventListener("click", finishAscension);
+    document.addEventListener("keydown", e => {
+      if (active && ascending && (e.key === "Escape" || e.key === "Enter" || e.key === " ")) { e.preventDefault(); finishAscension(); }
+    });
     document.addEventListener("keydown", onBossKeydown);
     if (mq) {
       mqHandler = () => {
@@ -2890,6 +3077,7 @@
         if (!active) return;
         sceneDirty = true;
         if (reduced) {
+          finishAscension();
           // đang mở băng tuyệt kỹ mà người dùng bật giảm chuyển động: gỡ băng ngay,
           // rút ngắn nốt intro/đòn đang chờ để không khoá đáp án lâu
           hideUltBanner(); clearKoFx();
@@ -2950,7 +3138,8 @@
       ult: qs("#bossUlt"), ultKicker: qs("#ultKicker"), ultName: qs("#ultName"),
       ko: qs("#bossKo"), koKicker: qs("#koKicker"), koName: qs("#koName"),
       enrage: qs("#bossEnrage"), enrageKicker: qs("#enrageKicker"), enrageName: qs("#enrageName"),
-      realmCard: qs("#realmCard"), realmKicker: qs("#realmKicker"), realmTitle: qs("#realmTitle"), realmSub: qs("#realmSub")
+      realmCard: qs("#realmCard"), realmKicker: qs("#realmKicker"), realmTitle: qs("#realmTitle"), realmSub: qs("#realmSub"),
+      ascendCard: qs("#ascendCard"), ascendKicker: qs("#ascendKicker"), ascendTitle: qs("#ascendTitle"), ascendSub: qs("#ascendSub")
     };
     if (els.q) els.q.tabIndex = -1;
     if (!els.sec || !els.canvas) return;
@@ -2960,6 +3149,7 @@
       ctx, scene: () => scene, reduced: () => reduced,
       clamp, easeOut3, heroFlash, drawStar4, windupMs: PLAYER_WINDUP_MS
     });
+    if (window.BossAscend) ascend = window.BossAscend.create({ ctx, clamp, reduced: () => reduced, hero: () => heroImgs });
     playerImg = new Image();
     playerImg.onload = drawStill;
     playerImg.onerror = () => { console.warn("Không tải được assets/player-graduate.svg, dùng hình dự phòng."); };
@@ -2967,6 +3157,14 @@
     playerImg.src = typeof cfg.asset === "function"
       ? cfg.asset("assets/player-graduate.svg")
       : "assets/player-graduate.svg" + v;
+    heroImgs = {};
+    for (const part of ["hairback", "body", "armhand", "armwave", "head", "tassel", "armright"]) {
+      const im = heroImgs[part] = new Image();
+      const path = "assets/hero/" + part + ".svg";
+      im.onload = drawStill;
+      const heroSrc = typeof cfg.asset === "function" ? cfg.asset(path) : path + v;
+      im.src = heroSrc + (heroSrc.includes("?") ? "&" : "?") + "h=20270102i";
+    }
     loadArenaImg("macbook", "assets/arena/macbook-pro.png", cfg);
     loadArenaImg("apple", "assets/arena/apple-logo.svg", cfg);
     loadArenaImg("siri", "assets/arena/siri.svg", cfg);
@@ -3004,6 +3202,7 @@
       stopSpeech();
       stopVoice();
       introAnim = null;
+      finishAscension();
       els.sec.classList.remove("introing");
       resetVisualFx();
     }

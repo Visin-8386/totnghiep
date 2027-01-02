@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500">
+<defs>
+  <radialGradient id="skin" cx="42%" cy="40%" r="70%">
+    <stop offset="0" stop-color="#ffe9d6"/><stop offset=".7" stop-color="#fdd5b6"/><stop offset="1" stop-color="#f3b995"/>
+  </radialGradient>
+  <linearGradient id="gown" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#4658a6"/><stop offset=".55" stop-color="#2d3a78"/><stop offset="1" stop-color="#1f2856"/>
+  </linearGradient>
+  <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3a3040"/><stop offset="1" stop-color="#1a141b"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#eaa62e"/>
+  </linearGradient>
+  <radialGradient id="iris" cx="50%" cy="70%" r="65%">
+    <stop offset="0" stop-color="#8a5a38"/><stop offset=".55" stop-color="#4a2a1a"/><stop offset="1" stop-color="#1d0f0a"/>
+  </radialGradient>
+</defs>
+<g id="legs" stroke="#33201a" stroke-width="5" stroke-linejoin="round">
+  <path d="M164 390 h33 l-2 72 h-28 z M203 390 h33 l-3 72 h-28 z" fill="#343746"/>
+  <path d="M167 457 h28 q3 19 -12 19 h-32 q-14 -3 -4 -12 q8 -7 20 -7 z" fill="#1f1b24"/>
+  <path d="M233 457 h-28 q-3 19 12 19 h32 q14 -3 4 -12 q-8 -7 -20 -7 z" fill="#1f1b24"/>
+</g>
+
+<!-- cổ -->
+  <path d="M184 205 L183 250 L200 265 L217 250 L216 205 Z" fill="#f6c3a0" stroke="#33201a" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M185 220 Q200 238 215 220 L215 214 L185 214 Z" fill="#dc9d7c"/>
+
+  <!-- áo cử nhân -->
+  <g stroke="#33201a" stroke-width="5" stroke-linejoin="round">
+    <path d="M180 240 Q154 244 137 262 Q132 330 118 410 Q158 426 200 424 Q242 426 282 410 Q268 330 263 262 Q246 244 220 240 Z" fill="url(#gown)"/>
+    <path d="M250 300 Q258 360 282 410 Q262 420 240 422 Q250 360 240 300 Z" fill="#1c244d" stroke="none"/>
+    <path d="M148 320 Q146 370 138 412 M256 340 Q258 380 266 414" fill="none" stroke="#1a2148" stroke-width="4" stroke-linecap="round"/>
+    <path d="M181 240 L200 314 L219 240 L200 258 Z" fill="#fffdf6" stroke-width="4"/>
+    <path d="M194 257 h12 l-3 10 l7 34 l-10 13 l-10 -13 l7 -34 z" fill="#d6382c" stroke-width="3.5"/>
+    <path d="M181 239 L166 245 L191 320 L190 423 L175 422 Z" fill="url(#gold)" stroke="none"/>
+    <path d="M219 239 L234 245 L209 320 L210 423 L225 422 Z" fill="url(#gold)" stroke="none"/>
+    <path d="M181 239 L166 245 L175 300 L175 422 L190 423 L191 320 Z M219 239 L234 245 L225 300 L225 422 L210 423 L209 320 Z" fill="url(#gold)" stroke-width="3.5"/>
+    <path d="M181 238 L200 256 L187 270 L176 246 Z M219 238 L200 256 L213 270 L224 246 Z" fill="#fff" stroke-width="3.5"/>
+  </g>
+</svg>

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500">
+<defs>
+  <radialGradient id="skin" cx="42%" cy="40%" r="70%">
+    <stop offset="0" stop-color="#ffe9d6"/><stop offset=".7" stop-color="#fdd5b6"/><stop offset="1" stop-color="#f3b995"/>
+  </radialGradient>
+  <linearGradient id="gown" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#4658a6"/><stop offset=".55" stop-color="#2d3a78"/><stop offset="1" stop-color="#1f2856"/>
+  </linearGradient>
+  <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3a3040"/><stop offset="1" stop-color="#1a141b"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#eaa62e"/>
+  </linearGradient>
+  <radialGradient id="iris" cx="50%" cy="70%" r="65%">
+    <stop offset="0" stop-color="#8a5a38"/><stop offset=".55" stop-color="#4a2a1a"/><stop offset="1" stop-color="#1d0f0a"/>
+  </radialGradient>
+</defs>
+<!-- đầu -->
+  <g stroke="#33201a" stroke-width="4.5" stroke-linejoin="round">
+    <path d="M149 163 Q134 158 137 176 Q140 194 155 192 Z M251 163 Q266 158 263 176 Q260 194 245 192 Z" fill="#f8c8a6"/>
+    <path d="M147 140 Q150 96 200 95 Q250 96 253 140 L251 178 Q247 198 228 214 Q212 229 200 229 Q188 229 172 214 Q153 198 149 178 Z" fill="url(#skin)"/>
+  </g>
+  <g><g class="eye">
+    <path d="M161 170 Q173 160 190 168 Q186 179 175 179 Q165 178 161 170 Z" fill="#fff"/>
+    <ellipse cx="177" cy="171" rx="7.6" ry="8" fill="url(#iris)"/><circle cx="177" cy="171" r="4" fill="#0f0806"/>
+    <path d="M158 170 Q172 158 191 167" fill="none" stroke="#21141a" stroke-width="4.8" stroke-linecap="round"/>
+    <path d="M167 180 Q175 182 183 179" fill="none" stroke="#c98a6c" stroke-width="1.8" stroke-linecap="round"/>
+  </g></g>
+  <g transform="translate(400 0) scale(-1 1)"><g class="eye">
+    <path d="M161 170 Q173 160 190 168 Q186 179 175 179 Q165 178 161 170 Z" fill="#fff"/>
+    <ellipse cx="177" cy="171" rx="7.6" ry="8" fill="url(#iris)"/><circle cx="177" cy="171" r="4" fill="#0f0806"/>
+    <path d="M158 170 Q172 158 191 167" fill="none" stroke="#21141a" stroke-width="4.8" stroke-linecap="round"/>
+    <path d="M167 180 Q175 182 183 179" fill="none" stroke="#c98a6c" stroke-width="1.8" stroke-linecap="round"/>
+  </g></g>
+  <circle cx="174" cy="168" r="2.6" fill="#fff"/><circle cx="220" cy="168" r="2.6" fill="#fff"/>
+  <!-- mũi, miệng -->
+  <path d="M202 177 Q203 186 205 191 Q204 194 198 193" fill="none" stroke="#c98463" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M188 206 Q200 215 213 205" fill="none" stroke="#9a453e" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M195 215 Q201 217 207 214" fill="none" stroke="#e09582" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- tóc mái hai bên -->
+  <path d="M149 178 Q134 152 140 124 Q138 82 186 76 Q214 62 238 80 Q268 86 264 124 Q270 150 252 180 Q253 158 245 142 Q245 154 239 160 Q238 132 218 112 Q226 108 224 100 Q214 126 188 136 Q168 142 162 160 Q158 148 162 138 Q150 152 149 178 Z" fill="url(#hair)" stroke="#17121c" stroke-width="4.5" stroke-linejoin="round"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M151 122 Q164 92 198 86 M232 90 Q248 98 254 116" stroke="#6a6288" stroke-width="6" opacity=".75"/>
+    <path d="M220 98 Q204 120 174 134 M224 96 Q242 112 248 138 M196 82 Q176 96 160 124" stroke="#0e0a12" stroke-width="2.2"/>
+  </g>
+
+  <!-- lông mày -->
+  <path d="M159 155 Q171 150 192 153.5 L191 156.5 Q173 154.5 160 158 Z M241 155 Q229 150 208 153.5 L209 156.5 Q227 154.5 240 158 Z" fill="#1d141a" stroke="#1d141a" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- kính mảnh -->
+  <g fill="none" stroke="#2a2430" stroke-width="2.8" stroke-linecap="round">
+    <rect x="154" y="159" width="41" height="28" rx="11"/><rect x="205" y="159" width="41" height="28" rx="11"/>
+    <path d="M195 168 Q200 164 205 168 M154 168 L140 166 M246 168 L260 166"/>
+    <path d="M159 168 q2 -5 8 -6 M210 168 q2 -5 8 -6" stroke="#fff" stroke-width="2" opacity=".8"/>
+  </g>
+
+  <!-- mũ cử nhân -->
+  <g stroke="#33201a" stroke-width="4.5" stroke-linejoin="round" transform="rotate(-7 200 62)">
+    <path d="M161 62 Q200 50 239 62 L242 84 Q200 72 158 84 Z" fill="#262a45"/>
+    <path d="M120 52 L120 59 L200 85 L280 59 L280 52 L200 77 Z" fill="#171a2e"/>
+    <path d="M120 52 L200 26 L280 52 L200 78 Z" fill="#343a63"/>
+    <path d="M139 52 L200 32 L261 52 L200 72 Z" fill="none" stroke="url(#gold)" stroke-width="2.8"/>
+    <ellipse cx="200" cy="51" rx="8" ry="5" fill="url(#gold)" stroke-width="3"/>
+    <path d="M200 51 Q160 52 130 63" fill="none" stroke="#33201a" stroke-width="7"/>
+    <path d="M200 51 Q160 52 130 63" fill="none" stroke="#ffcc4d" stroke-width="3.5"/>
+  </g>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500">
+<!-- bàn tay xoè khi giơ lên vẫy, cổ tay (126 368) -->
+<g transform="rotate(10 126 368)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M116 358 L137 358 C141 367 142 377 141 386 Q128 397 113 388 C111 378 112 368 116 358 Z" fill="#fdd5b6" stroke="#33201a" stroke-width="8"/>
+  <path d="M117 373 L103 387" fill="none" stroke="#33201a" stroke-width="15.9"/>
+  <path d="M117 373 L103 387" fill="none" stroke="#fdd5b6" stroke-width="9.5"/>
+  <path d="M137 384 L144 401" fill="none" stroke="#33201a" stroke-width="13.9"/>
+  <path d="M137 384 L144 401" fill="none" stroke="#fdd5b6" stroke-width="7.5"/>
+  <path d="M132 386 L135 410" fill="none" stroke="#33201a" stroke-width="14.9"/>
+  <path d="M132 386 L135 410" fill="none" stroke="#fdd5b6" stroke-width="8.5"/>
+  <path d="M117 385 L111 408" fill="none" stroke="#33201a" stroke-width="14.9"/>
+  <path d="M117 385 L111 408" fill="none" stroke="#fdd5b6" stroke-width="8.5"/>
+  <path d="M124.5 387 L123 414" fill="none" stroke="#33201a" stroke-width="15.4"/>
+  <path d="M124.5 387 L123 414" fill="none" stroke="#fdd5b6" stroke-width="9.0"/>
+  <path d="M116 358 L137 358 C141 367 142 377 141 386 Q128 397 113 388 C111 378 112 368 116 358 Z" fill="#fdd5b6"/>
+</g></svg>

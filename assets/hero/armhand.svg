@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500">
+<!-- bàn tay thả lỏng, cổ tay (126 368) -->
+<g transform="rotate(10 126 368)" stroke="#33201a" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M115 358 L138 358 C142 368 144 380 141 389 C138 399 128 402 120 398 C114 395 112 386 113 377 C113 370 114 364 115 358 Z" fill="#fdd5b6" stroke-width="4.2"/>
+  <path d="M117 369 C108 373 106 383 110 387 C114 391 119 386 120 379" fill="#fdd5b6" stroke-width="3.6"/>
+  <path d="M126 399 q-1 -5 0 -10 M134 397 q0 -5 1 -9" fill="none" stroke-width="2.8"/>
+</g></svg>
