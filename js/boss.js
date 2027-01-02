@@ -934,13 +934,110 @@
     ctx.restore();
   }
 
-  /* ---------- Nền đấu trường ---------- */
-  function drawArenaBg(t, beams) {
+  /* ---------- Nền đấu trường: mỗi thầy một "lãnh địa" riêng ---------- */
+  const DOMAINS = [
+    { top: "#47212C", mid: "#2A1420", bot: "#140F1D", beam: "rgba(255,180,80,.09)", floor: "rgba(255,210,140,.12)" },   // Thầy Hiền · Phòng phán quyết
+    { top: "#1D335E", mid: "#152344", bot: "#0D1426", beam: "rgba(120,220,255,.08)", floor: "rgba(140,220,255,.10)" }, // Thầy Trí · Thư viện tâm trí
+    { top: "#451423", mid: "#2A0E19", bot: "#120A11", beam: "rgba(255,90,74,.09)", floor: "rgba(255,90,80,.10)" }      // Thầy Wolf · Rừng máu
+  ];
+
+  function drawDomainScenery(d, t, angry) {
+    const gy = scene.groundY + 4, s = scene.s || 1;
+    ctx.save();
+    if (d === 0) {
+      /* Phòng phán quyết: cột đền cao + xà ngang + ký hiệu luật mờ */
+      const cols = [.07, .28, .72, .93];
+      for (const fx of cols) {
+        const x = BW * fx - 14 * s;
+        const cg = ctx.createLinearGradient(x, 0, x + 28 * s, 0);
+        cg.addColorStop(0, "rgba(18,7,12,.05)");
+        cg.addColorStop(.5, "rgba(18,7,12,.62)");
+        cg.addColorStop(1, "rgba(18,7,12,.05)");
+        ctx.fillStyle = cg; ctx.fillRect(x, 0, 28 * s, gy);
+        ctx.strokeStyle = angry ? "rgba(255,210,87,.32)" : "rgba(255,210,87,.16)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(x + 28 * s, 0); ctx.lineTo(x + 28 * s, gy); ctx.stroke();
+      }
+      const lintel = Math.max(28, scene.top - 6);
+      ctx.fillStyle = "rgba(20,8,12,.5)"; ctx.fillRect(0, lintel, BW, 14);
+      ctx.strokeStyle = angry ? "rgba(255,210,87,.35)" : "rgba(255,210,87,.18)";
+      ctx.beginPath(); ctx.moveTo(0, lintel + 14); ctx.lineTo(BW, lintel + 14); ctx.stroke();
+      if (!reduced) {
+        ctx.font = "700 " + Math.round(18 * s) + "px Oswald, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        const glyphs = ["§", "=", "¶", "!"];
+        for (let i = 0; i < 4; i++) {
+          ctx.globalAlpha = .1 + .06 * Math.sin(t * 1.6 + i * 1.3);
+          ctx.fillStyle = "#FFD257";
+          ctx.fillText(glyphs[i], BW * (.16 + i * .23), gy * (.34 + (i % 2) * .18));
+        }
+        ctx.globalAlpha = 1;
+      }
+    } else if (d === 1) {
+      /* Thư viện tâm trí: vòng lựa chọn đồng tâm + lưới kệ sách mờ */
+      ctx.strokeStyle = angry ? "rgba(159,232,255,.28)" : "rgba(159,232,255,.14)";
+      ctx.lineWidth = 1.6; ctx.setLineDash([10, 12]);
+      const cx = scene.bx, cy = gy - 150 * s;
+      for (let i = 1; i <= 3; i++) {
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(reduced ? 0 : t * (i % 2 ? .08 : -.06));
+        ctx.beginPath(); ctx.arc(0, 0, (70 + i * 62) * s, 0, 6.29); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.setLineDash([]);
+      ctx.strokeStyle = "rgba(120,200,255,.09)"; ctx.lineWidth = 1;
+      for (let i = 1; i <= 6; i++) {
+        const x = BW * i / 7;
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, gy); ctx.stroke();
+      }
+      for (let i = 1; i <= 4; i++) {
+        const y = gy * i / 5;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(BW, y); ctx.stroke();
+      }
+    } else {
+      /* Rừng máu: trăng máu mờ + răng cưa cây hai bên + sương đỏ */
+      const mx = scene.bx, my = Math.max(80, scene.top + 92), mr = 62 * s;
+      const moon = ctx.createRadialGradient(mx, my, 6, mx, my, mr * 1.5);
+      moon.addColorStop(0, angry ? "rgba(220,48,56,.4)" : "rgba(190,40,52,.24)");
+      moon.addColorStop(.6, "rgba(140,18,36,.14)");
+      moon.addColorStop(1, "rgba(100,8,20,0)");
+      ctx.fillStyle = moon; ctx.beginPath(); ctx.arc(mx, my, mr * 1.5, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "rgba(12,4,9,.62)";
+      for (const side of [0, 1]) {
+        for (let i = 0; i < 5; i++) {
+          const baseX = side ? BW - i * 34 * s : i * 34 * s;
+          const h = gy * (.55 + (i % 3) * .16);
+          const peak = baseX + (side ? -12 : 12) * s;
+          ctx.beginPath();
+          ctx.moveTo(baseX - 20 * s, gy);
+          ctx.lineTo(peak, gy - h);
+          ctx.lineTo(baseX + 20 * s, gy);
+          ctx.closePath(); ctx.fill();
+        }
+      }
+      const mist = ctx.createLinearGradient(0, gy - 90 * s, 0, gy);
+      mist.addColorStop(0, "rgba(255,60,60,0)");
+      mist.addColorStop(1, angry ? "rgba(220,40,50,.22)" : "rgba(170,30,45,.12)");
+      ctx.fillStyle = mist; ctx.fillRect(0, gy - 90 * s, BW, 90 * s);
+    }
+    ctx.restore();
+  }
+
+  function drawArenaBg(t, beams, domain) {
+    const d = (domain == null) ? -1 : domain;
+    const pal = d >= 0 ? DOMAINS[d] : null;
+    const angry = d >= 0 && enragedShown.has(d);
     const bg = ctx.createLinearGradient(0, 0, 0, BH);
-    bg.addColorStop(0, "#3A2B52"); bg.addColorStop(.55, "#241A35"); bg.addColorStop(1, "#140F1D");
+    if (pal) {
+      bg.addColorStop(0, pal.top);
+      bg.addColorStop(.55, pal.mid);
+      bg.addColorStop(1, pal.bot);
+    } else {
+      bg.addColorStop(0, "#3A2B52"); bg.addColorStop(.55, "#241A35"); bg.addColorStop(1, "#140F1D");
+    }
     ctx.fillStyle = bg; ctx.fillRect(0, 0, BW, BH);
+    if (pal) drawDomainScenery(d, t, angry);
     /* nón đèn neo thẳng vào vị trí nhân vật, không theo tỉ lệ cố định của khung */
-    ctx.fillStyle = "rgba(255,255,255,.07)";
+    ctx.fillStyle = pal ? pal.beam : "rgba(255,255,255,.07)";
     const gy = scene.groundY + 14;
     for (const b of (beams || [])) {
       const half = 86 * b.s;
@@ -949,6 +1046,13 @@
       ctx.lineTo(b.x + half, gy);
       ctx.lineTo(b.x - half, gy);
       ctx.closePath(); ctx.fill();
+    }
+    if (angry && pal) {
+      const halo = ctx.createRadialGradient(scene.bx, gy - 130 * scene.s, 10, scene.bx, gy - 130 * scene.s, 190 * scene.s);
+      halo.addColorStop(0, pal.beam);
+      halo.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(scene.bx, gy - 130 * scene.s, 190 * scene.s, 0, 6.29); ctx.fill();
     }
     ctx.fillStyle = "#fff";
     const starT = reduced ? 0 : t;
@@ -960,7 +1064,7 @@
     const floorY = scene.groundY + 4;
     if (floorY < BH) {
       const fg = ctx.createLinearGradient(0, floorY, 0, BH);
-      fg.addColorStop(0, "rgba(255,235,190,.10)"); fg.addColorStop(1, "rgba(0,0,0,.28)");
+      fg.addColorStop(0, pal ? pal.floor : "rgba(255,235,190,.10)"); fg.addColorStop(1, "rgba(0,0,0,.28)");
       ctx.fillStyle = fg; ctx.fillRect(0, floorY, BW, BH - floorY);
       ctx.strokeStyle = "rgba(255,255,255,.16)"; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(0, floorY); ctx.lineTo(BW, floorY); ctx.stroke();
@@ -1708,7 +1812,7 @@
     drawArenaBg(t, [
       { x: px, s, top: px - 60 * s },
       { x: bx, s, top: bx + 60 * s }
-    ]);
+    ], stage);
     drawKoBackdrop(effNow);
     const bossAtk = (attacking && attackAnim && attackAnim.from === "boss") ? attackAnim : null;
     const introK = introAnim ? clamp((effNow - introAnim.t0) / (introAnim.dur || BOSS_INTRO_MS), 0, 1) : 0;
