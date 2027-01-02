@@ -32,7 +32,7 @@
     }
   ];
 
-  const ARENA_IMG = { macbook: null, apple: null, siri: null, wolf: null };
+  const ARENA_IMG = { macbook: null, wolf: null };
   function loadArenaImg(key, path, cfg) {
     const im = new Image();
     im.onload = drawStill;
@@ -49,9 +49,9 @@
   ];
 
   const ENRAGE_THEME = [
-    { id: "law", kicker: "⚠ AI QUÁ TẢI · LUẬT LÀ LUẬT", burst: "#FFB347", tone: [220, 80, .42, "sawtooth", .14], noise: [.28, .18, 900] },
-    { id: "choice", kicker: "⚠ ĐƠN NGHỈ BỊ TỪ CHỐI!", burst: "#7FE9FF", tone: [660, 1320, .38, "sine", .12], noise: [.18, .1, 2600] },
-    { id: "wolf", kicker: "⚠ ROOT RỚT MÔN · SÓI MÁU", burst: "#FF3B3B", tone: [140, 55, .5, "sawtooth", .15], noise: [.32, .2, 520] }
+    { id: "law", kicker: "⚠ LÃNH ĐỊA BIẾN ĐỔI · PHÁN QUYẾT TỐI CAO", burst: "#FFB347", tone: [220, 80, .42, "sawtooth", .14], noise: [.28, .18, 900] },
+    { id: "choice", kicker: "⚠ LÃNH ĐỊA BIẾN ĐỔI · DROP TABLE", burst: "#7FE9FF", tone: [660, 1320, .38, "sine", .12], noise: [.18, .1, 2600] },
+    { id: "wolf", kicker: "⚠ LÃNH ĐỊA BIẾN ĐỔI · HUYẾT NGUYỆT", burst: "#FF3B3B", tone: [140, 55, .5, "sawtooth", .15], noise: [.32, .2, 520] }
   ];
 
   const QUESTIONS = [
@@ -118,6 +118,7 @@
   let bSparks = [], bFloats = [], rings = [], bStars = [], bPapers = [];
   let ultImpact = null, koFx = null, playerImpact = null, hitFreeze = null, bossHitAt = 0;
   const enragedShown = new Set();
+  let rageAt = [], domains = null;
   let ctx = null, moves = null, ascend = null, ascendAt = 0, ascending = false, heroImgs = null, playerImg = null, BW = 0, BH = 0, dpr = 0;
   let scene = { px: 0, bx: 0, groundY: 0, s: 1, top: 0, bottom: 0, x0: 0, stageW: 0, availH: 0 };
   let sceneDirty = true;
@@ -363,7 +364,7 @@
     battling = false; retry = false;
     stage = 0; bossMax = BOSSES[0].max; bossHP = bossMax; bossEnterAt = 0; bossDeadAt = 0;
     qIdx = 0; hearts = 3; combo = 0; qTimeLeft = Q_SECONDS;
-    enragedShown.clear();
+    enragedShown.clear(); rageAt = [];
     resetVisualFx();
     clearAscension();
     if (!els) return;
@@ -433,6 +434,7 @@
 
   /* Chỉ hiệu ứng/âm thanh/thông báo — không đổi HP, tim hay luật chơi */
   function showEnrage() {
+    if (rageAt[stage] == null) rageAt[stage] = performance.now();
     if (!els || !els.enrage) return;
     const th = ENRAGE_THEME[stage] || ENRAGE_THEME[0];
     ensureScene();
@@ -499,10 +501,10 @@
   function computeScene() {
     const wrapRect = els.stage.getBoundingClientRect();
     const fighting = battling || won;
-    let top, bottom;
+    let top, bottom, hud = 0;
     if (fighting) {
       // Desktop giữ nguyên 92 như cũ; chỉ đẩy xuống dưới HUD trên màn hình hẹp/thấp.
-      const hud = hudTop(wrapRect);
+      hud = hudTop(wrapRect);
       top = Math.min(92, hud);
       if (BW <= 480 || BH < 560) top = Math.min(hud, Math.min(BH * 0.34, 145));
       const bh = els.bottom.hidden ? 0 : els.bottom.getBoundingClientRect().height;
@@ -520,11 +522,11 @@
     const x0 = (BW - stageW) / 2;
 
     if (fighting) {
-      const s = clamp(Math.min(availH / 255, stageW / 470), 0.06, 1.9);
+      const s = clamp(Math.min(availH / 285, stageW / 470), 0.06, 1.6);
       const figH = 198 * s;
-      let groundY = top + (availH + figH) / 2;
-      groundY = Math.min(bottom, Math.max(top + figH, groundY));
-      scene = { px: x0 + stageW * .22, bx: x0 + stageW * .76, groundY, s, top, bottom, x0, stageW, availH };
+      const floorPad = clamp(availH * .1, 30, 52); // chừa chỗ cho bảng tên và mặt sàn
+      const groundY = Math.min(bottom, Math.max(top + figH, bottom - floorPad));
+      scene = { px: x0 + stageW * .22, bx: x0 + stageW * .76, groundY, s, top, bottom, x0, stageW, availH, hud };
     } else {
       const labelH = 30;
       const s = clamp(Math.min(Math.max(8, availH - labelH) / 205, stageW / 470), 0.06, 1.35);
@@ -1014,383 +1016,38 @@
     ctx.restore();
   }
 
-  /* ---------- Nền đấu trường: mỗi thầy một "lãnh địa" riêng ---------- */
-  const DOMAINS = [
-    { top: "#47212C", mid: "#2A1420", bot: "#140F1D", beam: "rgba(255,180,80,.16)",
-      floor: "rgba(255,200,120,.22)", floorMid: "rgba(110,32,30,.32)", edge: "rgba(255,210,87,.5)", grid: "rgba(255,210,87,.12)" },   // Thầy Hiền · Phòng phán quyết
-    { top: "#1D335E", mid: "#152344", bot: "#0D1426", beam: "rgba(120,220,255,.15)",
-      floor: "rgba(120,220,255,.2)", floorMid: "rgba(20,66,138,.34)", edge: "rgba(159,232,255,.5)", grid: "rgba(159,232,255,.11)" }, // Thầy Trí · Thư viện tâm trí
-    { top: "#451423", mid: "#2A0E19", bot: "#120A11", beam: "rgba(255,90,74,.16)",
-      floor: "rgba(255,90,80,.2)", floorMid: "rgba(88,14,32,.36)", edge: "rgba(255,90,90,.5)", grid: "rgba(255,90,90,.11)" }          // Thầy Wolf · Rừng máu
-  ];
-
-  /* Khung cửa sổ kính mờ dùng cho các "dấu ấn" riêng của từng thầy */
-  function drawGlassWin(x, y, w, h, border, dots) {
-    ctx.fillStyle = "rgba(10,8,16,.72)";
-    rrPath(x, y, w, h, 7 * (scene.s || 1)); ctx.fill();
-    ctx.strokeStyle = border; ctx.lineWidth = 1.4; ctx.stroke();
-    const bh = Math.max(10, 14 * (scene.s || 1));
-    ctx.fillStyle = "rgba(255,255,255,.1)"; ctx.fillRect(x, y, w, bh);
-    const cols = dots || ["#FF6B6B", "#FFD257", "#5DFF8A"];
-    for (let i = 0; i < 3; i++) {
-      ctx.fillStyle = cols[i];
-      ctx.beginPath(); ctx.arc(x + (8 + i * 9) * (scene.s || 1), y + bh / 2, 2.4 * (scene.s || 1), 0, 6.29); ctx.fill();
-    }
-    return y + bh;
+  /* ---------- Nền đấu trường: mỗi thầy một "lãnh địa" riêng (vẽ trong boss-domains.js) ---------- */
+  const RAGE_MS = 1300;          // lãnh địa biến đổi dần khi thầy nổi giận
+  function rageState(d, now) {
+    const at = rageAt[d];
+    if (at == null || !enragedShown.has(d)) return { rage: 0, age: 99 };
+    if (reduced) return { rage: bossHP > 0 && !won ? 1 : 0, age: 99 };
+    let k = clamp((now - at) / RAGE_MS, 0, 1);
+    /* hạ được thầy thì lãnh địa lắng xuống */
+    if (bossDeadAt && bossHP <= 0) k *= 1 - clamp((now - bossDeadAt) / 1500, 0, 1);
+    return { rage: k, age: Math.max(0, (now - at) / 1000) };
   }
-
-  function drawDomainScenery(d, t, angry) {
-    const gy = scene.groundY + 4, s = scene.s || 1;
-    ctx.save();
-    if (d === 0) {
-      /* THẦY HIỀN · Phòng phán quyết + đồ Apple + AI */
-      const cols = [.07, .28, .72, .93];
-      for (const fx of cols) {
-        const x = BW * fx - 14 * s;
-        const cg = ctx.createLinearGradient(x, 0, x + 28 * s, 0);
-        cg.addColorStop(0, "rgba(18,7,12,.05)");
-        cg.addColorStop(.5, "rgba(18,7,12,.62)");
-        cg.addColorStop(1, "rgba(18,7,12,.05)");
-        ctx.fillStyle = cg; ctx.fillRect(x, 0, 28 * s, gy);
-        ctx.fillStyle = "rgba(232,238,248,.06)"; ctx.fillRect(x + 11 * s, 0, 3 * s, gy);
-        ctx.strokeStyle = angry ? "rgba(255,210,87,.32)" : "rgba(255,210,87,.16)";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(x + 28 * s, 0); ctx.lineTo(x + 28 * s, gy); ctx.stroke();
-      }
-      const lintel = Math.max(28, scene.top - 6);
-      ctx.fillStyle = "rgba(20,8,12,.5)"; ctx.fillRect(0, lintel, BW, 14);
-      ctx.strokeStyle = angry ? "rgba(255,210,87,.35)" : "rgba(255,210,87,.18)";
-      ctx.beginPath(); ctx.moveTo(0, lintel + 14); ctx.lineTo(BW, lintel + 14); ctx.stroke();
-
-      /* MacBook Pro THẬT (PNG nền trong suốt) + mạng AI chiếu ngay trong màn hình */
-      const mw = Math.min(292 * s, BW * .5, 500), mh = mw * 643 / 800;
-      const mx = BW * .5 - mw / 2, my = Math.max(lintel + 16 * s, gy - mh - 22 * s);
-      if (ARENA_IMG.macbook && ARENA_IMG.macbook.complete && ARENA_IMG.macbook.naturalWidth) {
-        ctx.globalAlpha = angry ? .92 : .75;
-        ctx.drawImage(ARENA_IMG.macbook, mx, my, mw, mh);
-        ctx.globalAlpha = 1;
-      }
-      /* chiếu mạng nơ-ron AI vào đúng vùng màn hình đen của MacBook */
-      const sx = mx + mw * .095, sy = my + mh * .075, sw = mw * .63, sh = mh * .47;
-      ctx.save();
-      ctx.beginPath(); ctx.rect(sx, sy, sw, sh); ctx.clip();
-      ctx.fillStyle = "rgba(8,14,26,.55)"; ctx.fillRect(sx, sy, sw, sh);
-      const nodes = [];
-      for (let layer = 0; layer < 3; layer++) {
-        for (let k = 0; k < 3; k++) {
-          nodes.push({ x: sx + sw * (.18 + layer * .32), y: sy + sh * (.2 + k * .3), layer, k });
-        }
-      }
-      ctx.strokeStyle = angry ? "rgba(255,217,87,.85)" : "rgba(159,232,255,.65)"; ctx.lineWidth = 1.4;
-      for (const a of nodes) for (const b of nodes) {
-        if (b.layer !== a.layer + 1) continue;
-        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-      }
-      for (let i = 0; i < nodes.length; i++) {
-        const n = nodes[i];
-        const pulse = reduced ? 1 : .6 + .4 * Math.sin(t * 4 + i * .9);
-        ctx.globalAlpha = .65 + .35 * pulse;
-        ctx.fillStyle = angry ? "#FFD257" : "#9FE8FF";
-        ctx.beginPath(); ctx.arc(n.x, n.y, (3.2 + pulse * 1.6) * s, 0, 6.29); ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      ctx.restore();
-
-      /* logo Apple thật + biểu tượng Siri thật (SVG cục bộ) */
-      ctx.save();
-      if (ARENA_IMG.apple && ARENA_IMG.apple.complete && ARENA_IMG.apple.naturalWidth) {
-        ctx.globalAlpha = angry ? .42 : .26;
-        const asz = 58 * s;
-        ctx.drawImage(ARENA_IMG.apple, BW * .09, gy * .42 - asz / 2, asz * .84, asz);
-      }
-      if (ARENA_IMG.siri && ARENA_IMG.siri.complete && ARENA_IMG.siri.naturalWidth) {
-        const ssz = (angry ? 48 : 36) * s;
-        const pulse = reduced ? 1 : 1 + .08 * Math.sin(t * 7);
-        ctx.globalAlpha = angry ? .95 : .6;
-        ctx.drawImage(ARENA_IMG.siri, BW * .9 - ssz / 2, my + 22 * s - ssz / 2, ssz * pulse, ssz * pulse);
-      }
-      ctx.restore();
-
-      /* sân khấu Keynote: vòng đèn đồng tâm phía sau MacBook */
-      const kc = BW * .5, ky = gy - 130 * s;
-      for (let i = 0; i < 3; i++) {
-        ctx.save(); ctx.translate(kc, ky); ctx.rotate(reduced ? 0 : t * (i % 2 ? .12 : -.08));
-        ctx.strokeStyle = angry ? "rgba(255,210,87," + (.3 - i * .07) + ")" : "rgba(235,240,250," + (.16 - i * .04) + ")";
-        ctx.lineWidth = 2; ctx.setLineDash([24 * s, 16 * s]);
-        ctx.beginPath(); ctx.arc(0, 0, (108 + i * 46) * s, 0, 6.29); ctx.stroke();
-        ctx.restore();
-      }
-      ctx.setLineDash([]);
-
-      /* chip Apple Silicon "M · AI" (phải) + cân công lý "Luật là luật" (trái) */
-      const chipS = 58 * s, chipX = Math.min(BW * .84, mx + mw + 26 * s), chipY = my + 34 * s;
-      ctx.save(); ctx.globalAlpha = angry ? .95 : .65;
-      ctx.strokeStyle = angry ? "#FFD257" : "rgba(235,240,250,.6)"; ctx.lineWidth = 1.6;
-      for (let i = 1; i <= 5; i++) {
-        const off = chipS * i / 6;
-        ctx.beginPath();
-        ctx.moveTo(chipX + off, chipY - 7 * s); ctx.lineTo(chipX + off, chipY);
-        ctx.moveTo(chipX + off, chipY + chipS); ctx.lineTo(chipX + off, chipY + chipS + 7 * s);
-        ctx.moveTo(chipX - 7 * s, chipY + off); ctx.lineTo(chipX, chipY + off);
-        ctx.moveTo(chipX + chipS, chipY + off); ctx.lineTo(chipX + chipS + 7 * s, chipY + off);
-        ctx.stroke();
-      }
-      ctx.fillStyle = angry ? "rgba(90,22,20,.78)" : "rgba(16,20,32,.75)";
-      rrPath(chipX, chipY, chipS, chipS, 8 * s); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = angry ? "rgba(255,210,87,.7)" : "rgba(159,232,255,.5)";
-      rrPath(chipX + 9 * s, chipY + 9 * s, chipS - 18 * s, chipS - 18 * s, 4 * s); ctx.stroke();
-      ctx.fillStyle = angry ? "#FFD257" : "#E6EEF8";
-      ctx.font = "700 " + Math.max(8, Math.round(11 * s)) + "px Oswald, sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText("M · AI", chipX + chipS / 2, chipY + chipS / 2);
-
-      const jx = Math.max(BW * .1, mx - 78 * s), jy = my + 42 * s, jh = 60 * s;
-      ctx.strokeStyle = "#FFD257"; ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(jx, jy); ctx.lineTo(jx, jy + jh);
-      ctx.moveTo(jx - 28 * s, jy + 12 * s); ctx.lineTo(jx + 28 * s, jy + 12 * s);
-      ctx.moveTo(jx - 28 * s, jy + 12 * s); ctx.lineTo(jx - 34 * s, jy + 33 * s); ctx.lineTo(jx - 22 * s, jy + 33 * s); ctx.closePath();
-      ctx.moveTo(jx + 28 * s, jy + 12 * s); ctx.lineTo(jx + 22 * s, jy + 33 * s); ctx.lineTo(jx + 34 * s, jy + 33 * s); ctx.closePath();
-      ctx.stroke();
-      ctx.restore();
-    } else if (d === 1) {
-      /* THẦY TRÍ · Lãnh địa dữ liệu + bánh xe lựa chọn + tháp SQL + đơn nghỉ */
-      const cx = scene.bx, cy = gy - 150 * s;
-      /* bánh xe 3 lựa chọn A/B/C quay sau lưng thầy */
-      ctx.save(); ctx.translate(cx, cy); ctx.rotate(reduced ? 0 : t * (angry ? .28 : .08));
-      ctx.strokeStyle = angry ? "rgba(159,232,255,.42)" : "rgba(159,232,255,.2)";
-      ctx.lineWidth = 3;
-      const wr = 114 * s;
-      for (let i = 0; i < 3; i++) {
-        const a0 = i * 2.094 + .1, a1 = a0 + 1.86;
-        ctx.beginPath(); ctx.arc(0, 0, wr, a0, a1); ctx.stroke();
-        const am = (a0 + a1) / 2;
-        ctx.fillStyle = angry ? "rgba(159,232,255,.7)" : "rgba(159,232,255,.38)";
-        ctx.font = "700 " + Math.max(9, Math.round(13 * s)) + "px Oswald, sans-serif";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText("ABC"[i], Math.cos(am) * (wr + 16 * s), Math.sin(am) * (wr + 16 * s));
-      }
-      ctx.setLineDash([6 * s, 8 * s]); ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(0, 0, wr * .74, 0, 6.29); ctx.stroke();
-      ctx.setLineDash([]); ctx.restore();
-      /* hai tháp cơ sở dữ liệu SQL hai bên */
-      for (const fx of [.075, .925]) {
-        const dx = BW * fx, dy = gy * .46, dw = 34 * s, dh = 86 * s;
-        ctx.save();
-        ctx.fillStyle = "rgba(20,70,145,.32)"; ctx.strokeStyle = angry ? "rgba(159,232,255,.62)" : "rgba(159,232,255,.32)";
-        ctx.lineWidth = 1.5;
-        ctx.fillRect(dx - dw / 2, dy, dw, dh);
-        ctx.beginPath(); ctx.ellipse(dx, dy, dw / 2, 7 * s, 0, 0, 6.29); ctx.fill(); ctx.stroke();
-        for (let k = 1; k <= 3; k++) {
-          const yy = dy + k * dh / 3.5;
-          ctx.beginPath(); ctx.ellipse(dx, yy, dw / 2, 7 * s, 0, 0, Math.PI); ctx.stroke();
-        }
-        ctx.beginPath(); ctx.ellipse(dx, dy + dh, dw / 2, 7 * s, 0, 0, Math.PI); ctx.stroke();
-        if (!reduced) {
-          for (let k = 0; k < 4; k++) {
-            const p = (t * .45 + k * .25) % 1;
-            ctx.globalAlpha = (1 - p) * .7;
-            ctx.fillStyle = "#9FE8FF";
-            ctx.beginPath(); ctx.arc(dx + Math.sin(k * 2 + t) * 6 * s, dy + dh - p * dh, 1.8 * s, 0, 6.29); ctx.fill();
-          }
-          ctx.globalAlpha = 1;
-        }
-        ctx.restore();
-      }
-      ctx.strokeStyle = "rgba(120,200,255,.09)"; ctx.lineWidth = 1;
-      for (let i = 1; i <= 6; i++) {
-        const x = BW * i / 7;
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, gy); ctx.stroke();
-      }
-      for (let i = 1; i <= 4; i++) {
-        const y = gy * i / 5;
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(BW, y); ctx.stroke();
-      }
-      /* bảng truy vấn SQL đặt nửa dưới để bong bóng thoại không che */
-      const tx = BW * .5 - 120 * s, ty = Math.max(gy - 112 * s, scene.top + 40 * s), tw = 240 * s, th = 88 * s;
-      drawGlassWin(tx, ty, tw, th, angry ? "rgba(159,232,255,.45)" : "rgba(159,232,255,.22)", ["#9FE8FF", "#5AA8FF", "#2A5FA8"]);
-      ctx.font = "600 " + Math.max(8, Math.round(9.2 * s)) + "px ui-monospace, monospace";
-      ctx.textAlign = "left"; ctx.textBaseline = "middle";
-      const rows = ["SELECT * FROM LOP", "WHERE attend='YES'", "ORDER BY ten ASC;", "3 tiết · 1 thầy nghỉ"];
-      const rowH = (th - 18 * s) / 4;
-      for (let i = 0; i < rows.length; i++) {
-        const ry = ty + 18 * s + i * rowH;
-        if (i % 2 === 0) { ctx.fillStyle = "rgba(159,232,255,.07)"; ctx.fillRect(tx, ry, tw, rowH); }
-        ctx.fillStyle = i === 3 ? "rgba(255,143,143,.55)" : "rgba(180,235,255,.48)";
-        ctx.fillText(rows[i], tx + 10 * s, ry + rowH / 2);
-      }
-      /* giấy "ĐƠN NGHỈ" bay lơ lửng — nổi giận bị đóng dấu TỪ CHỐI */
-      const notes = [
-        { x: BW * .12, y: gy * .66, rot: -.12, w: 78, h: 48, main: true },
-        { x: BW * .82, y: gy * .24, rot: .16, w: 52, h: 32, main: false },
-        { x: BW * .2, y: gy * .26, rot: .08, w: 46, h: 28, main: false }
-      ];
-      for (let ni = 0; ni < notes.length; ni++) {
-        const nt = notes[ni];
-        const drift = reduced ? 0 : Math.sin(t * 1.5 + ni * 2) * 5 * s;
-        ctx.save();
-        ctx.translate(nt.x, nt.y + drift); ctx.rotate(nt.rot);
-        ctx.fillStyle = "rgba(255,253,244," + (nt.main ? .24 : .13) + ")";
-        rrPath(0, 0, nt.w * s, nt.h * s, 4 * s); ctx.fill();
-        ctx.strokeStyle = "rgba(255,253,244,.4)"; ctx.lineWidth = 1; ctx.stroke();
-        if (nt.main) {
-          ctx.fillStyle = "rgba(255,110,110,.8)";
-          ctx.fillRect(8 * s, 8 * s, 11 * s, 3.5 * s); ctx.fillRect(11.75 * s, 4.25 * s, 3.5 * s, 11 * s);
-          ctx.fillStyle = "rgba(255,253,244,.75)";
-          ctx.font = "700 " + Math.max(8, Math.round(9 * s)) + "px Oswald, sans-serif";
-          ctx.fillText("ĐƠN NGHỈ", 25 * s, 14 * s);
-          ctx.font = "600 " + Math.max(7, Math.round(7.5 * s)) + "px 'Be Vietnam Pro', sans-serif";
-          ctx.fillText("thầy xin nghỉ", 8 * s, 34 * s);
-          if (angry) {
-            ctx.save(); ctx.rotate(-.22);
-            ctx.strokeStyle = "rgba(255,80,80,.85)"; ctx.lineWidth = 2;
-            ctx.strokeRect(2 * s, 16 * s, 74 * s, 20 * s);
-            ctx.fillStyle = "rgba(255,90,90,.9)";
-            ctx.font = "700 " + Math.max(9, Math.round(12 * s)) + "px Oswald, sans-serif";
-            ctx.fillText("TỪ CHỐI!", 6 * s, 27 * s);
-            ctx.restore();
-          }
-        } else {
-          ctx.fillStyle = "rgba(255,110,110,.6)";
-          ctx.fillRect(6 * s, 6 * s, 8 * s, 2.5 * s); ctx.fillRect(8.75 * s, 3.25 * s, 2.5 * s, 8 * s);
-          ctx.fillStyle = "rgba(255,253,244,.5)";
-          ctx.font = "700 " + Math.max(7, Math.round(7.5 * s)) + "px Oswald, sans-serif";
-          ctx.fillText("NGHỈ", 20 * s, 12 * s);
-        }
-        ctx.restore();
-      }
-    } else {
-      /* THẦY WOLF · Rừng máu + trăng sói + giá server + mưa code + CMD/Linux */
-      const mx = scene.bx, my = Math.max(80, scene.top + 92), mr = 74 * s;
-      const moon = ctx.createRadialGradient(mx, my, 6, mx, my, mr * 1.45);
-      moon.addColorStop(0, angry ? "rgba(232,52,58,.5)" : "rgba(198,42,54,.32)");
-      moon.addColorStop(.6, "rgba(140,18,36,.16)");
-      moon.addColorStop(1, "rgba(100,8,20,0)");
-      ctx.fillStyle = moon; ctx.beginPath(); ctx.arc(mx, my, mr * 1.45, 0, 6.29); ctx.fill();
-      ctx.fillStyle = angry ? "rgba(150,18,30,.42)" : "rgba(110,16,30,.3)";
-      ctx.beginPath(); ctx.arc(mx, my, mr, 0, 6.29); ctx.fill();
-      ctx.strokeStyle = angry ? "rgba(255,100,90,.7)" : "rgba(255,100,90,.4)";
-      ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(mx, my, mr, 0, 6.29); ctx.stroke();
-      /* đầu sói thật khắc trong trăng máu */
-      if (ARENA_IMG.wolf && ARENA_IMG.wolf.complete && ARENA_IMG.wolf.naturalWidth) {
-        ctx.save();
-        ctx.globalAlpha = angry ? .82 : .58;
-        const ws = mr * 1.32;
-        ctx.drawImage(ARENA_IMG.wolf, mx - ws / 2, my - ws / 2, ws, ws);
-        ctx.restore();
-      }
-      ctx.fillStyle = "rgba(12,4,9,.62)";
-      for (const side of [0, 1]) {
-        for (let i = 0; i < 5; i++) {
-          const baseX = side ? BW - i * 34 * s : i * 34 * s;
-          const h = gy * (.55 + (i % 3) * .16);
-          const peak = baseX + (side ? -12 : 12) * s;
-          ctx.beginPath();
-          ctx.moveTo(baseX - 20 * s, gy);
-          ctx.lineTo(peak, gy - h);
-          ctx.lineTo(baseX + 20 * s, gy);
-          ctx.closePath(); ctx.fill();
-        }
-      }
-      const mist = ctx.createLinearGradient(0, gy - 90 * s, 0, gy);
-      mist.addColorStop(0, "rgba(255,60,60,0)");
-      mist.addColorStop(1, angry ? "rgba(220,40,50,.22)" : "rgba(170,30,45,.12)");
-      ctx.fillStyle = mist; ctx.fillRect(0, gy - 90 * s, BW, 90 * s);
-      /* giá server hai bên nháy đèn + màn hình xanh "RỚT MÔN" */
-      for (const side of [0, 1]) {
-        const rx = side ? BW * .9 : BW * .02, ry = gy * .24, rw = 46 * s, rh = gy * .52;
-        ctx.fillStyle = "rgba(8,10,14,.72)";
-        ctx.strokeStyle = angry ? "rgba(255,80,80,.45)" : "rgba(120,160,190,.28)";
-        ctx.lineWidth = 1.3;
-        rrPath(rx, ry, rw, rh, 4 * s); ctx.fill(); ctx.stroke();
-        for (let k = 0; k < 8; k++) {
-          const ky2 = ry + (10 + k * 11) * s;
-          if (ky2 + 5 * s > ry + rh) break;
-          ctx.fillStyle = "rgba(255,255,255,.06)"; ctx.fillRect(rx + 5 * s, ky2, rw - 10 * s, 5 * s);
-          const blink = reduced ? .7 : .45 + .55 * Math.sin(t * 6 + k * 1.7 + side * 3);
-          ctx.globalAlpha = blink;
-          ctx.fillStyle = (k + side) % 3 === 0 ? "#FF5A5A" : "#7BF59A";
-          ctx.beginPath(); ctx.arc(rx + rw - 9 * s, ky2 + 2.5 * s, 1.8 * s, 0, 6.29); ctx.fill();
-          ctx.globalAlpha = 1;
-        }
-      }
-      if (angry) {
-        const bx = BW * .9 + 3 * s, by = gy * .24 + 4 * s;
-        ctx.fillStyle = "rgba(0,72,190,.9)";
-        ctx.fillRect(bx, by, 40 * s, 24 * s);
-        ctx.fillStyle = "#FFFDF4";
-        ctx.font = "700 " + Math.max(6, Math.round(7.2 * s)) + "px Oswald, sans-serif";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText("RỚT MÔN :(", bx + 20 * s, by + 12 * s);
-      }
-      /* mưa code 0/1 rơi giữa rừng server */
-      if (!reduced) {
-        ctx.font = "600 " + Math.max(7, Math.round(9 * s)) + "px ui-monospace, monospace";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        for (let c = 0; c < 7; c++) {
-          const colX = BW * (.2 + c * .1);
-          for (let k = 0; k < 4; k++) {
-            const p = (t * .38 + c * .17 + k * .25) % 1;
-            ctx.globalAlpha = (1 - p) * (angry ? .34 : .18);
-            ctx.fillStyle = c % 2 ? "#FF6B6B" : "#7BF59A";
-            ctx.fillText((c + k) % 2 ? "1" : "0", colX, gy * .16 + p * gy * .62);
-          }
-        }
-        ctx.globalAlpha = 1;
-      }
-      /* CMD Windows */
-      const cw = 132 * s, ch = 76 * s, cx0 = BW * .09, cy0 = Math.max(scene.top + 24 * s, 64);
-      drawGlassWin(cx0, cy0, cw, ch, angry ? "rgba(255,120,110,.45)" : "rgba(140,190,255,.25)", ["#4A90E2", "#4A90E2", "#4A90E2"]);
-      ctx.font = "600 " + Math.max(7, Math.round(8 * s)) + "px ui-monospace, monospace";
-      ctx.textAlign = "left"; ctx.textBaseline = "middle";
-      const cmd = ["C:\\WOLF> dir /s *.exe", "C:\\WOLF> build.bat", "> OK · 0 error"];
-      ctx.fillText(cmd[0], cx0 + 7 * s, cy0 + 22 * s);
-      ctx.fillStyle = "rgba(235,240,255,.5)"; ctx.fillText(cmd[1], cx0 + 7 * s, cy0 + 40 * s);
-      ctx.fillStyle = "rgba(255,217,87,.6)"; ctx.fillText(cmd[2], cx0 + 7 * s, cy0 + 58 * s);
-      /* Terminal Linux */
-      const lx = BW * .65, ly = Math.max(scene.top + 46 * s, 84), lw = 138 * s, lh = 78 * s;
-      drawGlassWin(lx, ly, lw, lh, angry ? "rgba(255,90,90,.48)" : "rgba(123,245,154,.25)", ["#FF5F56", "#FFBD2E", "#27C93F"]);
-      const sh = ["root@wolf:~$ sudo make le", "$ chmod +x rot_mon.sh", "$ ./wolf --root"];
-      ctx.fillStyle = "rgba(123,245,154,.62)"; ctx.fillText(sh[0], lx + 7 * s, ly + 22 * s);
-      ctx.fillStyle = "rgba(200,245,210,.5)"; ctx.fillText(sh[1], lx + 7 * s, ly + 40 * s);
-      ctx.fillStyle = "rgba(123,245,154,.62)"; ctx.fillText(sh[2], lx + 7 * s, ly + 58 * s);
-    }
-    ctx.restore();
+  function domainView(d, now) {
+    const st = rageState(d, now);
+    const counting = battling && !won && !attacking && !introAnim && st.rage > 0;
+    return {
+      W: BW, H: BH, dpr, t: reduced ? 0 : now / 1000, hud: scene.hud || 0,
+      gy: scene.groundY, s: scene.s, px: scene.px, bx: scene.bx, stageW: scene.stageW,
+      rage: st.rage, rageAge: st.age,
+      urgency: counting ? clamp((8 - qTimeLeft) / 8, 0, 1) : 0
+    };
   }
 
   function drawArenaBg(t, beams, domain) {
-    const d = (domain == null) ? -1 : domain;
-    const pal = d >= 0 ? DOMAINS[d] : null;
-    const angry = d >= 0 && enragedShown.has(d);
+    if (domain != null && domains) {
+      domains.drawBack(domain, domainView(domain, t * 1000));
+      return;
+    }
     const bg = ctx.createLinearGradient(0, 0, 0, BH);
-    if (pal) {
-      bg.addColorStop(0, pal.top);
-      bg.addColorStop(.55, pal.mid);
-      bg.addColorStop(1, pal.bot);
-    } else {
-      bg.addColorStop(0, "#3A2B52"); bg.addColorStop(.55, "#241A35"); bg.addColorStop(1, "#140F1D");
-    }
+    bg.addColorStop(0, "#3A2B52"); bg.addColorStop(.55, "#241A35"); bg.addColorStop(1, "#140F1D");
     ctx.fillStyle = bg; ctx.fillRect(0, 0, BW, BH);
-    if (pal) drawDomainScenery(d, t, angry);
-    /* hai chùm đèn sân khấu quét chậm theo nhịp lãnh địa */
-    if (pal) {
-      const sweep = reduced ? 0 : Math.sin(t * .55) * BW * .16;
-      const gy0 = scene.groundY + 14;
-      ctx.save(); ctx.globalCompositeOperation = "lighter";
-      for (const side of [0, 1]) {
-        const ox = side ? BW * .92 : BW * .08;
-        const tx = (side ? BW * .62 : BW * .38) + (side ? -sweep : sweep);
-        const g = ctx.createLinearGradient(ox, 0, tx, gy0);
-        g.addColorStop(0, pal.beam); g.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.moveTo(ox - 12, 0); ctx.lineTo(ox + 12, 0);
-        ctx.lineTo(tx + 110 * scene.s, gy0); ctx.lineTo(tx - 110 * scene.s, gy0);
-        ctx.closePath(); ctx.fill();
-      }
-      ctx.restore();
-    }
     /* nón đèn neo thẳng vào vị trí nhân vật, không theo tỉ lệ cố định của khung */
-    ctx.fillStyle = pal ? pal.beam : "rgba(255,255,255,.07)";
+    ctx.fillStyle = "rgba(255,255,255,.07)";
     const gy = scene.groundY + 14;
     for (const b of (beams || [])) {
       const half = 86 * b.s;
@@ -1399,13 +1056,6 @@
       ctx.lineTo(b.x + half, gy);
       ctx.lineTo(b.x - half, gy);
       ctx.closePath(); ctx.fill();
-    }
-    if (angry && pal) {
-      const halo = ctx.createRadialGradient(scene.bx, gy - 130 * scene.s, 10, scene.bx, gy - 130 * scene.s, 190 * scene.s);
-      halo.addColorStop(0, pal.beam);
-      halo.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = halo;
-      ctx.beginPath(); ctx.arc(scene.bx, gy - 130 * scene.s, 190 * scene.s, 0, 6.29); ctx.fill();
     }
     ctx.fillStyle = "#fff";
     const starT = reduced ? 0 : t;
@@ -1418,12 +1068,11 @@
     if (floorY < BH) {
       const fh = BH - floorY, s = scene.s || 1;
       const fg = ctx.createLinearGradient(0, floorY, 0, BH);
-      fg.addColorStop(0, pal ? pal.floor : "rgba(255,235,190,.12)");
-      fg.addColorStop(.42, pal ? pal.floorMid : "rgba(60,45,80,.26)");
+      fg.addColorStop(0, "rgba(255,235,190,.12)");
+      fg.addColorStop(.42, "rgba(60,45,80,.26)");
       fg.addColorStop(1, "rgba(6,4,10,.72)");
       ctx.fillStyle = fg; ctx.fillRect(0, floorY, BW, fh);
-      /* lưới phối cảnh trên sàn lãnh địa */
-      ctx.strokeStyle = pal ? pal.grid : "rgba(255,255,255,.06)";
+      ctx.strokeStyle = "rgba(255,255,255,.06)";
       ctx.lineWidth = 1;
       const vp = BW * .5;
       for (let i = -8; i <= 8; i++) {
@@ -1433,24 +1082,14 @@
         const y = floorY + Math.pow(j / 6, 1.7) * fh;
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(BW, y); ctx.stroke();
       }
-      /* vệt sáng đường chân trời + vầng đèn phản chiếu dưới chân nhân vật */
-      ctx.strokeStyle = pal ? pal.edge : "rgba(255,255,255,.22)"; ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(255,255,255,.22)"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(0, floorY); ctx.lineTo(BW, floorY); ctx.stroke();
       for (const b of (beams || [])) {
         const pool = ctx.createRadialGradient(b.x, floorY + 14, 4, b.x, floorY + 14, 120 * b.s);
-        pool.addColorStop(0, pal ? pal.beam : "rgba(255,235,190,.14)");
+        pool.addColorStop(0, "rgba(255,235,190,.14)");
         pool.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = pool;
         ctx.beginPath(); ctx.ellipse(b.x, floorY + 14, 120 * b.s, 26 * b.s, 0, 0, 6.29); ctx.fill();
-      }
-      if (pal) {
-        ctx.save(); ctx.globalCompositeOperation = "lighter";
-        const ped = ctx.createRadialGradient(scene.bx, floorY, 6, scene.bx, floorY, 160 * s);
-        ped.addColorStop(0, angry ? pal.beam : "rgba(255,255,255,.1)");
-        ped.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = ped;
-        ctx.beginPath(); ctx.ellipse(scene.bx, floorY, 160 * s, 36 * s, 0, 0, 6.29); ctx.fill();
-        ctx.restore();
       }
     }
   }
@@ -2434,6 +2073,7 @@
       ctx.globalAlpha = .38 * (1 - (effNow - playerFlash) / 220); ctx.fillStyle = "#FF6B5E";
       ctx.beginPath(); ctx.arc(pX, groundY - 100 * s, 76 * s, 0, 6.29); ctx.fill(); ctx.globalAlpha = 1;
     }
+    if (domains) domains.drawFront(stage, domainView(stage, effNow));
     drawKoOverlay(effNow, frozen ? 0 : frameDt);
 
     /* hạt (đứng im trong lúc hit-stop) */
@@ -2793,13 +2433,15 @@
               bossMax = BOSSES[stage].max; bossHP = bossMax;
               bossDeadAt = 0; bossEnterAt = performance.now();
               /* boss cuối một đòn hạ gục: nổi giận ngay khi vào trận để enrage không chết */
-              if (BOSSES[stage].enrageOnEnter) enragedShown.add(stage);
+              if (BOSSES[stage].enrageOnEnter) {
+                enragedShown.add(stage);
+                rageAt[stage] = performance.now();
+              }
               updBossTitle(); updBoss();
               /* ẩn khay đáp án ngay từ lúc thẻ lãnh địa mở màn, thay vì chờ tới màn tuyệt kỹ */
               els.sec.classList.add("introing");
               showRealmCard();
               ensureScene();
-              addFloat(BW / 2, scene.groundY - 250 * scene.s, BOSSES[stage].short + " XUẤT HIỆN!", "#FFE9A3");
               sfx("tone", 440, 880, .3, "triangle", .1);
               qIdx++;
               renderQuestion();
@@ -3002,7 +2644,7 @@
     retry = false;
     stage = 0; bossMax = BOSSES[0].max; bossHP = bossMax;
     hearts = 3; qIdx = 0; combo = 0; qTimeLeft = Q_SECONDS;
-    enragedShown.clear(); resetVisualFx();
+    enragedShown.clear(); rageAt = []; resetVisualFx();
     bossDeadAt = 0; bossEnterAt = performance.now();
     battling = true; attacking = false; attackAnim = null; introAnim = null;
     if (els) {
@@ -3149,6 +2791,7 @@
       ctx, scene: () => scene, reduced: () => reduced,
       clamp, easeOut3, heroFlash, drawStar4, windupMs: PLAYER_WINDUP_MS
     });
+    if (window.BossDomains) domains = window.BossDomains.create({ ctx, images: ARENA_IMG, reduced: () => reduced });
     if (window.BossAscend) ascend = window.BossAscend.create({ ctx, clamp, reduced: () => reduced, hero: () => heroImgs });
     playerImg = new Image();
     playerImg.onload = drawStill;
@@ -3166,8 +2809,6 @@
       im.src = heroSrc + (heroSrc.includes("?") ? "&" : "?") + "h=20270102i";
     }
     loadArenaImg("macbook", "assets/arena/macbook-pro.png", cfg);
-    loadArenaImg("apple", "assets/arena/apple-logo.svg", cfg);
-    loadArenaImg("siri", "assets/arena/siri.svg", cfg);
     loadArenaImg("wolf", "assets/arena/wolf-icon.svg", cfg);
     bind();
     resetBattleState();
@@ -3193,6 +2834,7 @@
     if (!els) return;
     active = false;
     stopLoop();
+    if (domains) domains.clear();
     if (battling) {
       resetBattleState();
       applyView();

@@ -42,6 +42,7 @@ js/
   sfx.js                # Hiệu ứng âm thanh tổng hợp bằng Web Audio
   boss.js               # Game “Đấu trường tốt nghiệp” (canvas)
   boss-moves.js         # Hiệu ứng chiêu & va chạm của nhân vật trong đấu trường
+  boss-domains.js       # Ba lãnh địa của 3 thầy (bình thường ↔ nổi giận)
   app.js                # Điều phối 7 bước + RSVP + trang lễ
   admin.js              # Logic trang quản trị
 backend/

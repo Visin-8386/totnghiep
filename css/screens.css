@@ -441,6 +441,13 @@
   #vali #caseNext{min-height:40px;font-size:14px}
 }
 
+/* ---------- đấu trường: nhường sân cho lãnh địa ---------- */
+#dau-truong.battling #bossNext{display:none}
+@media (min-width:700px) and (min-height:621px){
+  #battleBottom{padding-left:max(14px,calc((100% - 860px)/2));padding-right:max(14px,calc((100% - 860px)/2))}
+  #quizOpts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+}
+
 /* ---------- giảm chuyển động ---------- */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{
