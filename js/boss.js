@@ -50,7 +50,7 @@
 
   const ENRAGE_THEME = [
     { id: "law", kicker: "⚠ AI QUÁ TẢI · LUẬT LÀ LUẬT", burst: "#FFB347", tone: [220, 80, .42, "sawtooth", .14], noise: [.28, .18, 900] },
-    { id: "choice", kicker: "⚠ SQL: NGHỈ LỚP? CHỌN ĐI!", burst: "#7FE9FF", tone: [660, 1320, .38, "sine", .12], noise: [.18, .1, 2600] },
+    { id: "choice", kicker: "⚠ ĐƠN NGHỈ BỊ TỪ CHỐI!", burst: "#7FE9FF", tone: [660, 1320, .38, "sine", .12], noise: [.18, .1, 2600] },
     { id: "wolf", kicker: "⚠ ROOT RỚT MÔN · SÓI MÁU", burst: "#FF3B3B", tone: [140, 55, .5, "sawtooth", .15], noise: [.32, .2, 520] }
   ];
 
@@ -1166,7 +1166,7 @@
       drawGlassWin(tx, ty, tw, th, angry ? "rgba(159,232,255,.45)" : "rgba(159,232,255,.22)", ["#9FE8FF", "#5AA8FF", "#2A5FA8"]);
       ctx.font = "600 " + Math.max(8, Math.round(9.2 * s)) + "px ui-monospace, monospace";
       ctx.textAlign = "left"; ctx.textBaseline = "middle";
-      const rows = ["SELECT * FROM LOP", "WHERE attend='YES'", "ORDER BY ten ASC;", "3 rows · 1 nghi"];
+      const rows = ["SELECT * FROM LOP", "WHERE attend='YES'", "ORDER BY ten ASC;", "3 tiết · 1 thầy nghỉ"];
       const rowH = (th - 18 * s) / 4;
       for (let i = 0; i < rows.length; i++) {
         const ry = ty + 18 * s + i * rowH;
@@ -1195,7 +1195,7 @@
           ctx.font = "700 " + Math.max(8, Math.round(9 * s)) + "px Oswald, sans-serif";
           ctx.fillText("ĐƠN NGHỈ", 25 * s, 14 * s);
           ctx.font = "600 " + Math.max(7, Math.round(7.5 * s)) + "px 'Be Vietnam Pro', sans-serif";
-          ctx.fillText("sức khỏe · trc giờ", 8 * s, 34 * s);
+          ctx.fillText("thầy xin nghỉ", 8 * s, 34 * s);
           if (angry) {
             ctx.save(); ctx.rotate(-.22);
             ctx.strokeStyle = "rgba(255,80,80,.85)"; ctx.lineWidth = 2;
