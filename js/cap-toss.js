@@ -13,6 +13,11 @@
   const mix = (a, b, k) => a + (b - a) * k;
   const hump = (t, a, b) => Math.sin(ramp(t, a, b) * Math.PI);
   const rnd = i => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+  const KK = 196 / 450; // hệ số SVG → toạ độ nhân vật, khớp boss-ascend
+  /* giày tĩnh: dựng Path2D một lần dùng mãi, khỏi parse chuỗi path mỗi frame */
+  const SHOE_R = new Path2D("M233 457 h-28 q-3 19 12 19 h32 q14 -3 4 -12 q-8 -7 -20 -7 z");
+  const SHOE_L = new Path2D("M167 457 h28 q3 19 -12 19 h-32 q-14 -3 -4 -12 q8 -7 20 -7 z");
+  let bubbleCache = { key: "", lines: [], tw: 0 }; // cách dòng bong bóng đo 1 lần theo cỡ canvas
   /* tay trái: [mốc ms, góc vai, góc khuỷu, độ vươn] */
   const ARM = [[1500, .75, .4, 1], [1800, .5, .2, 1], [2200, 2.4, 0, 1.3], [2420, 2.4, 0, 1.3],
     [2750, .95, .35, 1.2], [2900, 2.6, 0, 1.3], [3150, 2.3, .15, 1]];
@@ -40,7 +45,20 @@
       im[n].onload = ok;
       im[n].onerror = () => fail(new Error("Không tải được " + n + ".svg"));
       im[n].src = url("assets/hero/" + n + ".svg");
-    }))).then(() => im);
+    }))).then(() => {
+      /* nung mỗi lớp SVG thành bitmap một lần: vẽ SVG xoay/phóng mỗi frame khiến
+         trình duyệt phát lại toàn bộ path lên GPU — bitmap chỉ tốn 1 quad/frame */
+      const SS = 3, out = {};
+      for (const n of PARTS) {
+        const c = document.createElement("canvas");
+        c.width = Math.round(400 * KK * SS); c.height = Math.round(500 * KK * SS);
+        const g = c.getContext("2d");
+        g.scale(SS, SS);
+        g.drawImage(im[n], 0, 0, 400 * KK, 500 * KK);
+        out[n] = c;
+      }
+      return out;
+    });
   }
 
   /* vẽ khung hình tại thời điểm t (ms) */
@@ -107,11 +125,12 @@
       const cx = 200 + side * 19.5;
       const dx = -side * 28 * Math.sin(phase) * running;
       const lift = Math.max(0, -side * Math.cos(phase)) * 24 * running;
-      const leg = new Path2D(`M${cx - 16.5} 390 h33 L${cx + dx + 14} ${462 - lift} h-28 z`);
-      ctx.fillStyle = "#343746"; ctx.fill(leg); ctx.stroke(leg);
+      ctx.beginPath();
+      ctx.moveTo(cx - 16.5, 390); ctx.lineTo(cx + 16.5, 390);
+      ctx.lineTo(cx + dx + 14, 462 - lift); ctx.lineTo(cx + dx - 14, 462 - lift); ctx.closePath();
+      ctx.fillStyle = "#343746"; ctx.fill(); ctx.stroke();
       const out = side > 0 || running > 0; // đang chạy thì cả hai mũi giày hướng tới trước
-      const shoe = new Path2D(out ? "M233 457 h-28 q-3 19 12 19 h32 q14 -3 4 -12 q-8 -7 -20 -7 z"
-        : "M167 457 h28 q3 19 -12 19 h-32 q-14 -3 -4 -12 q8 -7 20 -7 z");
+      const shoe = out ? SHOE_R : SHOE_L;
       ctx.save(); ctx.translate(dx + (out && side < 0 ? -39 : 0), -lift);
       ctx.fillStyle = "#1f1b24"; ctx.fill(shoe); ctx.stroke(shoe); ctx.restore();
     });
@@ -180,16 +199,21 @@
       if (pop > 0) {
         const fontPx = Math.max(12.5, Math.min(16.5, W * .04));
         ctx.font = "700 " + fontPx + "px 'Be Vietnam Pro', Arial, sans-serif";
-        const maxW = Math.min(340, W * .8) - 28, lines = [];
-        let cur = "";
-        for (const w of SAY.split(" ")) {
-          const cand = cur ? cur + " " + w : w;
-          if (cur && ctx.measureText(cand).width > maxW) { lines.push(cur); cur = w; } else cur = cand;
+        const bKey = Math.round(W) + "|" + fontPx;
+        if (bubbleCache.key !== bKey) {
+          const maxW = Math.min(340, W * .8) - 28, lines = [];
+          let cur = "";
+          for (const w of SAY.split(" ")) {
+            const cand = cur ? cur + " " + w : w;
+            if (cur && ctx.measureText(cand).width > maxW) { lines.push(cur); cur = w; } else cur = cand;
+          }
+          if (cur) lines.push(cur);
+          let tw = 0;
+          for (const ln of lines) tw = Math.max(tw, ctx.measureText(ln).width);
+          bubbleCache = { key: bKey, lines, tw };
         }
-        if (cur) lines.push(cur);
+        const lines = bubbleCache.lines, tw = bubbleCache.tw;
         const padX = 14, padY = 10, lh = fontPx * 1.35;
-        let tw = 0;
-        for (const ln of lines) tw = Math.max(tw, ctx.measureText(ln).width);
         const bw = tw + padX * 2, bh = lines.length * lh + padY * 2;
         const headTop = toScreen([200, 58]), mouth = toScreen([202, 208]);
         const cx = clamp(mouth[0] + 30 * s, bw / 2 + 10, W - bw / 2 - 10);
@@ -226,7 +250,8 @@
         if (stopped) return;
         t0 = t0 || now;
         const t = still ? END : now - t0;
-        const W = canvas.clientWidth, H = canvas.clientHeight, d = Math.min(2, window.devicePixelRatio || 1);
+        /* trần DPR 1.5: canvas phủ kín màn, DPR 2 tốn gấp ~1,8 lần điểm ảnh để vẽ lại mỗi frame */
+        const W = canvas.clientWidth, H = canvas.clientHeight, d = Math.min(1.5, window.devicePixelRatio || 1);
         if (canvas.width !== Math.round(W * d)) canvas.width = Math.round(W * d);
         if (canvas.height !== Math.round(H * d)) canvas.height = Math.round(H * d);
         ctx.setTransform(d, 0, 0, d, 0, 0);
