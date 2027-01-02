@@ -41,6 +41,9 @@
 
   if (!Rsvp || !endpointState || !toastEl || !listRegion) return;
   const TOOLBAR_BTNS = [btnCsv, btnJson, btnReload, btnClear].filter(Boolean);
+  // Chỉ dựng 1 dạng hiển thị theo breakpoint (≥961px: bảng, ≤960px: thẻ) để giảm ~50% DOM.
+  const cardViewMq = window.matchMedia ? window.matchMedia("(max-width:960px)") : null;
+  const isCardView = () => cardViewMq ? cardViewMq.matches : window.innerWidth <= 960;
 
   /* ============================================================
      TRẠNG THÁI
@@ -349,9 +352,10 @@
     cardList.textContent = "";
 
     const hasVisible = indexed.length > 0;
+    const useCards = isCardView();
     emptyState.hidden = hasVisible;
-    tableWrap.hidden = !hasVisible;
-    cardsWrap.hidden = !hasVisible;
+    tableWrap.hidden = !hasVisible || useCards;
+    cardsWrap.hidden = !hasVisible || !useCards;
 
     if (!hasVisible) {
       let msg;
@@ -371,14 +375,11 @@
     }
     emptyState.textContent = "";
 
-    const fragT = document.createDocumentFragment();
-    const fragC = document.createDocumentFragment();
+    const frag = document.createDocumentFragment();
     indexed.forEach(item => {
-      fragT.appendChild(buildTableRow(item.row, item.no));
-      fragC.appendChild(buildCard(item.row, item.no));
+      frag.appendChild(useCards ? buildCard(item.row, item.no) : buildTableRow(item.row, item.no));
     });
-    tableBody.appendChild(fragT);
-    cardList.appendChild(fragC);
+    (useCards ? cardList : tableBody).appendChild(frag);
   }
 
   /* ============================================================
@@ -457,7 +458,7 @@
         if (Array.isArray(state.remoteRows)) {
           state.remoteRows = state.remoteRows.filter(r => r.id !== id);
         }
-        refresh();
+        if (deleted % 25 === 0 || i === ids.length - 1) refresh();
       } catch (err) {
         failure = errorText(err);
         break;
@@ -550,10 +551,17 @@
     handleDelete(btn);
   });
 
+  if (cardViewMq) {
+    const onViewChange = () => renderList(getRows());
+    if (cardViewMq.addEventListener) cardViewMq.addEventListener("change", onViewChange);
+    else if (cardViewMq.addListener) cardViewMq.addListener(onViewChange);
+  }
   if (searchInput) {
+    let searchTimer = 0;
     searchInput.addEventListener("input", () => {
       state.query = searchInput.value || "";
-      renderList(getRows());
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => renderList(getRows()), 90);
     });
   }
   if (attendFilter) {

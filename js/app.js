@@ -42,11 +42,8 @@
   /* ---------- trạng thái điều hướng ---------- */
   let currentStep = -1, maxStep = 0, quickReturn = null;
   let wipeBusy = false, pendingHash = null;
-  const wipeTimers = new Set();
   function wipeLater(fn, ms) {
-    const id = setTimeout(() => { wipeTimers.delete(id); fn(); }, ms);
-    wipeTimers.add(id);
-    return id;
+    return setTimeout(fn, ms);
   }
 
   /* ============================================================
@@ -510,6 +507,7 @@
     s2Bars.forEach(b => {
       b.classList.remove("open");
       b.setAttribute("aria-expanded", "false");
+      b.tabIndex = 0;
       b.textContent = "BẤM ĐỂ MỞ";
     });
     s2Glitch.classList.remove("reveal");
@@ -524,19 +522,28 @@
     if (b.classList.contains("open")) return;
     b.classList.add("open");
     b.setAttribute("aria-expanded", "true");
+    b.tabIndex = -1;
     b.textContent = "ĐÃ MỞ";
     s2Glitch.classList.remove("reveal");
     void s2Glitch.offsetWidth;
     s2Glitch.classList.add("reveal");
   }
   s2Bars.forEach(b => b.addEventListener("click", () => openBar(b)));
+  let s2TiltRaf = 0, s2TiltEv = null;
   s2Card.addEventListener("pointermove", e => {
     if (REDUCED || currentStep !== 1 || e.pointerType === "touch" || s2Verify.disabled) return;
-    const r = s2Card.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width - 0.5;
-    const py = (e.clientY - r.top) / r.height - 0.5;
-    s2Card.style.transition = "transform .12s ease-out";
-    s2Card.style.transform = "perspective(900px) rotateX(" + (-py * 9).toFixed(2) + "deg) rotateY(" + (px * 11).toFixed(2) + "deg)";
+    s2TiltEv = e;
+    if (s2TiltRaf) return;
+    s2TiltRaf = requestAnimationFrame(() => {
+      s2TiltRaf = 0;
+      const ev = s2TiltEv;
+      if (!ev || REDUCED || currentStep !== 1 || s2Verify.disabled) return;
+      const r = s2Card.getBoundingClientRect();
+      const px = (ev.clientX - r.left) / r.width - 0.5;
+      const py = (ev.clientY - r.top) / r.height - 0.5;
+      s2Card.style.transition = "transform .12s ease-out";
+      s2Card.style.transform = "perspective(900px) rotateX(" + (-py * 9).toFixed(2) + "deg) rotateY(" + (px * 11).toFixed(2) + "deg)";
+    });
   });
   s2Card.addEventListener("pointerleave", () => {
     if (REDUCED) return;
@@ -578,7 +585,8 @@
     s3Handle.style.left = (S3_HANDLE_MIN + p * (S3_HANDLE_MAX - S3_HANDLE_MIN)).toFixed(1) + "px";
     if (s3CaseDone) return;
     if (p >= 0.95) { s3OpenCase(); return; }
-    s3Hint.textContent = p > 0.25 ? "Kéo tiếp… vali sắp mở!" : "Kéo cần kéo sang phải…";
+    const hint = p > 0.25 ? "Kéo tiếp… vali sắp mở!" : "Kéo cần kéo sang phải…";
+    if (s3Hint.textContent !== hint) s3Hint.textContent = hint;
   }
   function resetS3() {
     s3Gen++;
@@ -633,7 +641,8 @@
     if (!s3Drag) return;
     const dx = e.clientX - s3Drag.x;
     if (Math.abs(dx) > 12) s3DragMoved = true;
-    s3SetOpen(s3Drag.p + dx / S3_TRAVEL);
+    const fit = parseFloat(getComputedStyle(s3Zone.parentElement).getPropertyValue("--fit")) || 1;
+    s3SetOpen(s3Drag.p + dx / (S3_TRAVEL * fit));
   });
   function s3DragEnd() { s3Drag = null; s3DragId = null; }
   s3Handle.addEventListener("pointerup", s3DragEnd);
@@ -661,9 +670,6 @@
   const FLY_POSTER_WIDE = asset("assets/bay-poster-wide.jpg");
   const FLY_POSTER_TALL = asset("assets/bay-poster.jpg");
 
-  function s4SetState(st) {
-    s4Sec.dataset.state = st;
-  }
   function syncFlyPoster() {
     const want = window.innerWidth >= window.innerHeight ? FLY_POSTER_WIDE : FLY_POSTER_TALL;
     if (flyVideo.getAttribute("poster") !== want) flyVideo.setAttribute("poster", want);
@@ -733,7 +739,6 @@
   function setFlyPausedUI(stalled) {
     flyOverlay.classList.remove("playing");
     const t = flyVideo.currentTime || 0;
-    s4SetState(t > 0.2 ? "paused" : "idle");
     tlPlay.disabled = false;
     tlPlay.textContent = stalled
       ? "▶ Thử thả ảnh bay lại"
@@ -823,7 +828,6 @@
     try { flyVideo.pause(); } catch (err) { /* bỏ qua */ }
     pauseS4Clips();
     showFinale(true);
-    s4SetState("done");
     const firstFinale = !s4FinaleStarted;
     s4FinaleStarted = true;
     if (!REDUCED && firstFinale) {
@@ -853,7 +857,6 @@
       showFinale(true);
       flyOverlay.classList.remove("playing");
       try { flyVideo.pause(); } catch (err) { /* bỏ qua */ }
-      s4SetState("done");
       tlPlay.disabled = false;
       tlPlay.textContent = "✓ Xem xong 4 năm, vào đấu trường →";
       if (tlSkip) tlSkip.hidden = true;
@@ -867,7 +870,6 @@
       s4PlayToken++;
       flyOverlay.classList.remove("playing");
       const t = flyVideo.currentTime || 0;
-      s4SetState(t > 0.2 ? "paused" : "idle");
       tlPlay.disabled = false;
       tlPlay.textContent = t > 0.2 ? "▶ Bay tiếp (9 giây)" : "▶ Thả toàn bộ ảnh bay (9 giây)";
       if (tlSkip) tlSkip.hidden = false;
@@ -888,14 +890,12 @@
     pauseS4Clips();
     if (s4Done) {
       flyOverlay.classList.remove("playing");
-      s4SetState("done");
       if (tlSkip) tlSkip.hidden = true;
       return;
     }
     if (!flyVideo.ended) {
       const t = flyVideo.currentTime || 0;
       flyOverlay.classList.remove("playing");
-      s4SetState(t > 0.2 ? "paused" : "idle");
       tlPlay.disabled = false;
       tlPlay.textContent = t > 0.2 ? "▶ Bay tiếp (9 giây)" : "▶ Thả toàn bộ ảnh bay (9 giây)";
       if (tlSkip) tlSkip.hidden = false;
@@ -916,8 +916,8 @@
     if (s4Done) return;
     markS4Progress();
     showFinale(false);
+    if (document.activeElement === tlPlay && tlSkip) tlSkip.focus({ preventScroll: true });
     flyOverlay.classList.add("playing");
-    s4SetState("playing");
     tlPlay.disabled = true;
     tlPlay.textContent = "Ảnh đang bay chậm…";
     if (tlSkip) tlSkip.hidden = false;
@@ -941,7 +941,6 @@
     if (s4Done) return;
     tlPlay.disabled = false;
     tlPlay.textContent = "▶ Thử thả ảnh bay lại";
-    s4SetState("paused");
     if (tlSkip) tlSkip.hidden = false;
     flyStatus.textContent = "Không tải được video ảnh bay. Thử lại hoặc bấm “Bỏ qua video” để xem 15 clip.";
   }, true);
@@ -1492,7 +1491,7 @@
     try { cap.setPointerCapture(e.pointerId); } catch (err) { /* bỏ qua */ }
   });
   cap.addEventListener("pointermove", e => {
-    if (!capDrag || tossed) return;
+    if (!capDrag || tossed || REDUCED) return;
     const dy = Math.min(e.clientY - capDrag.y, 0);
     cap.style.transform = "translateY(" + dy.toFixed(1) + "px) rotate(" + (dy * 0.6).toFixed(1) + "deg)";
     if (dy < -90) toss();
@@ -1508,30 +1507,31 @@
 
   /* ---------- đếm ngược ---------- */
   let cdEnded = false;
+  function setTextIfChanged(el, v) { if (el && el.textContent !== v) el.textContent = v; }
   function tickCountdown() {
     const target = new Date(String(CFG.ceremonyISO || "")).getTime();
     if (!isFinite(target)) {
-      if (cdLabel) cdLabel.textContent = "CHƯA CẤU HÌNH THỜI GIAN LỄ";
+      setTextIfChanged(cdLabel, "CHƯA CẤU HÌNH THỜI GIAN LỄ");
       return;
     }
     const diff = target - Date.now();
     if (diff <= 0) {
-      if (cdCells.d) cdCells.d.textContent = "00";
-      if (cdCells.h) cdCells.h.textContent = "00";
-      if (cdCells.m) cdCells.m.textContent = "00";
-      if (cdCells.s) cdCells.s.textContent = "00";
-      if (cdLabel && !cdEnded) cdLabel.textContent = "LỄ ĐÃ DIỄN RA · CẢM ƠN BẠN ĐÃ ĐẾN DỰ";
+      setTextIfChanged(cdCells.d, "00");
+      setTextIfChanged(cdCells.h, "00");
+      setTextIfChanged(cdCells.m, "00");
+      setTextIfChanged(cdCells.s, "00");
+      if (!cdEnded) setTextIfChanged(cdLabel, "LỄ ĐÃ DIỄN RA · CẢM ƠN BẠN ĐÃ ĐẾN DỰ");
       cdEnded = true;
       return;
     }
     cdEnded = false;
     const days = Math.floor(diff / 86400000), hrs = Math.floor(diff / 3600000) % 24;
     const mins = Math.floor(diff / 60000) % 60, secs = Math.floor(diff / 1000) % 60;
-    if (cdCells.d) cdCells.d.textContent = pad2(days);
-    if (cdCells.h) cdCells.h.textContent = pad2(hrs);
-    if (cdCells.m) cdCells.m.textContent = pad2(mins);
-    if (cdCells.s) cdCells.s.textContent = pad2(secs);
-    if (cdLabel) cdLabel.textContent = "ĐẾM NGƯỢC TỚI GIỜ LỄ · T-MINUS";
+    setTextIfChanged(cdCells.d, pad2(days));
+    setTextIfChanged(cdCells.h, pad2(hrs));
+    setTextIfChanged(cdCells.m, pad2(mins));
+    setTextIfChanged(cdCells.s, pad2(secs));
+    setTextIfChanged(cdLabel, "ĐẾM NGƯỢC TỚI GIỜ LỄ · T-MINUS");
   }
 
   /* ---------- bản đồ click-to-load ---------- */
@@ -1544,7 +1544,7 @@
     const iframe = document.createElement("iframe");
     iframe.setAttribute("title", "Bản đồ Google tới " + place);
     iframe.setAttribute("loading", "lazy");
-    iframe.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
+    iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
     iframe.setAttribute("allowfullscreen", "");
     iframe.tabIndex = 0;
     mapFrameWrap.textContent = "";
@@ -1596,11 +1596,9 @@
         pauseS4Clips();
         flyOverlay.classList.remove("playing");
         if (s4Done) {
-          s4SetState("done");
           if (tlSkip) tlSkip.hidden = true;
         } else {
           const t = flyVideo.currentTime || 0;
-          s4SetState(t > 0.2 ? "paused" : "idle");
           tlPlay.disabled = false;
           tlPlay.textContent = t > 0.2 ? "▶ Bay tiếp (9 giây)" : "▶ Thả toàn bộ ảnh bay (9 giây)";
           if (tlSkip) tlSkip.hidden = false;
@@ -1651,7 +1649,9 @@
     maxStep = initial;
     switchScreen(initial, { initial: true, fromHash: true });
     tickCountdown();
-    setInterval(tickCountdown, 1000);
+    setInterval(() => {
+      if (currentStep === 6 && !document.hidden) tickCountdown();
+    }, 1000);
     if (!REDUCED) startAmbient();
     // Font tải xong có thể đổi chiều cao chữ → đo và fit lại màn hình đang mở.
     if (document.fonts && document.fonts.ready) {

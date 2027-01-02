@@ -158,7 +158,7 @@
       } else if (kind === 1) { /* CODE BÃO */
         ["<>", "{}", "bug", "</>"].forEach((lab, i) => {
           ctx.save(); ctx.scale(s, s); ctx.rotate(now / 300 + i * .8);
-          ctx.translate(-i * 28, Math.sin(now / 90 + i * 2) * 10);
+          ctx.translate(-i * 28 * s, Math.sin(now / 90 + i * 2) * 10 * s);
           ctx.fillStyle = hero > .2 ? "#FFFFFF" : "#EAF7FF"; ctx.fillRect(-19, -12, 38, 24);
           ctx.strokeStyle = th.accent; ctx.lineWidth = 2; ctx.strokeRect(-19, -12, 38, 24);
           ctx.fillStyle = "#181209"; ctx.font = "700 13px Oswald, sans-serif";

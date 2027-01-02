@@ -21,7 +21,7 @@
  *
  * Giao thức (JSON, POST, Content-Type: text/plain để tránh preflight CORS):
  *   { action: "submit", id?, name, phone, email, rel, attend, plus, msg, at, website }
- *        → { ok, id, updated, row, reminderSent } (công khai; "website" là bẫy bot)
+ *        → { ok, id, updated, reminderSent } (công khai; "website" là bẫy bot)
  *   { action: "list", token }            → { ok, rows: [...] }
  *   { action: "delete", token, id }      → { ok, deleted, id }
  *   Lỗi: { ok: false, error: "..." }     (HTTP vẫn là 200 do ContentService)

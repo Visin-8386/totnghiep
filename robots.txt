@@ -1,5 +1,7 @@
 # Trang quản trị admin.html đã có <meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
-# và không được liệt kê ở bất kỳ đâu trên thiệp. Tệp này chỉ là lớp bảo vệ bổ sung.
+# và không được liệt kê ở bất kỳ đâu trên thiệp. Tệp này chỉ có tác dụng
+# khi được phục vụ từ gốc miền (xem lưu ý bên dưới); trên project-site của
+# GitHub Pages nó không được crawler đọc.
 #
 # Lưu ý: với GitHub Pages dạng project site (https://<user>.github.io/totnghiep/), robots.txt
 # phải nằm ở gốc miền (https://<user>.github.io/robots.txt) mới được crawler áp dụng; tệp này

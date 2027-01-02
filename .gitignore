@@ -2,3 +2,8 @@
 _work/
 Chưa có tiêu đề-1-001/
 prompt-thiep-moi-gmail.md
+
+# Cache/build sinh ra bởi công cụ QR
+__pycache__/
+*.pyc
+qr/tools/.fontcache/

@@ -56,6 +56,7 @@ assets/
   favicon.png, icon-192.png, apple-touch-icon.png, og-cover.jpg
 ```
 Thư mục `_work/` (nháp, media gốc) và `Chưa có tiêu đề-1-001/` nằm trong `.gitignore`, không được đẩy lên.
+`qr.html` và `qr/` (bộ mã QR + gallery) hiện **chưa được commit** nên chưa có trên GitHub Pages; xem `qr/README.md` để chạy thử cục bộ.
 
 ## 3. Chạy thử trên máy
 
@@ -75,7 +76,7 @@ Mọi thông tin quan trọng nằm trong `window.SITE_CONFIG`:
 
 | Trường | Ý nghĩa |
 |---|---|
-| `version` | Chuỗi phiên bản tài nguyên (vd `"20261242"`). Dùng để chống cache cho video, poster và giọng 3 thầy do `app.js`/`boss.js` ghép `?v=`. **Mỗi lần sửa CSS/JS/media, tăng số này** trong `config.js` và thay `?v=20261242` trong `index.html`, `admin.html` |
+| `version` | Chuỗi phiên bản tài nguyên (hiện tại `"20270102"`). Dùng để chống cache cho video, poster và giọng 3 thầy do `app.js`/`boss.js` ghép `?v=`. **Mỗi lần sửa CSS/JS/media, tăng số này** trong `config.js` và thay `?v=20270102` trong `index.html`, `admin.html`, `404.html` |
 | `name`, `shortName` | Họ tên đầy đủ (in hoa) và tên ngắn trên nametag |
 | `school`, `course` | Trường/khu và khóa học |
 | `ceremonyISO` | Giờ bắt đầu lễ hiển thị cho khách, ISO 8601 có múi giờ, vd `"2027-01-15T09:00:00+07:00"` — dùng cho đồng hồ đếm ngược và nút Google Calendar. **Phải trùng `EVENT_ISO` trong `backend/Code.gs`** để email nhắc 24h đúng giờ |
@@ -105,7 +106,7 @@ Khi `rsvp.endpoint` còn trống, form chỉ lưu trên trình duyệt của kh�
    ```js
    var ADMIN_TOKEN = "DOI-MA-QUAN-TRI-DAI-VA-NGAU-NHIEN";
    ```
-   thành một chuỗi ngẫu nhiên dài (từ 20–40 ký tự, chữ + số). **Không** dùng giá trị mẫu, **không** đặt mã này trong `js/config.js` hay bất kỳ file nào của trang. Có thể đổi `SHEET_NAME` (mặc định `"RSVP"`); để trống `SPREADSHEET_ID` khi tạo script từ chính Sheet đó.
+   thành một chuỗi ngẫu nhiên dài (tối thiểu 12 ký tự theo `MIN_TOKEN_LENGTH`, nên dùng 20–40 ký tự chữ + số). **Không** dùng giá trị mẫu, **không** đặt mã này trong `js/config.js` hay bất kỳ file nào của trang. Có thể đổi `SHEET_NAME` (mặc định `"RSVP"`); để trống `SPREADSHEET_ID` khi tạo script từ chính Sheet đó.
 5. Bấm **Triển khai (Deploy) → Triển khai mới (New deployment)** → biểu tượng bánh răng → chọn **Ứng dụng web (Web app)**:
    - **Execute as**: *Me (Tôi)*
    - **Who has access**: *Anyone (Bất kỳ ai)*
@@ -213,7 +214,7 @@ Nếu tạo repo mới: push code → **Settings → Pages** → Deploy from a b
 - [ ] Nhắc lịch Gmail: menu **Thiệp tốt nghiệp → Gửi nhắc lịch thử cho chính tôi** nhận được email đẹp (mẫu vé mũ tốt nghiệp xanh rêu–vàng), đúng giờ 09:00, đúng địa chỉ, liên hệ tel/Zalo, **không có phần trang phục**, tiếng Việt không lỗi dấu; nút Maps/Thiệp/Calendar hoạt động, bản plain-text có URL Calendar; khách “Chưa chắc” hoặc không có Gmail **không** nhận; mỗi khách “Chắc chắn sẽ đến” chỉ nhận 1 lần (cột `remindedAt` có giá trị); bấm gửi lại không nhân đôi. Thử RSVP/sửa phiếu trong khung 24 giờ cuối: email nhắc gửi **ngay** khi lưu, nội dung ghi đúng số giờ còn lại, và thiệp báo đã gửi nhắc ngay.
 - [ ] Thư mời hàng loạt: **Gửi thư mời thử cho chính tôi** nhận đúng mẫu thiệp mới (nền kem, xanh rêu, vé sự kiện, giờ 09:00, không có 09:30), nút **Xác nhận tham dự** mở đúng `?khach=…#dang-ky`, nút thiệp/Calendar/Maps hoạt động, bản plain-text đủ link. Tab **Khách mời**: điền thử 2–3 dòng (một dòng `Thầy cô` tên “Cô Lan”, một dòng `Bạn bè`, một dòng thiếu Gmail) → **Gửi thư mời cho khách chưa gửi** báo đúng số lượng, chỉ gửi dòng hợp lệ, tự ghi `sentAt`, dòng lỗi Gmail bị bỏ qua và báo; chạy lại lần 2 không gửi trùng; **Gửi lại thư mời cho tất cả khách** hỏi xác nhận và gửi lại được.
 - [ ] Console trình duyệt không có lỗi CSP/CORS; Google Maps chỉ tải khi bấm **Xem bản đồ**; `404.html` hiển thị đúng 09:00 và liên hệ.
-- [ ] Kiểm tra nhanh tương phản chữ/nút (đã đạt WCAG AA theo bảng màu trong `css/app.css`, `css/admin.css`).
+- [ ] Kiểm tra nhanh tương phản chữ/nút: phần lớn đạt WCAG AA/AAA, nhưng vẫn còn vài điểm chưa đạt (chữ hero trên `css/admin.css`, thanh tiến trình trên nền xanh đậm ở `css/app.css`) cần xử lý riêng.
 
 ## 9. Xử lý sự cố thường gặp
 
@@ -222,7 +223,7 @@ Nếu tạo repo mới: push code → **Settings → Pages** → Deploy from a b
 | Trang ghi “Chế độ xem trước…” hoặc admin ghi “chưa cấu hình máy chủ” | `rsvp.endpoint` trong `js/config.js` còn trống hoặc dán sai URL | Dán URL Web App kết thúc `/exec`, tăng `version`, tải lại không dùng cache |
 | Gửi phiếu báo “Không kết nối được máy chủ…” | URL sai/chưa deploy, quyền *Anyone* chưa chọn, chưa cấp quyền, mạng chặn, hoặc CSP chưa cho phép domain | Kiểm tra URL `/exec` mở bằng trình duyệt thấy JSON; làm lại bước 5 mục 5; CSP `connect-src` trong `index.html`/`admin.html` phải có `https://script.google.com https://script.googleusercontent.com` (thêm domain khác nếu bạn dùng nơi khác) |
 | Admin báo “Mã quản trị không đúng.” | Nhập sai `ADMIN_TOKEN` (hoặc còn khoảng trắng) | Nhập đúng mã trong `Code.gs`; quên mã thì đổi `ADMIN_TOKEN` rồi tạo **New version** |
-| “Máy chủ chưa cấu hình ADMIN_TOKEN…” / “ADMIN_TOKEN quá ngắn…” | Chưa đổi giá trị mẫu hoặc mã dưới 12 ký tự | Đặt chuỗi ngẫu nhiên ≥ 20 ký tự, tạo **New version** |
+| “Máy chủ chưa cấu hình ADMIN_TOKEN…” / “ADMIN_TOKEN quá ngắn…” | Chưa đổi giá trị mẫu hoặc mã dưới 12 ký tự | Đặt chuỗi ngẫu nhiên ≥ 12 ký tự (nên 20–40), tạo **New version** |
 | Sửa `Code.gs` xong nhưng máy chủ vẫn chạy code cũ | Chưa tạo phiên bản triển khai mới | Deploy → Manage deployments → bút chì → Version: **New version** → Deploy |
 | “Trang tính RSVP không đúng mẫu cột.” | Tab `RSVP` đang có dữ liệu/cột khác mẫu | Đổi `SHEET_NAME` sang tên tab mới, hoặc xoá tab cũ để script tự tạo lại (nhớ sao lưu dữ liệu cũ) |
 | “Không tìm thấy Google Sheet…” / lỗi quyền với Sheet | Script độc lập không gắn với Sheet nào | Tạo Apps Script từ **Extensions** của chính Sheet đó, hoặc điền `SPREADSHEET_ID` (phần giữa `/d/…/edit`) |
@@ -237,10 +238,10 @@ Nếu tạo repo mới: push code → **Settings → Pages** → Deploy from a b
 
 ## 10. Ghi chú kỹ thuật & bảo mật
 
-- **Không inline script**, không `onclick=…`, không framework. CSP đặt bằng `<meta http-equiv="Content-Security-Policy">` ở `index.html` và `admin.html`; mọi mã nguồn là file riêng cùng gốc.
+- **Không inline script**, không `onclick=…`, không framework. CSP đặt bằng `<meta http-equiv="Content-Security-Policy">` ở `index.html` và `admin.html`; mọi mã nguồn là file riêng cùng gốc. Lưu ý: theo đặc tả CSP, `frame-ancestors` bị bỏ qua khi truyền qua `<meta>` và GitHub Pages không đặt HTTP header tuỳ chỉnh; `admin.html` có thêm frame-buster bằng JS khi bật JavaScript.
 - **Chống XSS**: cả trang thiệp lẫn admin chỉ dùng `textContent`/DOM API khi hiển thị dữ liệu người dùng; admin không dùng `innerHTML`.
 - **Chống CSV injection**: `RsvpCore.buildCsv` thêm dấu `'` trước ô bắt đầu bằng `= + - @`, và server cũng vô hiệu hoá các ô như vậy khi ghi Google Sheet.
-- **Riêng tư**: nội dung khách nhập (tên, SĐT, Gmail, lời nhắn) chỉ được gửi tới Apps Script của chủ nhân khi đã cấu hình; không có analytics, không nhúng mạng xã hội, không quảng cáo. Trang có nhúng **Google Fonts** (một yêu cầu tới `fonts.googleapis.com`/`fonts.gstatic.com`, lộ IP và user-agent cho Google; nếu cần tuyệt đối kín có thể tự host font). Giọng 3 thầy trong game do chủ thiệp cung cấp, chỉ dùng cục bộ trong thiệp. Google Maps là iframe chỉ tải sau khi người xem bấm.
+- **Riêng tư**: nội dung khách nhập (tên, SĐT, Gmail, lời nhắn) chỉ được gửi tới Apps Script của chủ nhân khi đã cấu hình; không có analytics, không nhúng mạng xã hội, không quảng cáo. Trang có nhúng **Google Fonts** (một yêu cầu tới `fonts.googleapis.com`/`fonts.gstatic.com`, lộ IP và user-agent cho Google; nếu cần tuyệt đối kín có thể tự host font). Giọng 3 thầy trong game do chủ thiệp cung cấp, chỉ dùng cục bộ trong thiệp. Google Maps là iframe chỉ tải sau khi người xem bấm, dùng `referrerpolicy="strict-origin-when-cross-origin"` để không gửi query `?khach=` sang Google.
 - **Khóa localStorage** (dùng chung `rsvp-core.js`): `totnghiep_rsvp_list` (danh sách phiếu trên máy khách), `totnghiep_rsvp` (phiếu gần nhất để điền sẵn), `totnghiep_rsvp_migrated_v2` (đánh dấu đã chuyển dữ liệu cũ); `sessionStorage`: `totnghiep_admin_token` (chỉ ở trang admin).
 - **Nhắc lịch Gmail**: nội dung email được tạo phía Apps Script (không phải HTML tĩnh trong repo), mọi trường lấy từ khách (họ tên, quan hệ…) đều được escape HTML trước khi chèn; chỉ gửi tới Gmail khách đã tự nguyện điền trong phiếu RSVP và đã xác nhận tham dự. Không gửi cho khách “Chưa chắc”. Dấu gửi lưu ở cột `remindedAt` trong Sheet; có thể xoá giá trị này trong Sheet nếu muốn khách đó được nhắc lại.
 - **Thư mời hàng loạt**: nội dung dựng phía Apps Script theo mẫu `Thiệp (2).html` (không tải file ngoài khi gửi), tên khách escape HTML, mỗi dòng tab `Khách mời` chỉ nhận 1 địa chỉ Gmail đơn; dấu gửi lưu ở cột `sentAt`; thao tác gửi khoá bằng `LockService` và luôn hỏi xác nhận trước khi gửi. Danh sách khách chỉ nằm trong Google Sheet của chủ nhân, không đưa lên trang tĩnh.
