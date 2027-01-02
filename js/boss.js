@@ -563,8 +563,87 @@
     ctx.restore();
   }
 
+  /* Vầng hào quang kiểu Siêu Saiyan khi boss nổi giận (chỉ vẽ, không đổi trạng thái game) */
+  function drawSaiyanAura(now, calm) {
+    const t = calm ? 0 : now / 1000;
+    const cx = 0, cy = -98;
+    const pulse = calm ? 1 : .88 + .12 * Math.sin(t * 10);
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+
+    /* lõi sáng & hào quang tỏa ra */
+    const bloom = ctx.createRadialGradient(cx, cy, 6, cx, cy, 132 * pulse);
+    bloom.addColorStop(0, "rgba(255,246,190,.62)");
+    bloom.addColorStop(.38, "rgba(255,176,54,.38)");
+    bloom.addColorStop(.72, "rgba(255,78,28,.18)");
+    bloom.addColorStop(1, "rgba(255,60,20,0)");
+    ctx.fillStyle = bloom;
+    ctx.beginPath(); ctx.arc(cx, cy, 132 * pulse, 0, 6.29); ctx.fill();
+
+    /* hai lớp gai lửa xoay ngược chiều */
+    const layers = [
+      { n: 16, r: 96, amp: 26, rot: t * .55, c0: "rgba(255,216,87,.66)", c1: "rgba(255,90,28,0)", w: .17 },
+      { n: 12, r: 62, amp: 18, rot: -t * .8, c0: "rgba(255,251,214,.86)", c1: "rgba(255,178,45,0)", w: .21 }
+    ];
+    for (const L of layers) {
+      for (let i = 0; i < L.n; i++) {
+        const a = -Math.PI / 2 + i * (6.28318 / L.n) + L.rot;
+        const len = L.r + (calm ? 0 : L.amp * Math.sin(t * 9 + i * 1.7));
+        const tx = cx + Math.cos(a) * len, ty = cy + Math.sin(a) * len;
+        const g = ctx.createLinearGradient(cx, cy, tx, ty);
+        g.addColorStop(0, L.c0); g.addColorStop(1, L.c1);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a - L.w) * 26, cy + Math.sin(a - L.w) * 26);
+        ctx.lineTo(tx, ty);
+        ctx.lineTo(cx + Math.cos(a + L.w) * 26, cy + Math.sin(a + L.w) * 26);
+        ctx.closePath(); ctx.fill();
+      }
+    }
+
+    /* vòng xung dưới chân */
+    const ringR = 48 + (calm ? 0 : 6 * Math.sin(t * 8));
+    ctx.strokeStyle = "rgba(255,217,87,.85)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(0, -2, ringR, 10, 0, 0, 6.29); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,92,40,.6)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(0, -2, ringR + 16, 14, 0, 0, 6.29); ctx.stroke();
+
+    if (!calm) {
+      /* tia lửa bay lên quanh thân */
+      for (let i = 0; i < 14; i++) {
+        const p = (t * .55 + i * .137) % 1;
+        const x = Math.sin(i * 2.3 + t * 2) * (34 + (i % 4) * 11);
+        const y = -18 - p * 210;
+        const sz = 2 + (i % 3);
+        ctx.globalAlpha = (1 - p) * .9;
+        ctx.fillStyle = i % 2 ? "#FFF3B0" : "#FF9A3C";
+        ctx.beginPath(); ctx.arc(x, y, sz, 0, 6.29); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      /* tia sét vàng chớp quanh hào quang */
+      const seed = Math.floor(now / 110);
+      for (let k = 0; k < 3; k++) {
+        const a = (seed * 1.7 + k * 2.1) % 6.28318;
+        let px = cx + Math.cos(a) * 52, py = cy + Math.sin(a) * 52;
+        ctx.beginPath(); ctx.moveTo(px, py);
+        for (let j = 1; j <= 4; j++) {
+          const aa = a + Math.sin(seed * 3 + k * 5 + j * 2) * .32;
+          const rr = 52 + j * 17;
+          px = cx + Math.cos(aa) * rr; py = cy + Math.sin(aa) * rr;
+          ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = "rgba(255,196,60,.75)"; ctx.lineWidth = 4.5; ctx.stroke();
+        ctx.strokeStyle = "#FFFDF4"; ctx.lineWidth = 1.8; ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
   function drawChibiFigure(variant, nowArg, calm) {
     const now = nowArg || performance.now();
+    const enragedStatic = bossHP > 0 && (bossHP <= bossMax * .5 || enragedShown.has(stage));
+    if (enragedStatic) drawSaiyanAura(now, calm);
     const skin = "#F5C6A8", skinD = "#E0A07D";
     const legCols = ["#31353C", "#2E4A8F", "#274A75"][variant];
     const torsoCols = ["#BCD6F2", "#2E4A8F", "#66705E"];
@@ -672,17 +751,10 @@
     ctx.fillStyle = "rgba(244,123,123,.5)";
     ctx.beginPath(); ctx.ellipse(-23, hy + 15, 8.5, 5, 0, 0, 6.29); ctx.fill();
     ctx.beginPath(); ctx.ellipse(23, hy + 15, 8.5, 5, 0, 0, 6.29); ctx.fill();
-    /* lông mày */
-    /* boss cuối có 20 HP (một đòn hạ gục) nên nổi giận ngay từ đầu để dòng enrage không chết */
-    const enraged = !calm && bossHP > 0 && (bossHP <= bossMax * .5 || enragedShown.has(stage));
+    /* lông mày + dấu gân giận (hào quang đã vẽ phía sau thân ở đầu hàm) */
+    const enraged = enragedStatic;
     if (enraged) {
-      const pulse = calm ? 1 : .85 + .15 * Math.sin((nowArg || 0) / 160);
       ctx.save();
-      const aura = ctx.createRadialGradient(0, hy - 10, 8, 0, hy - 10, 84);
-      aura.addColorStop(0, "rgba(255,72,42," + (.34 * pulse).toFixed(3) + ")");
-      aura.addColorStop(1, "rgba(255,72,42,0)");
-      ctx.fillStyle = aura;
-      ctx.beginPath(); ctx.arc(0, hy - 10, 84, 0, 6.29); ctx.fill();
       ctx.strokeStyle = "#FF5540"; ctx.lineWidth = 3; ctx.lineCap = "round";
       [-1, 1].forEach(dir => {
         const vx = dir * 31, vy = hy - 24;
