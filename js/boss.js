@@ -33,9 +33,9 @@
   ];
 
   const ENRAGE_THEME = [
-    { id: "law", kicker: "⚠ PHÁN QUYẾT · LUẬT LÀ LUẬT", burst: "#FFB347", tone: [220, 80, .42, "sawtooth", .14], noise: [.28, .18, 900] },
-    { id: "choice", kicker: "⚠ LỰA CHỌN CUỐI CÙNG", burst: "#7FE9FF", tone: [660, 1320, .38, "sine", .12], noise: [.18, .1, 2600] },
-    { id: "wolf", kicker: "⚠ SÓI MÁU · RỚT MÔN", burst: "#FF3B3B", tone: [140, 55, .5, "sawtooth", .15], noise: [.32, .2, 520] }
+    { id: "law", kicker: "⚠ AI QUÁ TẢI · LUẬT LÀ LUẬT", burst: "#FFB347", tone: [220, 80, .42, "sawtooth", .14], noise: [.28, .18, 900] },
+    { id: "choice", kicker: "⚠ SQL: NGHỈ LỚP? CHỌN ĐI!", burst: "#7FE9FF", tone: [660, 1320, .38, "sine", .12], noise: [.18, .1, 2600] },
+    { id: "wolf", kicker: "⚠ ROOT RỚT MÔN · SÓI MÁU", burst: "#FF3B3B", tone: [140, 55, .5, "sawtooth", .15], noise: [.32, .2, 520] }
   ];
 
   const QUESTIONS = [
@@ -941,11 +941,26 @@
     { top: "#451423", mid: "#2A0E19", bot: "#120A11", beam: "rgba(255,90,74,.09)", floor: "rgba(255,90,80,.10)" }      // Thầy Wolf · Rừng máu
   ];
 
+  /* Khung cửa sổ kính mờ dùng cho các "dấu ấn" riêng của từng thầy */
+  function drawGlassWin(x, y, w, h, border, dots) {
+    ctx.fillStyle = "rgba(10,8,16,.58)";
+    rrPath(x, y, w, h, 7 * (scene.s || 1)); ctx.fill();
+    ctx.strokeStyle = border; ctx.lineWidth = 1.2; ctx.stroke();
+    const bh = Math.max(10, 14 * (scene.s || 1));
+    ctx.fillStyle = "rgba(255,255,255,.07)"; ctx.fillRect(x, y, w, bh);
+    const cols = dots || ["#FF6B6B", "#FFD257", "#5DFF8A"];
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = cols[i];
+      ctx.beginPath(); ctx.arc(x + (8 + i * 9) * (scene.s || 1), y + bh / 2, 2.4 * (scene.s || 1), 0, 6.29); ctx.fill();
+    }
+    return y + bh;
+  }
+
   function drawDomainScenery(d, t, angry) {
     const gy = scene.groundY + 4, s = scene.s || 1;
     ctx.save();
     if (d === 0) {
-      /* Phòng phán quyết: cột đền cao + xà ngang + ký hiệu luật mờ */
+      /* THẦY HIỀN · Phòng phán quyết + đồ Apple + AI */
       const cols = [.07, .28, .72, .93];
       for (const fx of cols) {
         const x = BW * fx - 14 * s;
@@ -954,6 +969,7 @@
         cg.addColorStop(.5, "rgba(18,7,12,.62)");
         cg.addColorStop(1, "rgba(18,7,12,.05)");
         ctx.fillStyle = cg; ctx.fillRect(x, 0, 28 * s, gy);
+        ctx.fillStyle = "rgba(232,238,248,.06)"; ctx.fillRect(x + 11 * s, 0, 3 * s, gy);
         ctx.strokeStyle = angry ? "rgba(255,210,87,.32)" : "rgba(255,210,87,.16)";
         ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(x + 28 * s, 0); ctx.lineTo(x + 28 * s, gy); ctx.stroke();
@@ -962,19 +978,35 @@
       ctx.fillStyle = "rgba(20,8,12,.5)"; ctx.fillRect(0, lintel, BW, 14);
       ctx.strokeStyle = angry ? "rgba(255,210,87,.35)" : "rgba(255,210,87,.18)";
       ctx.beginPath(); ctx.moveTo(0, lintel + 14); ctx.lineTo(BW, lintel + 14); ctx.stroke();
-      if (!reduced) {
-        ctx.font = "700 " + Math.round(18 * s) + "px Oswald, sans-serif";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        const glyphs = ["§", "=", "¶", "!"];
-        for (let i = 0; i < 4; i++) {
-          ctx.globalAlpha = .1 + .06 * Math.sin(t * 1.6 + i * 1.3);
-          ctx.fillStyle = "#FFD257";
-          ctx.fillText(glyphs[i], BW * (.16 + i * .23), gy * (.34 + (i % 2) * .18));
+
+      /* cửa sổ macOS + mạng nơ-ron AI */
+      const wx = BW * .5 - 104 * s, wy = lintel + 30 * s, ww = 208 * s, wh = 112 * s;
+      const iy = drawGlassWin(wx, wy, ww, wh, angry ? "rgba(255,210,87,.42)" : "rgba(235,240,250,.24)");
+      ctx.fillStyle = "rgba(235,240,250,.32)";
+      ctx.font = "700 " + Math.max(8, Math.round(9 * s)) + "px ui-monospace, monospace";
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillText("AI · LAB", wx + 34 * s, wy + 6 * s + (iy - wy - 14 * s) / 2);
+      const nodes = [];
+      for (let layer = 0; layer < 3; layer++) {
+        for (let k = 0; k < 3; k++) {
+          nodes.push({ x: wx + (38 + layer * 66) * s, y: iy + (18 + k * 34) * s, layer, k });
         }
-        ctx.globalAlpha = 1;
       }
+      ctx.strokeStyle = angry ? "rgba(255,217,87,.5)" : "rgba(159,232,255,.28)"; ctx.lineWidth = 1;
+      for (const a of nodes) for (const b of nodes) {
+        if (b.layer !== a.layer + 1) continue;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        const pulse = reduced ? 1 : .65 + .35 * Math.sin(t * 4 + i * .9);
+        ctx.globalAlpha = .45 + .4 * pulse;
+        ctx.fillStyle = angry ? "#FFD257" : "#9FE8FF";
+        ctx.beginPath(); ctx.arc(n.x, n.y, (3.2 + pulse * 1.4) * s, 0, 6.29); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
     } else if (d === 1) {
-      /* Thư viện tâm trí: vòng lựa chọn đồng tâm + lưới kệ sách mờ */
+      /* THẦY TRÍ · SQL + đơn nghỉ lớp + vòng lựa chọn */
       ctx.strokeStyle = angry ? "rgba(159,232,255,.28)" : "rgba(159,232,255,.14)";
       ctx.lineWidth = 1.6; ctx.setLineDash([10, 12]);
       const cx = scene.bx, cy = gy - 150 * s;
@@ -993,8 +1025,36 @@
         const y = gy * i / 5;
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(BW, y); ctx.stroke();
       }
+      /* bảng truy vấn SQL đặt nửa dưới để bong bóng thoại không che */
+      const tx = BW * .5 - 120 * s, ty = Math.max(gy - 112 * s, scene.top + 40 * s), tw = 240 * s, th = 88 * s;
+      drawGlassWin(tx, ty, tw, th, angry ? "rgba(159,232,255,.45)" : "rgba(159,232,255,.22)", ["#9FE8FF", "#5AA8FF", "#2A5FA8"]);
+      ctx.font = "600 " + Math.max(8, Math.round(9.2 * s)) + "px ui-monospace, monospace";
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      const rows = ["SELECT * FROM LOP", "WHERE attend='YES'", "ORDER BY ten ASC;", "3 rows · 1 nghi"];
+      const rowH = (th - 18 * s) / 4;
+      for (let i = 0; i < rows.length; i++) {
+        const ry = ty + 18 * s + i * rowH;
+        if (i % 2 === 0) { ctx.fillStyle = "rgba(159,232,255,.07)"; ctx.fillRect(tx, ry, tw, rowH); }
+        ctx.fillStyle = i === 3 ? "rgba(255,143,143,.55)" : "rgba(180,235,255,.48)";
+        ctx.fillText(rows[i], tx + 10 * s, ry + rowH / 2);
+      }
+      /* giấy "ĐƠN NGHỈ · SỨC KHỎE" góc dưới trái */
+      ctx.save();
+      const nx = BW * .13, ny = gy * .66;
+      ctx.translate(nx, ny); ctx.rotate(-.12);
+      ctx.fillStyle = "rgba(255,253,244,.2)";
+      rrPath(0, 0, 78 * s, 48 * s, 4 * s); ctx.fill();
+      ctx.strokeStyle = "rgba(255,253,244,.4)"; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = "rgba(255,110,110,.75)";
+      ctx.fillRect(8 * s, 8 * s, 11 * s, 3.5 * s); ctx.fillRect(11.75 * s, 4.25 * s, 3.5 * s, 11 * s);
+      ctx.fillStyle = "rgba(255,253,244,.7)";
+      ctx.font = "700 " + Math.max(8, Math.round(9 * s)) + "px Oswald, sans-serif";
+      ctx.fillText("ĐƠN NGHỈ", 25 * s, 14 * s);
+      ctx.font = "600 " + Math.max(7, Math.round(7.5 * s)) + "px 'Be Vietnam Pro', sans-serif";
+      ctx.fillText("sức khỏe · trc giờ", 8 * s, 34 * s);
+      ctx.restore();
     } else {
-      /* Rừng máu: trăng máu mờ + răng cưa cây hai bên + sương đỏ */
+      /* THẦY WOLF · Rừng máu + Windows CMD + Linux terminal */
       const mx = scene.bx, my = Math.max(80, scene.top + 92), mr = 62 * s;
       const moon = ctx.createRadialGradient(mx, my, 6, mx, my, mr * 1.5);
       moon.addColorStop(0, angry ? "rgba(220,48,56,.4)" : "rgba(190,40,52,.24)");
@@ -1018,6 +1078,22 @@
       mist.addColorStop(0, "rgba(255,60,60,0)");
       mist.addColorStop(1, angry ? "rgba(220,40,50,.22)" : "rgba(170,30,45,.12)");
       ctx.fillStyle = mist; ctx.fillRect(0, gy - 90 * s, BW, 90 * s);
+      /* CMD Windows */
+      const cw = 132 * s, ch = 76 * s, cx0 = BW * .09, cy0 = Math.max(scene.top + 24 * s, 64);
+      drawGlassWin(cx0, cy0, cw, ch, angry ? "rgba(255,120,110,.45)" : "rgba(140,190,255,.25)", ["#4A90E2", "#4A90E2", "#4A90E2"]);
+      ctx.font = "600 " + Math.max(7, Math.round(8 * s)) + "px ui-monospace, monospace";
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      const cmd = ["C:\\WOLF> dir /s *.exe", "C:\\WOLF> build.bat", "> OK · 0 error"];
+      ctx.fillText(cmd[0], cx0 + 7 * s, cy0 + 22 * s);
+      ctx.fillStyle = "rgba(235,240,255,.5)"; ctx.fillText(cmd[1], cx0 + 7 * s, cy0 + 40 * s);
+      ctx.fillStyle = "rgba(255,217,87,.6)"; ctx.fillText(cmd[2], cx0 + 7 * s, cy0 + 58 * s);
+      /* Terminal Linux */
+      const lx = BW * .65, ly = Math.max(scene.top + 46 * s, 84), lw = 138 * s, lh = 78 * s;
+      drawGlassWin(lx, ly, lw, lh, angry ? "rgba(255,90,90,.48)" : "rgba(123,245,154,.25)", ["#FF5F56", "#FFBD2E", "#27C93F"]);
+      const sh = ["root@wolf:~$ sudo make le", "$ chmod +x rot_mon.sh", "$ ./wolf --root"];
+      ctx.fillStyle = "rgba(123,245,154,.62)"; ctx.fillText(sh[0], lx + 7 * s, ly + 22 * s);
+      ctx.fillStyle = "rgba(200,245,210,.5)"; ctx.fillText(sh[1], lx + 7 * s, ly + 40 * s);
+      ctx.fillStyle = "rgba(123,245,154,.62)"; ctx.fillText(sh[2], lx + 7 * s, ly + 58 * s);
     }
     ctx.restore();
   }
