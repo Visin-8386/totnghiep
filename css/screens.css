@@ -156,9 +156,31 @@
 .hud-name.enraged{background:var(--er-bg,#8E1F14);box-shadow:0 0 0 2px var(--er-acc,#FFD257),0 0 18px var(--er-glow,rgba(255,80,50,.75));animation:enragePulse 1.4s ease-in-out infinite}
 .hp-shell.enraged{border-color:var(--er-acc,#FFD257);box-shadow:0 0 16px var(--er-glow,rgba(255,80,50,.75)),2px 2px 0 rgba(0,0,0,.4)}
 @keyframes enragePulse{0%,100%{box-shadow:0 0 0 2px var(--er-acc,#FFD257),0 0 10px var(--er-glow,rgba(255,80,50,.5))}50%{box-shadow:0 0 0 2px var(--er-acc,#FFD257),0 0 26px var(--er-glow,rgba(255,80,50,.95))}}
-#arenaStage::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 40%,var(--er-flash,rgba(216,40,22,.62)) 100%)}
+#arenaStage::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 30%,var(--er-flash,rgba(216,40,22,.62)) 100%)}
 #dau-truong.enrage-flash #arenaStage::after{animation:enrageFlash .68s ease-out both}
 @keyframes enrageFlash{0%{opacity:0}16%{opacity:1}100%{opacity:0}}
+/* loang màu toàn sân + rung nhẹ khi chuyển sang trạng thái nổi giận */
+#dau-truong.enrage-flash #arenaStage{animation:arenaShake .42s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes arenaShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,2px)}}
+#dau-truong[data-enraged="1"] #arenaStage{box-shadow:inset 0 0 110px var(--er-glow,rgba(255,80,50,.6))}
+
+/* thẻ mở màn lãnh địa (cinematic title card) */
+#realmCard{position:absolute;inset:0;z-index:30;pointer-events:none;opacity:0;visibility:hidden;display:flex;align-items:center;justify-content:center}
+#realmCard.show{animation:realmCardSeq 1.25s cubic-bezier(.2,.9,.3,1) both;visibility:visible}
+@keyframes realmCardSeq{0%{opacity:0}14%,82%{opacity:1}100%{opacity:0}}
+.realm-bar{position:absolute;left:0;right:0;height:11%;background:#08050c;z-index:1}
+.realm-bar.t{top:0;transform:translateY(-100%)}
+.realm-bar.b{bottom:0;transform:translateY(100%)}
+#realmCard.show .realm-bar.t{animation:barTop 1.25s ease-in-out both}
+#realmCard.show .realm-bar.b{animation:barBot 1.25s ease-in-out both}
+@keyframes barTop{0%{transform:translateY(-100%)}18%,78%{transform:translateY(0)}100%{transform:translateY(-100%)}}
+@keyframes barBot{0%{transform:translateY(100%)}18%,78%{transform:translateY(0)}100%{transform:translateY(100%)}}
+.realm-inner{position:relative;z-index:2;text-align:center;padding:0 16px;transform:scale(1.3);opacity:0}
+#realmCard.show .realm-inner{animation:realmInner 1.25s cubic-bezier(.16,.9,.24,1) both}
+@keyframes realmInner{0%{opacity:0;transform:scale(1.35) translateY(10px)}22%{opacity:1;transform:scale(1) translateY(0)}76%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.96)}}
+.realm-kicker{font-family:"Oswald",sans-serif;font-weight:700;font-size:clamp(11px,2vw,16px);letter-spacing:.34em;text-transform:uppercase;color:var(--er-acc,#FFD257);text-shadow:0 2px 12px rgba(0,0,0,.9)}
+.realm-title{font-family:"Oswald","Be Vietnam Pro",sans-serif;font-weight:700;font-size:clamp(32px,8vw,84px);line-height:1.04;letter-spacing:.03em;text-transform:uppercase;color:#FFFDF4;text-shadow:0 5px 0 rgba(0,0,0,.5),0 0 38px var(--er-glow,rgba(255,90,60,.8));margin-top:6px}
+.realm-sub{font-family:"Be Vietnam Pro",sans-serif;font-weight:800;font-size:clamp(12px,2.2vw,18px);letter-spacing:.16em;text-transform:uppercase;color:#E6DAC2;margin-top:8px}
 
 #arenaIntro{
   position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;text-align:center;
@@ -395,5 +417,6 @@
   }
   #cap,#cap.fly{transform:none!important;opacity:1}
   #trail.go path{stroke-dashoffset:0}
-  #bossUlt,#bossKo,#bossEnrage,#arenaStage::after{display:none}
+  #bossUlt,#bossKo,#bossEnrage,#arenaStage::after,#realmCard{display:none}
+  #dau-truong.enrage-flash #arenaStage{animation:none}
 }

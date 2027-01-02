@@ -42,6 +42,12 @@
       : path + (cfg.version ? "?v=" + encodeURIComponent(cfg.version) : "");
   }
 
+  const REALM = [
+    { kicker: "LÃNH ĐỊA 01 · KEYNOTE COURT", title: "THẦY VŨ THANH HIỀN", sub: "AI · LUẬT LÀ LUẬT" },
+    { kicker: "LÃNH ĐỊA 02 · DATABASE WARD", title: "THẦY PHAN ĐỨC TRÍ", sub: "SQL · ĐƠN NGHỈ BỊ TỪ CHỐI" },
+    { kicker: "LÃNH ĐỊA 03 · BLOOD MOON SERVER", title: "THẦY WOLF", sub: "CMD · LINUX · RỚT MÔN" }
+  ];
+
   const ENRAGE_THEME = [
     { id: "law", kicker: "⚠ AI QUÁ TẢI · LUẬT LÀ LUẬT", burst: "#FFB347", tone: [220, 80, .42, "sawtooth", .14], noise: [.28, .18, 900] },
     { id: "choice", kicker: "⚠ SQL: NGHỈ LỚP? CHỌN ĐI!", burst: "#7FE9FF", tone: [660, 1320, .38, "sine", .12], noise: [.18, .1, 2600] },
@@ -363,6 +369,8 @@
     els.next.disabled = true;
     els.sec.classList.remove("introing", "enrage-flash");
     delete els.sec.dataset.enrage;
+    delete els.sec.dataset.enraged;
+    if (els.realmCard) els.realmCard.classList.remove("show");
     if (els.enrage) els.enrage.classList.remove("show");
     els.bossName.classList.remove("enraged");
     els.hpShell.classList.remove("enraged");
@@ -389,11 +397,27 @@
     if (!angry) {
       if (els.enrage) els.enrage.classList.remove("show");
       delete els.sec.dataset.enrage;
+      delete els.sec.dataset.enraged;
     } else {
       const th = ENRAGE_THEME[stage] || ENRAGE_THEME[0];
       els.sec.dataset.enrage = th.id;
       if (els.enrageKicker) els.enrageKicker.textContent = th.kicker;
     }
+  }
+
+  /* Thẻ mở màn lãnh địa — chỉ hiệu ứng, không chặn thao tác */
+  function showRealmCard() {
+    if (!els || !els.realmCard || reduced || stage < 0 || stage >= REALM.length) return;
+    const r = REALM[stage];
+    const th = ENRAGE_THEME[stage] || ENRAGE_THEME[0];
+    els.sec.dataset.enrage = th.id;
+    if (els.realmKicker) els.realmKicker.textContent = r.kicker;
+    if (els.realmTitle) els.realmTitle.textContent = r.title;
+    if (els.realmSub) els.realmSub.textContent = r.sub;
+    els.realmCard.classList.remove("show");
+    void els.realmCard.offsetWidth;
+    els.realmCard.classList.add("show");
+    later(() => els.realmCard.classList.remove("show"), 1300);
   }
 
   /* Chỉ hiệu ứng/âm thanh/thông báo — không đổi HP, tim hay luật chơi */
@@ -402,6 +426,7 @@
     const th = ENRAGE_THEME[stage] || ENRAGE_THEME[0];
     ensureScene();
     els.sec.dataset.enrage = th.id;
+    els.sec.dataset.enraged = "1";
     if (els.enrageKicker) els.enrageKicker.textContent = th.kicker;
     els.bossName.classList.add("enraged");
     els.hpShell.classList.add("enraged");
@@ -1302,6 +1327,23 @@
     }
     ctx.fillStyle = bg; ctx.fillRect(0, 0, BW, BH);
     if (pal) drawDomainScenery(d, t, angry);
+    /* hai chùm đèn sân khấu quét chậm theo nhịp lãnh địa */
+    if (pal) {
+      const sweep = reduced ? 0 : Math.sin(t * .55) * BW * .16;
+      const gy0 = scene.groundY + 14;
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      for (const side of [0, 1]) {
+        const ox = side ? BW * .92 : BW * .08;
+        const tx = (side ? BW * .62 : BW * .38) + (side ? -sweep : sweep);
+        const g = ctx.createLinearGradient(ox, 0, tx, gy0);
+        g.addColorStop(0, pal.beam); g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.moveTo(ox - 12, 0); ctx.lineTo(ox + 12, 0);
+        ctx.lineTo(tx + 110 * scene.s, gy0); ctx.lineTo(tx - 110 * scene.s, gy0);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
     /* nón đèn neo thẳng vào vị trí nhân vật, không theo tỉ lệ cố định của khung */
     ctx.fillStyle = pal ? pal.beam : "rgba(255,255,255,.07)";
     const gy = scene.groundY + 14;
@@ -1355,6 +1397,15 @@
         pool.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = pool;
         ctx.beginPath(); ctx.ellipse(b.x, floorY + 14, 120 * b.s, 26 * b.s, 0, 0, 6.29); ctx.fill();
+      }
+      if (pal) {
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
+        const ped = ctx.createRadialGradient(scene.bx, floorY, 6, scene.bx, floorY, 160 * s);
+        ped.addColorStop(0, angry ? pal.beam : "rgba(255,255,255,.1)");
+        ped.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = ped;
+        ctx.beginPath(); ctx.ellipse(scene.bx, floorY, 160 * s, 36 * s, 0, 0, 6.29); ctx.fill();
+        ctx.restore();
       }
     }
   }
@@ -2584,6 +2635,7 @@
               /* boss cuối một đòn hạ gục: nổi giận ngay khi vào trận để enrage không chết */
               if (BOSSES[stage].enrageOnEnter) enragedShown.add(stage);
               updBossTitle(); updBoss();
+              showRealmCard();
               if (BOSSES[stage].enrageOnEnter) showEnrage();
               ensureScene();
               addFloat(BW / 2, scene.groundY - 250 * scene.s, BOSSES[stage].short + " XUẤT HIỆN!", "#FFE9A3");
@@ -2786,6 +2838,7 @@
     setOptsDisabled(true);
     focusEl(els.q);
     updBossTitle(); updBoss();
+    showRealmCard();
     els.sec.classList.add("introing");
     syncArenaLayout();
     startLoop();
@@ -2896,7 +2949,8 @@
       status: qs("#battleStatus"), arenaLive: qs("#arenaLive"),
       ult: qs("#bossUlt"), ultKicker: qs("#ultKicker"), ultName: qs("#ultName"),
       ko: qs("#bossKo"), koKicker: qs("#koKicker"), koName: qs("#koName"),
-      enrage: qs("#bossEnrage"), enrageKicker: qs("#enrageKicker"), enrageName: qs("#enrageName")
+      enrage: qs("#bossEnrage"), enrageKicker: qs("#enrageKicker"), enrageName: qs("#enrageName"),
+      realmCard: qs("#realmCard"), realmKicker: qs("#realmKicker"), realmTitle: qs("#realmTitle"), realmSub: qs("#realmSub")
     };
     if (els.q) els.q.tabIndex = -1;
     if (!els.sec || !els.canvas) return;
