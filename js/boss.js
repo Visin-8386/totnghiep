@@ -936,18 +936,21 @@
 
   /* ---------- Nền đấu trường: mỗi thầy một "lãnh địa" riêng ---------- */
   const DOMAINS = [
-    { top: "#47212C", mid: "#2A1420", bot: "#140F1D", beam: "rgba(255,180,80,.09)", floor: "rgba(255,210,140,.12)" },   // Thầy Hiền · Phòng phán quyết
-    { top: "#1D335E", mid: "#152344", bot: "#0D1426", beam: "rgba(120,220,255,.08)", floor: "rgba(140,220,255,.10)" }, // Thầy Trí · Thư viện tâm trí
-    { top: "#451423", mid: "#2A0E19", bot: "#120A11", beam: "rgba(255,90,74,.09)", floor: "rgba(255,90,80,.10)" }      // Thầy Wolf · Rừng máu
+    { top: "#47212C", mid: "#2A1420", bot: "#140F1D", beam: "rgba(255,180,80,.16)",
+      floor: "rgba(255,200,120,.22)", floorMid: "rgba(110,32,30,.32)", edge: "rgba(255,210,87,.5)", grid: "rgba(255,210,87,.12)" },   // Thầy Hiền · Phòng phán quyết
+    { top: "#1D335E", mid: "#152344", bot: "#0D1426", beam: "rgba(120,220,255,.15)",
+      floor: "rgba(120,220,255,.2)", floorMid: "rgba(20,66,138,.34)", edge: "rgba(159,232,255,.5)", grid: "rgba(159,232,255,.11)" }, // Thầy Trí · Thư viện tâm trí
+    { top: "#451423", mid: "#2A0E19", bot: "#120A11", beam: "rgba(255,90,74,.16)",
+      floor: "rgba(255,90,80,.2)", floorMid: "rgba(88,14,32,.36)", edge: "rgba(255,90,90,.5)", grid: "rgba(255,90,90,.11)" }          // Thầy Wolf · Rừng máu
   ];
 
   /* Khung cửa sổ kính mờ dùng cho các "dấu ấn" riêng của từng thầy */
   function drawGlassWin(x, y, w, h, border, dots) {
-    ctx.fillStyle = "rgba(10,8,16,.58)";
+    ctx.fillStyle = "rgba(10,8,16,.72)";
     rrPath(x, y, w, h, 7 * (scene.s || 1)); ctx.fill();
-    ctx.strokeStyle = border; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.strokeStyle = border; ctx.lineWidth = 1.4; ctx.stroke();
     const bh = Math.max(10, 14 * (scene.s || 1));
-    ctx.fillStyle = "rgba(255,255,255,.07)"; ctx.fillRect(x, y, w, bh);
+    ctx.fillStyle = "rgba(255,255,255,.1)"; ctx.fillRect(x, y, w, bh);
     const cols = dots || ["#FF6B6B", "#FFD257", "#5DFF8A"];
     for (let i = 0; i < 3; i++) {
       ctx.fillStyle = cols[i];
@@ -979,20 +982,20 @@
       ctx.strokeStyle = angry ? "rgba(255,210,87,.35)" : "rgba(255,210,87,.18)";
       ctx.beginPath(); ctx.moveTo(0, lintel + 14); ctx.lineTo(BW, lintel + 14); ctx.stroke();
 
-      /* cửa sổ macOS + mạng nơ-ron AI */
-      const wx = BW * .5 - 104 * s, wy = lintel + 30 * s, ww = 208 * s, wh = 112 * s;
-      const iy = drawGlassWin(wx, wy, ww, wh, angry ? "rgba(255,210,87,.42)" : "rgba(235,240,250,.24)");
-      ctx.fillStyle = "rgba(235,240,250,.32)";
-      ctx.font = "700 " + Math.max(8, Math.round(9 * s)) + "px ui-monospace, monospace";
+      /* cửa sổ macOS + mạng nơ-ron AI (to & sáng để nhận ra ngay) */
+      const wx = BW * .5 - 126 * s, wy = lintel + 26 * s, ww = 252 * s, wh = 132 * s;
+      const iy = drawGlassWin(wx, wy, ww, wh, angry ? "rgba(255,217,87,.72)" : "rgba(235,240,250,.5)");
+      ctx.fillStyle = "rgba(242,246,255,.62)";
+      ctx.font = "700 " + Math.max(9, Math.round(10 * s)) + "px ui-monospace, monospace";
       ctx.textAlign = "left"; ctx.textBaseline = "middle";
-      ctx.fillText("AI · LAB", wx + 34 * s, wy + 6 * s + (iy - wy - 14 * s) / 2);
+      ctx.fillText("AI · LAB  ▸ CoreML", wx + 36 * s, wy + 6 * s + (iy - wy - 14 * s) / 2);
       const nodes = [];
       for (let layer = 0; layer < 3; layer++) {
         for (let k = 0; k < 3; k++) {
-          nodes.push({ x: wx + (38 + layer * 66) * s, y: iy + (18 + k * 34) * s, layer, k });
+          nodes.push({ x: wx + (44 + layer * 82) * s, y: iy + (22 + k * 40) * s, layer, k });
         }
       }
-      ctx.strokeStyle = angry ? "rgba(255,217,87,.5)" : "rgba(159,232,255,.28)"; ctx.lineWidth = 1;
+      ctx.strokeStyle = angry ? "rgba(255,217,87,.7)" : "rgba(159,232,255,.48)"; ctx.lineWidth = 1.4;
       for (const a of nodes) for (const b of nodes) {
         if (b.layer !== a.layer + 1) continue;
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
@@ -1000,11 +1003,38 @@
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
         const pulse = reduced ? 1 : .65 + .35 * Math.sin(t * 4 + i * .9);
-        ctx.globalAlpha = .45 + .4 * pulse;
+        ctx.globalAlpha = .6 + .4 * pulse;
         ctx.fillStyle = angry ? "#FFD257" : "#9FE8FF";
-        ctx.beginPath(); ctx.arc(n.x, n.y, (3.2 + pulse * 1.4) * s, 0, 6.29); ctx.fill();
+        ctx.beginPath(); ctx.arc(n.x, n.y, (4.2 + pulse * 2) * s, 0, 6.29); ctx.fill();
       }
       ctx.globalAlpha = 1;
+
+      /* bộ đồ Apple: laptop + iPhone + biểu tượng táo viền bạc, hai bên cửa sổ */
+      ctx.save();
+      ctx.strokeStyle = "rgba(238,242,250,.52)"; ctx.fillStyle = "rgba(225,232,245,.14)"; ctx.lineWidth = 1.6;
+      const lx = wx - 76 * s, ly = wy + 38 * s;
+      rrPath(lx, ly, 58 * s, 38 * s, 4 * s); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(lx - 8 * s, ly + 42 * s); ctx.lineTo(lx + 66 * s, ly + 42 * s); ctx.stroke();
+      ctx.fillStyle = "rgba(238,242,250,.4)"; ctx.fillRect(lx + 22 * s, ly + 2 * s, 14 * s, 2 * s);
+      const px = wx + ww + 22 * s, py = wy + 24 * s;
+      rrPath(px, py, 30 * s, 56 * s, 6 * s); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(238,242,250,.55)"; rrPath(px + 10 * s, py + 4 * s, 10 * s, 3 * s, 1.5 * s); ctx.fill();
+      /* táo viền (không tô đặc nên không lệch nền) */
+      const ax = wx + ww + 40 * s, ay = wy + 108 * s, ar = 14 * s;
+      ctx.beginPath(); ctx.arc(ax - ar * .28, ay, ar * .72, 0, 6.29); ctx.stroke();
+      ctx.beginPath(); ctx.arc(ax + ar * .28, ay, ar * .72, 0, 6.29); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(ax + ar * .25, ay - ar * 1.05, ar * .3, ar * .14, -.5, 0, 6.29); ctx.stroke();
+      if (!reduced) {
+        /* vòng sáng kiểu Siri khi nổi giận */
+        ctx.globalAlpha = angry ? .55 : .24;
+        const sr = 46 * s + (angry ? 6 * Math.sin(t * 6) * s : 0);
+        const sg = ctx.createLinearGradient(scene.bx - sr, scene.groundY - 160 * s, scene.bx + sr, scene.groundY - 160 * s);
+        sg.addColorStop(0, "#FF6B6B"); sg.addColorStop(.35, "#FFD257"); sg.addColorStop(.7, "#7FE9FF"); sg.addColorStop(1, "#C78BFF");
+        ctx.strokeStyle = sg; ctx.lineWidth = 3 * s;
+        ctx.beginPath(); ctx.arc(scene.bx, scene.groundY - 160 * s, sr, 0, 6.29); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      ctx.restore();
     } else if (d === 1) {
       /* THẦY TRÍ · SQL + đơn nghỉ lớp + vòng lựa chọn */
       ctx.strokeStyle = angry ? "rgba(159,232,255,.28)" : "rgba(159,232,255,.14)";
@@ -1139,11 +1169,33 @@
     ctx.globalAlpha = 1;
     const floorY = scene.groundY + 4;
     if (floorY < BH) {
+      const fh = BH - floorY, s = scene.s || 1;
       const fg = ctx.createLinearGradient(0, floorY, 0, BH);
-      fg.addColorStop(0, pal ? pal.floor : "rgba(255,235,190,.10)"); fg.addColorStop(1, "rgba(0,0,0,.28)");
-      ctx.fillStyle = fg; ctx.fillRect(0, floorY, BW, BH - floorY);
-      ctx.strokeStyle = "rgba(255,255,255,.16)"; ctx.lineWidth = 1;
+      fg.addColorStop(0, pal ? pal.floor : "rgba(255,235,190,.12)");
+      fg.addColorStop(.42, pal ? pal.floorMid : "rgba(60,45,80,.26)");
+      fg.addColorStop(1, "rgba(6,4,10,.72)");
+      ctx.fillStyle = fg; ctx.fillRect(0, floorY, BW, fh);
+      /* lưới phối cảnh trên sàn lãnh địa */
+      ctx.strokeStyle = pal ? pal.grid : "rgba(255,255,255,.06)";
+      ctx.lineWidth = 1;
+      const vp = BW * .5;
+      for (let i = -8; i <= 8; i++) {
+        ctx.beginPath(); ctx.moveTo(vp + i * 46 * s, floorY); ctx.lineTo(vp + i * 190 * s, BH); ctx.stroke();
+      }
+      for (let j = 1; j <= 6; j++) {
+        const y = floorY + Math.pow(j / 6, 1.7) * fh;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(BW, y); ctx.stroke();
+      }
+      /* vệt sáng đường chân trời + vầng đèn phản chiếu dưới chân nhân vật */
+      ctx.strokeStyle = pal ? pal.edge : "rgba(255,255,255,.22)"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(0, floorY); ctx.lineTo(BW, floorY); ctx.stroke();
+      for (const b of (beams || [])) {
+        const pool = ctx.createRadialGradient(b.x, floorY + 14, 4, b.x, floorY + 14, 120 * b.s);
+        pool.addColorStop(0, pal ? pal.beam : "rgba(255,235,190,.14)");
+        pool.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = pool;
+        ctx.beginPath(); ctx.ellipse(b.x, floorY + 14, 120 * b.s, 26 * b.s, 0, 0, 6.29); ctx.fill();
+      }
     }
   }
 
