@@ -32,7 +32,7 @@
     }
   ];
 
-  const ARENA_IMG = { macbook: null, apple: null, siri: null };
+  const ARENA_IMG = { macbook: null, apple: null, siri: null, wolf: null };
   function loadArenaImg(key, path, cfg) {
     const im = new Image();
     im.onload = drawStill;
@@ -1040,17 +1040,93 @@
         ctx.drawImage(ARENA_IMG.siri, BW * .9 - ssz / 2, my + 22 * s - ssz / 2, ssz * pulse, ssz * pulse);
       }
       ctx.restore();
-    } else if (d === 1) {
-      /* THẦY TRÍ · SQL + đơn nghỉ lớp + vòng lựa chọn */
-      ctx.strokeStyle = angry ? "rgba(159,232,255,.28)" : "rgba(159,232,255,.14)";
-      ctx.lineWidth = 1.6; ctx.setLineDash([10, 12]);
-      const cx = scene.bx, cy = gy - 150 * s;
-      for (let i = 1; i <= 3; i++) {
-        ctx.save(); ctx.translate(cx, cy); ctx.rotate(reduced ? 0 : t * (i % 2 ? .08 : -.06));
-        ctx.beginPath(); ctx.arc(0, 0, (70 + i * 62) * s, 0, 6.29); ctx.stroke();
+
+      /* sân khấu Keynote: vòng đèn đồng tâm phía sau MacBook */
+      const kc = BW * .5, ky = gy - 130 * s;
+      for (let i = 0; i < 3; i++) {
+        ctx.save(); ctx.translate(kc, ky); ctx.rotate(reduced ? 0 : t * (i % 2 ? .12 : -.08));
+        ctx.strokeStyle = angry ? "rgba(255,210,87," + (.3 - i * .07) + ")" : "rgba(235,240,250," + (.16 - i * .04) + ")";
+        ctx.lineWidth = 2; ctx.setLineDash([24 * s, 16 * s]);
+        ctx.beginPath(); ctx.arc(0, 0, (108 + i * 46) * s, 0, 6.29); ctx.stroke();
         ctx.restore();
       }
       ctx.setLineDash([]);
+
+      /* chip Apple Silicon "M · AI" (phải) + cân công lý "Luật là luật" (trái) */
+      const chipS = 58 * s, chipX = Math.min(BW * .84, mx + mw + 26 * s), chipY = my + 34 * s;
+      ctx.save(); ctx.globalAlpha = angry ? .95 : .65;
+      ctx.strokeStyle = angry ? "#FFD257" : "rgba(235,240,250,.6)"; ctx.lineWidth = 1.6;
+      for (let i = 1; i <= 5; i++) {
+        const off = chipS * i / 6;
+        ctx.beginPath();
+        ctx.moveTo(chipX + off, chipY - 7 * s); ctx.lineTo(chipX + off, chipY);
+        ctx.moveTo(chipX + off, chipY + chipS); ctx.lineTo(chipX + off, chipY + chipS + 7 * s);
+        ctx.moveTo(chipX - 7 * s, chipY + off); ctx.lineTo(chipX, chipY + off);
+        ctx.moveTo(chipX + chipS, chipY + off); ctx.lineTo(chipX + chipS + 7 * s, chipY + off);
+        ctx.stroke();
+      }
+      ctx.fillStyle = angry ? "rgba(90,22,20,.78)" : "rgba(16,20,32,.75)";
+      rrPath(chipX, chipY, chipS, chipS, 8 * s); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = angry ? "rgba(255,210,87,.7)" : "rgba(159,232,255,.5)";
+      rrPath(chipX + 9 * s, chipY + 9 * s, chipS - 18 * s, chipS - 18 * s, 4 * s); ctx.stroke();
+      ctx.fillStyle = angry ? "#FFD257" : "#E6EEF8";
+      ctx.font = "700 " + Math.max(8, Math.round(11 * s)) + "px Oswald, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("M · AI", chipX + chipS / 2, chipY + chipS / 2);
+
+      const jx = Math.max(BW * .1, mx - 78 * s), jy = my + 42 * s, jh = 60 * s;
+      ctx.strokeStyle = "#FFD257"; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(jx, jy); ctx.lineTo(jx, jy + jh);
+      ctx.moveTo(jx - 28 * s, jy + 12 * s); ctx.lineTo(jx + 28 * s, jy + 12 * s);
+      ctx.moveTo(jx - 28 * s, jy + 12 * s); ctx.lineTo(jx - 34 * s, jy + 33 * s); ctx.lineTo(jx - 22 * s, jy + 33 * s); ctx.closePath();
+      ctx.moveTo(jx + 28 * s, jy + 12 * s); ctx.lineTo(jx + 22 * s, jy + 33 * s); ctx.lineTo(jx + 34 * s, jy + 33 * s); ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    } else if (d === 1) {
+      /* THẦY TRÍ · Lãnh địa dữ liệu + bánh xe lựa chọn + tháp SQL + đơn nghỉ */
+      const cx = scene.bx, cy = gy - 150 * s;
+      /* bánh xe 3 lựa chọn A/B/C quay sau lưng thầy */
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(reduced ? 0 : t * (angry ? .28 : .08));
+      ctx.strokeStyle = angry ? "rgba(159,232,255,.42)" : "rgba(159,232,255,.2)";
+      ctx.lineWidth = 3;
+      const wr = 114 * s;
+      for (let i = 0; i < 3; i++) {
+        const a0 = i * 2.094 + .1, a1 = a0 + 1.86;
+        ctx.beginPath(); ctx.arc(0, 0, wr, a0, a1); ctx.stroke();
+        const am = (a0 + a1) / 2;
+        ctx.fillStyle = angry ? "rgba(159,232,255,.7)" : "rgba(159,232,255,.38)";
+        ctx.font = "700 " + Math.max(9, Math.round(13 * s)) + "px Oswald, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("ABC"[i], Math.cos(am) * (wr + 16 * s), Math.sin(am) * (wr + 16 * s));
+      }
+      ctx.setLineDash([6 * s, 8 * s]); ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(0, 0, wr * .74, 0, 6.29); ctx.stroke();
+      ctx.setLineDash([]); ctx.restore();
+      /* hai tháp cơ sở dữ liệu SQL hai bên */
+      for (const fx of [.075, .925]) {
+        const dx = BW * fx, dy = gy * .46, dw = 34 * s, dh = 86 * s;
+        ctx.save();
+        ctx.fillStyle = "rgba(20,70,145,.32)"; ctx.strokeStyle = angry ? "rgba(159,232,255,.62)" : "rgba(159,232,255,.32)";
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(dx - dw / 2, dy, dw, dh);
+        ctx.beginPath(); ctx.ellipse(dx, dy, dw / 2, 7 * s, 0, 0, 6.29); ctx.fill(); ctx.stroke();
+        for (let k = 1; k <= 3; k++) {
+          const yy = dy + k * dh / 3.5;
+          ctx.beginPath(); ctx.ellipse(dx, yy, dw / 2, 7 * s, 0, 0, Math.PI); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.ellipse(dx, dy + dh, dw / 2, 7 * s, 0, 0, Math.PI); ctx.stroke();
+        if (!reduced) {
+          for (let k = 0; k < 4; k++) {
+            const p = (t * .45 + k * .25) % 1;
+            ctx.globalAlpha = (1 - p) * .7;
+            ctx.fillStyle = "#9FE8FF";
+            ctx.beginPath(); ctx.arc(dx + Math.sin(k * 2 + t) * 6 * s, dy + dh - p * dh, 1.8 * s, 0, 6.29); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+        ctx.restore();
+      }
       ctx.strokeStyle = "rgba(120,200,255,.09)"; ctx.lineWidth = 1;
       for (let i = 1; i <= 6; i++) {
         const x = BW * i / 7;
@@ -1073,29 +1149,66 @@
         ctx.fillStyle = i === 3 ? "rgba(255,143,143,.55)" : "rgba(180,235,255,.48)";
         ctx.fillText(rows[i], tx + 10 * s, ry + rowH / 2);
       }
-      /* giấy "ĐƠN NGHỈ · SỨC KHỎE" góc dưới trái */
-      ctx.save();
-      const nx = BW * .13, ny = gy * .66;
-      ctx.translate(nx, ny); ctx.rotate(-.12);
-      ctx.fillStyle = "rgba(255,253,244,.2)";
-      rrPath(0, 0, 78 * s, 48 * s, 4 * s); ctx.fill();
-      ctx.strokeStyle = "rgba(255,253,244,.4)"; ctx.lineWidth = 1; ctx.stroke();
-      ctx.fillStyle = "rgba(255,110,110,.75)";
-      ctx.fillRect(8 * s, 8 * s, 11 * s, 3.5 * s); ctx.fillRect(11.75 * s, 4.25 * s, 3.5 * s, 11 * s);
-      ctx.fillStyle = "rgba(255,253,244,.7)";
-      ctx.font = "700 " + Math.max(8, Math.round(9 * s)) + "px Oswald, sans-serif";
-      ctx.fillText("ĐƠN NGHỈ", 25 * s, 14 * s);
-      ctx.font = "600 " + Math.max(7, Math.round(7.5 * s)) + "px 'Be Vietnam Pro', sans-serif";
-      ctx.fillText("sức khỏe · trc giờ", 8 * s, 34 * s);
-      ctx.restore();
+      /* giấy "ĐƠN NGHỈ" bay lơ lửng — nổi giận bị đóng dấu TỪ CHỐI */
+      const notes = [
+        { x: BW * .12, y: gy * .66, rot: -.12, w: 78, h: 48, main: true },
+        { x: BW * .82, y: gy * .24, rot: .16, w: 52, h: 32, main: false },
+        { x: BW * .2, y: gy * .26, rot: .08, w: 46, h: 28, main: false }
+      ];
+      for (let ni = 0; ni < notes.length; ni++) {
+        const nt = notes[ni];
+        const drift = reduced ? 0 : Math.sin(t * 1.5 + ni * 2) * 5 * s;
+        ctx.save();
+        ctx.translate(nt.x, nt.y + drift); ctx.rotate(nt.rot);
+        ctx.fillStyle = "rgba(255,253,244," + (nt.main ? .24 : .13) + ")";
+        rrPath(0, 0, nt.w * s, nt.h * s, 4 * s); ctx.fill();
+        ctx.strokeStyle = "rgba(255,253,244,.4)"; ctx.lineWidth = 1; ctx.stroke();
+        if (nt.main) {
+          ctx.fillStyle = "rgba(255,110,110,.8)";
+          ctx.fillRect(8 * s, 8 * s, 11 * s, 3.5 * s); ctx.fillRect(11.75 * s, 4.25 * s, 3.5 * s, 11 * s);
+          ctx.fillStyle = "rgba(255,253,244,.75)";
+          ctx.font = "700 " + Math.max(8, Math.round(9 * s)) + "px Oswald, sans-serif";
+          ctx.fillText("ĐƠN NGHỈ", 25 * s, 14 * s);
+          ctx.font = "600 " + Math.max(7, Math.round(7.5 * s)) + "px 'Be Vietnam Pro', sans-serif";
+          ctx.fillText("sức khỏe · trc giờ", 8 * s, 34 * s);
+          if (angry) {
+            ctx.save(); ctx.rotate(-.22);
+            ctx.strokeStyle = "rgba(255,80,80,.85)"; ctx.lineWidth = 2;
+            ctx.strokeRect(2 * s, 16 * s, 74 * s, 20 * s);
+            ctx.fillStyle = "rgba(255,90,90,.9)";
+            ctx.font = "700 " + Math.max(9, Math.round(12 * s)) + "px Oswald, sans-serif";
+            ctx.fillText("TỪ CHỐI!", 6 * s, 27 * s);
+            ctx.restore();
+          }
+        } else {
+          ctx.fillStyle = "rgba(255,110,110,.6)";
+          ctx.fillRect(6 * s, 6 * s, 8 * s, 2.5 * s); ctx.fillRect(8.75 * s, 3.25 * s, 2.5 * s, 8 * s);
+          ctx.fillStyle = "rgba(255,253,244,.5)";
+          ctx.font = "700 " + Math.max(7, Math.round(7.5 * s)) + "px Oswald, sans-serif";
+          ctx.fillText("NGHỈ", 20 * s, 12 * s);
+        }
+        ctx.restore();
+      }
     } else {
-      /* THẦY WOLF · Rừng máu + Windows CMD + Linux terminal */
-      const mx = scene.bx, my = Math.max(80, scene.top + 92), mr = 62 * s;
-      const moon = ctx.createRadialGradient(mx, my, 6, mx, my, mr * 1.5);
-      moon.addColorStop(0, angry ? "rgba(220,48,56,.4)" : "rgba(190,40,52,.24)");
-      moon.addColorStop(.6, "rgba(140,18,36,.14)");
+      /* THẦY WOLF · Rừng máu + trăng sói + giá server + mưa code + CMD/Linux */
+      const mx = scene.bx, my = Math.max(80, scene.top + 92), mr = 74 * s;
+      const moon = ctx.createRadialGradient(mx, my, 6, mx, my, mr * 1.45);
+      moon.addColorStop(0, angry ? "rgba(232,52,58,.5)" : "rgba(198,42,54,.32)");
+      moon.addColorStop(.6, "rgba(140,18,36,.16)");
       moon.addColorStop(1, "rgba(100,8,20,0)");
-      ctx.fillStyle = moon; ctx.beginPath(); ctx.arc(mx, my, mr * 1.5, 0, 6.29); ctx.fill();
+      ctx.fillStyle = moon; ctx.beginPath(); ctx.arc(mx, my, mr * 1.45, 0, 6.29); ctx.fill();
+      ctx.fillStyle = angry ? "rgba(150,18,30,.42)" : "rgba(110,16,30,.3)";
+      ctx.beginPath(); ctx.arc(mx, my, mr, 0, 6.29); ctx.fill();
+      ctx.strokeStyle = angry ? "rgba(255,100,90,.7)" : "rgba(255,100,90,.4)";
+      ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(mx, my, mr, 0, 6.29); ctx.stroke();
+      /* đầu sói thật khắc trong trăng máu */
+      if (ARENA_IMG.wolf && ARENA_IMG.wolf.complete && ARENA_IMG.wolf.naturalWidth) {
+        ctx.save();
+        ctx.globalAlpha = angry ? .82 : .58;
+        const ws = mr * 1.32;
+        ctx.drawImage(ARENA_IMG.wolf, mx - ws / 2, my - ws / 2, ws, ws);
+        ctx.restore();
+      }
       ctx.fillStyle = "rgba(12,4,9,.62)";
       for (const side of [0, 1]) {
         for (let i = 0; i < 5; i++) {
@@ -1113,6 +1226,48 @@
       mist.addColorStop(0, "rgba(255,60,60,0)");
       mist.addColorStop(1, angry ? "rgba(220,40,50,.22)" : "rgba(170,30,45,.12)");
       ctx.fillStyle = mist; ctx.fillRect(0, gy - 90 * s, BW, 90 * s);
+      /* giá server hai bên nháy đèn + màn hình xanh "RỚT MÔN" */
+      for (const side of [0, 1]) {
+        const rx = side ? BW * .9 : BW * .02, ry = gy * .24, rw = 46 * s, rh = gy * .52;
+        ctx.fillStyle = "rgba(8,10,14,.72)";
+        ctx.strokeStyle = angry ? "rgba(255,80,80,.45)" : "rgba(120,160,190,.28)";
+        ctx.lineWidth = 1.3;
+        rrPath(rx, ry, rw, rh, 4 * s); ctx.fill(); ctx.stroke();
+        for (let k = 0; k < 8; k++) {
+          const ky2 = ry + (10 + k * 11) * s;
+          if (ky2 + 5 * s > ry + rh) break;
+          ctx.fillStyle = "rgba(255,255,255,.06)"; ctx.fillRect(rx + 5 * s, ky2, rw - 10 * s, 5 * s);
+          const blink = reduced ? .7 : .45 + .55 * Math.sin(t * 6 + k * 1.7 + side * 3);
+          ctx.globalAlpha = blink;
+          ctx.fillStyle = (k + side) % 3 === 0 ? "#FF5A5A" : "#7BF59A";
+          ctx.beginPath(); ctx.arc(rx + rw - 9 * s, ky2 + 2.5 * s, 1.8 * s, 0, 6.29); ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      }
+      if (angry) {
+        const bx = BW * .9 + 3 * s, by = gy * .24 + 4 * s;
+        ctx.fillStyle = "rgba(0,72,190,.9)";
+        ctx.fillRect(bx, by, 40 * s, 24 * s);
+        ctx.fillStyle = "#FFFDF4";
+        ctx.font = "700 " + Math.max(6, Math.round(7.2 * s)) + "px Oswald, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("RỚT MÔN :(", bx + 20 * s, by + 12 * s);
+      }
+      /* mưa code 0/1 rơi giữa rừng server */
+      if (!reduced) {
+        ctx.font = "600 " + Math.max(7, Math.round(9 * s)) + "px ui-monospace, monospace";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        for (let c = 0; c < 7; c++) {
+          const colX = BW * (.2 + c * .1);
+          for (let k = 0; k < 4; k++) {
+            const p = (t * .38 + c * .17 + k * .25) % 1;
+            ctx.globalAlpha = (1 - p) * (angry ? .34 : .18);
+            ctx.fillStyle = c % 2 ? "#FF6B6B" : "#7BF59A";
+            ctx.fillText((c + k) % 2 ? "1" : "0", colX, gy * .16 + p * gy * .62);
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
       /* CMD Windows */
       const cw = 132 * s, ch = 76 * s, cx0 = BW * .09, cy0 = Math.max(scene.top + 24 * s, 64);
       drawGlassWin(cx0, cy0, cw, ch, angry ? "rgba(255,120,110,.45)" : "rgba(140,190,255,.25)", ["#4A90E2", "#4A90E2", "#4A90E2"]);
@@ -2761,6 +2916,7 @@
     loadArenaImg("macbook", "assets/arena/macbook-pro.png", cfg);
     loadArenaImg("apple", "assets/arena/apple-logo.svg", cfg);
     loadArenaImg("siri", "assets/arena/siri.svg", cfg);
+    loadArenaImg("wolf", "assets/arena/wolf-icon.svg", cfg);
     bind();
     resetBattleState();
     applyView();
